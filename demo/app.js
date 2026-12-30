@@ -7,7 +7,7 @@ const fg='#bdff69'
 // Remember the photo / paused preference while playback uses the fast path.
 let revision=0,localDetect=null
 const floor=+$('threshold').min
-let extended=$('extended').checked
+let extended=$('extended').checked,verify=$('verify').checked
 let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[]
 // Only one inference may be in flight. A generation change (seek, pause,
 // source change or another user request) invalidates stale worker replies.
@@ -87,7 +87,7 @@ function processFrame(data,opts){
  worker.postMessage({frame:data,opts,revision,floor},playing?[data.source||data.data.buffer]:[])
 }
 function infer(data,time){
- const opts={fast:playing,extended:extended&&!playing,threshold:+$('threshold').value,time}
+ const opts={fast:playing,extended:extended&&!playing,verify,threshold:+$('threshold').value,time}
  if(!workerFailed){
   try{processFrame(data,opts);return}catch{
    cancelInference()
@@ -108,6 +108,9 @@ function controls(){
  $('trail').disabled=!people||!video
  $('extended').disabled=!people||playing
  $('extended').checked=extended&&!playing
+ $('verify').disabled=!people||playing||!extended
+ $('verify').checked=extended&&!playing&&verify
+ $('verifyHint').hidden=playing
  $('coverageHint').hidden=$('farHint').hidden=playing
  $('playingHint').hidden=!playing
  for(let k of ['threshold','restore','strict'])$(k).disabled=!people
@@ -489,6 +492,11 @@ $('extended').oninput=()=>{
  engine.reset()
  predict()
 }
+$('verify').oninput=()=>{
+ verify=$('verify').checked
+ engine.reset()
+ predict()
+}
 $('trail').oninput=()=>{if(!playing)render(last)}
 $('restore').onclick=()=>{$('threshold').value=.7;changeThreshold()}
 $('strict').onclick=()=>{$('threshold').value=1.2;changeThreshold()}
@@ -507,7 +515,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v19.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v20.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('byte-link').onclick=()=>{$('model-size').open=true}
 if(location.hash==='#model-size')$('model-size').open=true

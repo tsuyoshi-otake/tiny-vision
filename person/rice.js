@@ -1,7 +1,7 @@
 // Each Rice stream holds signed 8-bit coefficients, followed by the
-// original two or three scales and bias as float32 values. Bit order is LSB first.
+// original scale(s) and bias as float32 values. Bit order is LSB first.
 function unpackRank(bytes,count,tailBytes=12){
- if(tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
+ if(tailBytes!==8&&tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
  if(!(bytes instanceof Uint8Array)||!Number.isSafeInteger(count)||count<1)
   throw Error('Invalid rank input')
  const n=bytes.length-tailBytes

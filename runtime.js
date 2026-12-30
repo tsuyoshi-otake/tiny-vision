@@ -1,8 +1,8 @@
-// v19 retains the v13 detector, then adds two grids and their classifiers.
+// v20 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==4849)throw Error('Invalid TinyVision weights')
+  if(!(bytes instanceof Uint8Array)||bytes.length!==4977)throw Error('Invalid TinyVision weights')
   const c=this.coverage=new Uint8Array(785)
   c.set(bytes.subarray(2260,2393))
   c.set(unpackRank(bytes.subarray(2393,2943),611,16),133)
@@ -39,17 +39,22 @@ class TinyVision{
   const peaks=this.peaks=bytes.subarray(4845,4849)
   if(!peaks[0]||peaks[1]<v[14]||peaks[1]>64||!peaks[2]||peaks[2]>100||peaks[3]>100)
    throw Error('Invalid peak settings')
+  const classifier=unpackRank(bytes.subarray(4849,4973),135,8)
+  this.verifier=new DataView(classifier.buffer,classifier.byteOffset,143)
+  const guard=this.guard=bytes.subarray(4973,4977)
+  if(!guard[0]||guard[0]>100||!guard[1]||guard[1]>=100||guard[2]>100||guard[3]<70)
+   throw Error('Invalid verification settings')
   this.tracker=new Tracker()
  }
  reset(){this.tracker.reset()}
- run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,extended=!fast}={}){
+ run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,extended=!fast,verify=true}={}){
   if(p.length!==w*h*4||w<1||h<1||!(minHeight>=24))throw Error('Invalid input')
   let a=[]
   if(people){
    if(fast&&!extended&&minHeight===64)a=smallVideo(this.person,p,w,h,threshold,this.config)
    else if(!fast&&extended&&minHeight<=64&&minHeight<=h&&w*h<=this.config[3]*10000){
     const boxes=this.person.detect(p,w,h,-Infinity,minHeight,false,this.coverage)
-    a=scaleAdditions(this,p,w,h,boxes).filter(b=>b.score>=threshold)
+    a=scaleAdditions(this,p,w,h,boxes,verify).filter(b=>b.score>=threshold)
    }else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
   }
   return time===null?a:this.tracker.update(a,time)

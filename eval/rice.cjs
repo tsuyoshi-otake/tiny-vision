@@ -36,7 +36,7 @@ console.log('Lossless Rice k=5 for v15: 143 + 141 + 353 = 637 bytes')
 const detail=fs.readFileSync('person/detail.bin')
 const compact=check(detail,16)
 assert.equal(compact.length,550)
-for(const bad of [4,8,13,20]){
+for(const bad of [4,7,13,20]){
  assert.throws(()=>pack(detail,bad),/parameter length/)
  assert.throws(()=>unpack(compact,611,bad),/parameter length/)
 }

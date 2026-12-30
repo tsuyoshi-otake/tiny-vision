@@ -294,9 +294,9 @@ function expandDetector(bytes){
  return {raw,length:p+190}
 }
 // Each Rice stream holds signed 8-bit coefficients, followed by the
-// original two or three scales and bias as float32 values. Bit order is LSB first.
+// original scale(s) and bias as float32 values. Bit order is LSB first.
 function unpackRank(bytes,count,tailBytes=12){
- if(tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
+ if(tailBytes!==8&&tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
  if(!(bytes instanceof Uint8Array)||!Number.isSafeInteger(count)||count<1)
   throw Error('Invalid rank input')
  const n=bytes.length-tailBytes
@@ -1262,6 +1262,49 @@ function voteSize(b,pyramids,w,h,overlap,code){
  const width=b.w*Math.exp(code*dw/256),height=b.h*Math.exp(code*dh/256)
  return clipPerson({...b,x:b.x+(b.w-width)/2,y:b.y+(b.h-height)/2,w:width,h:height},w,h)
 }
+// Extract features on original base boxes, before voteSize. Pyramids in
+// order: A, B (including wide), local A, and fine (empty when disabled).
+function baseEvidence(model,p,w,h,b,base,pyramids){
+ const others=base.filter(a=>a!==b)
+ const d=detailFeatures(p,w,h,b,1,{normal:[],wide:[],views:[[],[]],base:others})
+ const x=[headLikelihood(p,w,h,b,model.headWeights),detailScore(d,model.coverage.subarray(133)),
+  model.person.head.score(p,w,h,b,0),...d.slice(0,24),...d.slice(32,48)]
+ const top=Array(6).fill(0),sum=top.slice()
+ for(const a of others){
+  const dx=(a.x+a.w/2-b.x-b.w/2)/b.h,dy=(a.y+a.h/2-b.y-b.h/2)/b.h
+  const dh=Math.log(a.h/b.h),v=Math.exp(-.5*dx*dx-12*dy*dy-4*dh*dh)
+  const f=[v,v*Math.min(4,a.score),Math.exp(-.1*dx*dx-20*dy*dy-12*dh*dh),
+   iou(a,b),+(a.score>b.score),+(a.h>b.h)]
+  for(let i=0;i<6;i++){top[i]=Math.max(top[i],f[i]);sum[i]+=f[i]}
+ }
+ x.push(...top,...sum)
+ const desc=[]
+ for(const peaks of pyramids){
+  let u=0,best
+  for(const q of peaks){
+   const v=iou(q.b,b)
+   if(v>u){u=v;best=q}
+  }
+  const a=best?best.b:b,l=Math.log(a.h/b.h),m=Math.log(a.w/b.w)
+  const dx=Math.abs(a.x+a.w/2-b.x-b.w/2)/b.w,dy=Math.abs(a.y+a.h/2-b.y-b.h/2)/b.h
+  x.push(u,u*a.score,u*l,u*Math.abs(l),u*m,u*Math.abs(m),u*dx,u*dy)
+  if(desc.length<2)desc.push(best?best.x.slice(40,64).map(v=>v*u):Array(24).fill(0))
+ }
+ const [a,c]=desc
+ for(let j=0;j<24;j++)x.push((a[j]+c[j])/2)
+ for(let j=0;j<24;j++)x.push(Math.abs(a[j]-c[j]))
+ return x
+}
+function keepBase(model,p,w,h,b,base,pyramids){
+ const [large,cutoff,edge,score]=model.guard
+ // Limit verification to weak interior detections on photos and paused video.
+ if(b.score>=score/100||b.h>=large/100*h||
+    Math.min(b.x,w-b.x-b.w)<edge/100*b.w||Math.min(b.y,h-b.y-b.h)<edge/100*b.h)return true
+ const x=baseEvidence(model,p,w,h,b,base,pyramids),view=model.verifier
+ let sum=0
+ for(let i=0;i<135;i++)sum+=view.getInt8(i)*x[i]
+ return sum*view.getFloat32(135,true)+view.getFloat32(139,true)>=Math.log(cutoff/(100-cutoff))
+}
 // Reconstruct two branches from the base detector and the packed deltas.
 function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
@@ -1334,12 +1377,13 @@ function fineScore(x,view,c,head){
  return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
 }
 
-function scaleAdditions(model,p,w,h,boxes){
+function scaleAdditions(model,p,w,h,boxes,verify=true){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  const fine=base.length>=c[26]?person.net:null
  const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
  const [group,cap,nms,penalty]=model.peaks
+ let finePeaks=[]
  function rankPeaks(i,peaks,output,protectedBoxes,margin){
   for(const peak of peaks){
    const b=peak.b
@@ -1365,17 +1409,26 @@ function scaleAdditions(model,p,w,h,boxes){
   const count=i===1&&base.length>=group?cap:c[14]
   const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],count)
   if(i<2)pyramids.push(peaks)
+  else finePeaks=peaks
   rankPeaks(i,peaks,candidates,[],0)
  }
- const accepted=new Set(base)
- const found=mergeScale(boxes,candidates,overlap).map(b=>
-  accepted.has(b)?voteSize(b,pyramids,w,h,overlap,c[25]):b)
+ const accepted=new Set(base),source=new Map()
+ const found=mergeScale(boxes,candidates,overlap).map(b=>{
+  if(!accepted.has(b))return b
+  const voted=voteSize(b,pyramids,w,h,overlap,c[25])
+  if(verify)source.set(voted,b)
+  return voted
+ })
  // Reuse A's cells to find distinct peaks lost during averaging. Never
  // replace a detection already accepted at the default threshold.
  const local=scalePeaks(person,p,w,h,streams[0],c[12],c[13],c[14],nms/100)
  const extra=[]
  rankPeaks(0,local,extra,found.filter(b=>b.score>=.7),penalty/100)
- return mergeScale(found,extra,overlap)
+ const merged=mergeScale(found,extra,overlap)
+ if(!verify)return merged
+ const evidence=[...pyramids,local,finePeaks]
+ return merged.filter(b=>
+  !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence))
 }
 
 // Spend the saved patch shifts on two finer scales in the middle band.

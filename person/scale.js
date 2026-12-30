@@ -70,12 +70,13 @@ function fineScore(x,view,c,head){
  return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
 }
 
-function scaleAdditions(model,p,w,h,boxes){
+function scaleAdditions(model,p,w,h,boxes,verify=true){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  const fine=base.length>=c[26]?person.net:null
  const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
  const [group,cap,nms,penalty]=model.peaks
+ let finePeaks=[]
  function rankPeaks(i,peaks,output,protectedBoxes,margin){
   for(const peak of peaks){
    const b=peak.b
@@ -101,17 +102,26 @@ function scaleAdditions(model,p,w,h,boxes){
   const count=i===1&&base.length>=group?cap:c[14]
   const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],count)
   if(i<2)pyramids.push(peaks)
+  else finePeaks=peaks
   rankPeaks(i,peaks,candidates,[],0)
  }
- const accepted=new Set(base)
- const found=mergeScale(boxes,candidates,overlap).map(b=>
-  accepted.has(b)?voteSize(b,pyramids,w,h,overlap,c[25]):b)
+ const accepted=new Set(base),source=new Map()
+ const found=mergeScale(boxes,candidates,overlap).map(b=>{
+  if(!accepted.has(b))return b
+  const voted=voteSize(b,pyramids,w,h,overlap,c[25])
+  if(verify)source.set(voted,b)
+  return voted
+ })
  // Reuse A's cells to find distinct peaks lost during averaging. Never
  // replace a detection already accepted at the default threshold.
  const local=scalePeaks(person,p,w,h,streams[0],c[12],c[13],c[14],nms/100)
  const extra=[]
  rankPeaks(0,local,extra,found.filter(b=>b.score>=.7),penalty/100)
- return mergeScale(found,extra,overlap)
+ const merged=mergeScale(found,extra,overlap)
+ if(!verify)return merged
+ const evidence=[...pyramids,local,finePeaks]
+ return merged.filter(b=>
+  !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence))
 }
 
 // Spend the saved patch shifts on two finer scales in the middle band.

@@ -2,7 +2,7 @@
 // Zigzag int8, then Rice k=5. Each quotient is a run of zeros and one
 // stop bit. Store remainders least significant bit first and zero-pad.
 module.exports=function packRank(bytes,tailBytes=12){
- if(tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
+ if(tailBytes!==8&&tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
  if(!(bytes instanceof Uint8Array)||bytes.length<=tailBytes)throw Error('Invalid rank bytes')
  const n=bytes.length-tailBytes,tail=new DataView(bytes.buffer,bytes.byteOffset+n,tailBytes)
  for(let i=0;i<tailBytes;i+=4){

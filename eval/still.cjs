@@ -37,5 +37,9 @@ for(const create of [factory,inWorker]){
  assert.equal(run(.7,{fast:true},2).reused,false)
  assert.equal(run(.7,{},2).reused,false)
  assert.equal(calls,6)
+ assert.equal(run(.7,{verify:false},2).reused,false)
+ assert.equal(run(.7,{verify:true},2).reused,true)
+ assert.equal(run(.7,{verify:false},2).reused,true)
+ assert.equal(calls,7)
 }
 console.log('OK photo and pause cache, thresholds, new media and live-frame invalidation')

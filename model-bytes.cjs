@@ -73,6 +73,9 @@ function layout(model){
  check('far17')
  settings('混雑時の追加検出B',2,'基本検出が3人以上で候補を最大32件に増やす設定です。人数と上限が各1 B')
  settings('追加検出Aの重なり対策',2,'最高得点の枠を残す重なりの基準（IoU 0.47）と、追加時の減点（0.40）が各1 B')
+ add('基本枠の再確認用の係数',116,'外見や位置関係55項目、4系統の枠との一致度32項目、A・Bの特徴の平均と差48項目をRice符号で圧縮')
+ add('再確認用の倍率とバイアス',8,'32ビット浮動小数点2個で、各4 B')
+ settings('再確認の条件',4,'近景の高さ60%、採用基準20%、画面端までの余白2%、保護するスコア1.70を各1 Bで保存')
  assert.equal(pos,model.length,'unaccounted or overlapping model bytes')
  assert.ok(pos<=cap)
  return {rows,totals,total:pos}
@@ -84,7 +87,7 @@ function describe(model){
  const notes=[
   '基本の5層はまとめて圧縮しています。表の各層の容量は、その層の復号時に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。',
   '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。保存する差分の基準は、Aでは基本の重み、BではAの重みです。',
-  '追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。見逃し候補、追加検出A・B、頭部の再判定用の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の倍率とバイアスは32ビット浮動小数点です。',
+  '追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。見逃し候補、追加検出A・B、頭部と基本枠の再判定用の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の倍率とバイアスは32ビット浮動小数点です。',
   '追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。'
  ]
  const range=r=>r.start+(r.size>1?'〜'+(r.start+r.size-1):'')
@@ -100,7 +103,7 @@ function describe(model){
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v19.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-v20.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
   position,'',
   '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
@@ -110,7 +113,7 @@ function describe(model){
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v19.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v20.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')
