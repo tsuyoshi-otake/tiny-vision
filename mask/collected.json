@@ -1,9 +1,0 @@
-{
-  "instances": 4331,
-  "pixels": 8869888,
-  "different_pixels": 0,
-  "mean_logit": -0.7185390591621399,
-  "std_logit": 3.638169288635254,
-  "teacher_sha256": "9373c971598d799b54e6911e5a665b99653eb0be611471c28ae9dc3676a6a995",
-  "raw_logit_sha256": "619e85e22c4270058b78ec5c28d89d964c59690c2d1fbee6e43eae929c36c0c0"
-}

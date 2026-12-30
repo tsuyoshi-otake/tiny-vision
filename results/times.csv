@@ -1,4 +1,0 @@
-variant,sample,warmup,images,median_ms,p95_ms
-v7,val8,3,30,446.05,567.9
-v8,val8,3,30,326.19,542.53
-yolo11,val8,3,30,96.6,129.76
