@@ -71,6 +71,8 @@ function layout(model){
  settings('人が多い写真の遠景探索',4,'人数と縮尺の条件2 B、採用基準と足元の並びへの加点2 B')
  add('遠景候補の再判定',54,'周囲と見た目の45項目と頭部の計46係数で46 B、倍率とバイアスで8 B')
  check('far17')
+ settings('混雑時の追加検出B',2,'基本検出が3人以上で候補を最大32件に増やす設定です。人数と上限が各1 B')
+ settings('追加検出Aの重なり対策',2,'最高得点の枠を残す重なりの基準（IoU 0.47）と、追加時の減点（0.40）が各1 B')
  assert.equal(pos,model.length,'unaccounted or overlapping model bytes')
  assert.ok(pos<=cap)
  return {rows,totals,total:pos}
@@ -98,7 +100,7 @@ function describe(model){
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v18.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-v19.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
   position,'',
   '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
@@ -108,7 +110,7 @@ function describe(model){
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v18.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v19.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')

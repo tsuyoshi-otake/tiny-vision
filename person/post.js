@@ -1,5 +1,5 @@
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
-function cluster(raw,W,H,cap=15){
+function cluster(raw,W,H,cap=15,local=0){
  let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const out=[]
  while(z.length&&out.length<cap){
@@ -12,7 +12,9 @@ function cluster(raw,W,H,cap=15){
     t+=k;x+=k*(e.x+e.w*.5);y+=k*(e.y+e.h*.5);w+=k*e.w;h+=k*e.h
    }
   }
-  x/=t;y/=t;w/=t;h/=t
+  // The optional suppression pass keeps the strongest cell's geometry.
+  if(local){x=b.x+b.w*.5;y=b.y+b.h*.5;w=b.w;h=b.h}
+  else{x/=t;y/=t;w/=t;h/=t}
   const d={x:x-.5*w,y:y-.5*h,w,h,cx:x,cy:y,label:'person'}
   const scale=new Map(),rem=[]
   const q=new Float64Array(12),qq=new Float64Array(12)
@@ -31,7 +33,7 @@ function cluster(raw,W,H,cap=15){
     left+=k*(rx<-.04);right+=k*(rx>.04);up+=k*(ry<-.025);down+=k*(ry>.025)
     if(e.f)for(let j=0;j<12;j++){q[j]+=e.f[j]*k;qq[j]+=e.f[j]*e.f[j]*k}
    }
-   if(u<.35&&e!==b)rem.push(e)
+   if(u<(local||.35)&&e!==b)rem.push(e)
   }
   if(!(g>0)||!scale.size||!(tw>0)){z=rem;continue}
   let support=0,sharp=0

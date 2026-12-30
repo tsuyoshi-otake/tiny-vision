@@ -1,7 +1,7 @@
 // Collect a supplemental proposal for each distinct peak in a full-height scan.
-function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15){
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15,local=0){
  const out=[]
- for(const d of cluster(raw,w,h,cap)){
+ for(const d of cluster(raw,w,h,cap,local)){
   const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
   const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
   if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})

@@ -326,7 +326,7 @@ function unpackRank(bytes,count,tailBytes=12){
  return dst
 }
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
-function cluster(raw,W,H,cap=15){
+function cluster(raw,W,H,cap=15,local=0){
  let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const out=[]
  while(z.length&&out.length<cap){
@@ -339,7 +339,9 @@ function cluster(raw,W,H,cap=15){
     t+=k;x+=k*(e.x+e.w*.5);y+=k*(e.y+e.h*.5);w+=k*e.w;h+=k*e.h
    }
   }
-  x/=t;y/=t;w/=t;h/=t
+  // The optional suppression pass keeps the strongest cell's geometry.
+  if(local){x=b.x+b.w*.5;y=b.y+b.h*.5;w=b.w;h=b.h}
+  else{x/=t;y/=t;w/=t;h/=t}
   const d={x:x-.5*w,y:y-.5*h,w,h,cx:x,cy:y,label:'person'}
   const scale=new Map(),rem=[]
   const q=new Float64Array(12),qq=new Float64Array(12)
@@ -358,7 +360,7 @@ function cluster(raw,W,H,cap=15){
     left+=k*(rx<-.04);right+=k*(rx>.04);up+=k*(ry<-.025);down+=k*(ry>.025)
     if(e.f)for(let j=0;j<12;j++){q[j]+=e.f[j]*k;qq[j]+=e.f[j]*e.f[j]*k}
    }
-   if(u<.35&&e!==b)rem.push(e)
+   if(u<(local||.35)&&e!==b)rem.push(e)
   }
   if(!(g>0)||!scale.size||!(tw>0)){z=rem;continue}
   let support=0,sharp=0
@@ -493,35 +495,75 @@ class PostHead {
 }
 // Symmetric HOG at a refined candidate, plus transverse color contrasts.
 function patchDescriptor(p,W,H,b){
- const dims=5,U=10,V=16,w=U*dims,h=V*dims,n=U*V,g=new Float32Array(w*h*3)
+ const dims=5,U=10,V=16,w=U*dims,h=V*dims,n=U*V
+ let g=p
  const x=b.x+b.w*.5,s=b.h/12,t=s/5
  const x0=x-5*s,y0=b.y-2*s
  const offsets=new Int32Array(w)
  for(let i=0;i<w;i++)offsets[i]=4*Math.min(W-1,Math.max(0,Math.floor(x0+t*(i+.5))))
- for(let y=0,k=0;y<h;y++){
-  const base=4*W*Math.min(H-1,Math.max(0,Math.floor(y0+t*(y+.5))))
-  for(let i=0;i<w;i++){
-   const j=base+offsets[i]
-   g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+ // Read the source pixels directly through row offsets. Byte RGBA
+ // samples are represented exactly in the previous Float32 buffer.
+ const rows=new Float64Array(h)
+ for(let i=0;i<h;i++)rows[i]=4*W*Math.min(H-1,Math.max(0,Math.floor(y0+t*(i+.5))))
+ // Other array-like inputs may contain fractional doubles. Keep
+ // the original Float32 sampling for them without copying a full image.
+ if(!(p instanceof Uint8Array||p instanceof Uint8ClampedArray)){
+  g=new Float32Array(w*h*3)
+  for(let y=0,k=0;y<h;y++){
+   const base=rows[y]
+   rows[y]=k
+   for(let i=0;i<w;i++){
+    const j=base+offsets[i]
+    g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+   }
   }
+  for(let i=0;i<w;i++)offsets[i]=3*i
  }
  const hist=new Float32Array(n*8),spectra=new Float32Array(n*3)
  for(let y=2;y<h-3;y++)for(let i=2;i<w-3;i++){
-  let z=3*(y*w+i),mag=0,dx=0,dy=0
-  for(let c=0;c<3;c++){
-   const a=g[z+c+3]-g[z+c-3],d=g[z+c+3*w]-g[z+c-3*w],m=a*a+d*d
-   if(m>mag){mag=m;dx=a;dy=d}
-  }
-  mag=Math.sqrt(mag)
+  const z=rows[y]+offsets[i],l=rows[y]+offsets[i-1],r0=rows[y]+offsets[i+1],a0=rows[y-1]+offsets[i],a1=rows[y+1]+offsets[i]
+  // Strict comparisons retain the first channel on ties.
+  const x0=g[r0]-g[l],x1=g[r0+1]-g[l+1],x2=g[r0+2]-g[l+2]
+  const y0=g[a1]-g[a0],y1=g[a1+1]-g[a0+1],y2=g[a1+2]-g[a0+2]
+  const l0=x0*x0+y0*y0,l1=x1*x1+y1*y1,l2=x2*x2+y2*y2
+  const m=l1>l0?l1:l0,mag=Math.sqrt(l2>m?l2:m)
+  const dx=l2>m?x2:l1>l0?x1:x0,dy=l2>m?y2:l1>l0?y1:y0
   const angle=Math.atan2(dy,dx)*8/Math.PI+8,bin=angle|0,f=angle-bin
   const xx=(i-2)/dims,yy=(y-2)/dims,u=xx|0,v=yy|0,px=xx-u,py=yy-v
-  for(let z1=0;z1<2;z1++)for(let z2=0;z2<2;z2++){
-   const j=(v+z1)*U+u+z2,q=(z1?py:1-py)*(z2?px:1-px)
-   hist[j*8+(bin&7)]+=q*mag*(1-f)
-   hist[j*8+((bin+1)&7)]+=q*mag*f
-   spectra[3*j]+=q*g[z]/25
-   spectra[3*j+1]+=q*g[z+1]/25
-   spectra[3*j+2]+=q*g[z+2]/25
+  // Skip cells with exactly zero spatial weight. Retain raster order.
+  const i0=v*U+u,r=g[z],gr=g[z+1],bl=g[z+2],d0=bin&7,d1=(bin+1)&7
+  {
+   const k=i0,a=8*k,b=3*k,q=(1-py)*(1-px),x=q*mag
+   hist[a+d0]+=x*(1-f)
+   hist[a+d1]+=x*f
+   spectra[b]+=q*r/25
+   spectra[b+1]+=q*gr/25
+   spectra[b+2]+=q*bl/25
+  }
+  if(px){
+   const k=i0+1,a=8*k,b=3*k,q=(1-py)*px,x=q*mag
+   hist[a+d0]+=x*(1-f)
+   hist[a+d1]+=x*f
+   spectra[b]+=q*r/25
+   spectra[b+1]+=q*gr/25
+   spectra[b+2]+=q*bl/25
+  }
+  if(!py)continue
+  {
+   const k=i0+U,a=8*k,b=3*k,q=py*(1-px),x=q*mag
+   hist[a+d0]+=x*(1-f)
+   hist[a+d1]+=x*f
+   spectra[b]+=q*r/25
+   spectra[b+1]+=q*gr/25
+   spectra[b+2]+=q*bl/25
+  }
+  if(px){
+   const k=i0+U+1,a=8*k,b=3*k,q=py*px,x=q*mag
+   hist[a+d0]+=x*(1-f)
+   hist[a+d1]+=x*f
+   spectra[b]+=q*r/25
+   spectra[b+1]+=q*gr/25
+   spectra[b+2]+=q*bl/25
   }
  }
  const pow=new Float32Array(n),norm=new Float32Array(n)
@@ -1174,9 +1216,9 @@ function headLikelihood(p,w,h,b,params){
  return best
 }
 // Collect a supplemental proposal for each distinct peak in a full-height scan.
-function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15){
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15,local=0){
  const out=[]
- for(const d of cluster(raw,w,h,cap)){
+ for(const d of cluster(raw,w,h,cap,local)){
   const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
   const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
   if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})
@@ -1297,32 +1339,43 @@ function scaleAdditions(model,p,w,h,boxes){
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  const fine=base.length>=c[26]?person.net:null
  const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
- for(const [i,raw] of streams.entries()){
-  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
-  if(i<2)pyramids.push(peaks)
+ const [group,cap,nms,penalty]=model.peaks
+ function rankPeaks(i,peaks,output,protectedBoxes,margin){
   for(const peak of peaks){
    const b=peak.b
-   if(base.some(a=>iou(a,b)>=overlap))continue
+   if(base.some(a=>iou(a,b)>=overlap)||protectedBoxes.some(a=>iou(a,b)>=overlap))continue
    const x=peakVector(p,w,h,b,peak,peaks,base,true)
    if(i===2){
     const z=fineScore(x,model.fine,c,headLikelihood(p,w,h,b,headWeights))
-    if(z>=0)candidates.push({...b,score:.7+z})
+    if(z>=0)output.push({...b,score:.7+z})
     continue
    }
    const [gain,bonus]=distanceTerms(c,b,h,base.length)
-   let z=scaleScore(x,rank[i])+c[i?16:4]/100+bonus
+   let z=scaleScore(x,rank[i])+c[i?16:4]/100+bonus-margin
    // A hidden head never reduces the score.
    if(z<-gain*c[7])continue
    if(gain){
     const head=headLikelihood(p,w,h,b,headWeights)
     z+=gain*Math.max(0,Math.min(c[7],head-c[6]/100))
    }
-   if(z>=0)candidates.push({...b,score:.7+z})
+   if(z>=0)output.push({...b,score:.7+z})
   }
  }
+ for(const [i,raw] of streams.entries()){
+  const count=i===1&&base.length>=group?cap:c[14]
+  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],count)
+  if(i<2)pyramids.push(peaks)
+  rankPeaks(i,peaks,candidates,[],0)
+ }
  const accepted=new Set(base)
- return mergeScale(boxes,candidates,overlap).map(b=>
+ const found=mergeScale(boxes,candidates,overlap).map(b=>
   accepted.has(b)?voteSize(b,pyramids,w,h,overlap,c[25]):b)
+ // Reuse A's cells to find distinct peaks lost during averaging. Never
+ // replace a detection already accepted at the default threshold.
+ const local=scalePeaks(person,p,w,h,streams[0],c[12],c[13],c[14],nms/100)
+ const extra=[]
+ rankPeaks(0,local,extra,found.filter(b=>b.score>=.7),penalty/100)
+ return mergeScale(found,extra,overlap)
 }
 
 // Spend the saved patch shifts on two finer scales in the middle band.

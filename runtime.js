@@ -1,8 +1,8 @@
-// v18 retains the v13 detector, then adds two grids and their classifiers.
+// v19 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==4845)throw Error('Invalid TinyVision weights')
+  if(!(bytes instanceof Uint8Array)||bytes.length!==4849)throw Error('Invalid TinyVision weights')
   const c=this.coverage=new Uint8Array(785)
   c.set(bytes.subarray(2260,2393))
   c.set(unpackRank(bytes.subarray(2393,2943),611,16),133)
@@ -36,6 +36,9 @@ class TinyVision{
   const scale=this.fine.getFloat32(46,true)
   if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(this.fine.getFloat32(50,true)))
    throw Error('Invalid fine classifier scale')
+  const peaks=this.peaks=bytes.subarray(4845,4849)
+  if(!peaks[0]||peaks[1]<v[14]||peaks[1]>64||!peaks[2]||peaks[2]>100||peaks[3]>100)
+   throw Error('Invalid peak settings')
   this.tracker=new Tracker()
  }
  reset(){this.tracker.reset()}

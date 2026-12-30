@@ -1,7 +1,7 @@
 // Count physical bytes independently by following each rANS decoder.
 'use strict'
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const model=fs.readFileSync('release/vision-5k-v18.bin')
+const model=fs.readFileSync('release/vision-5k-v19.bin')
 const {rows,total,totals}=require('../model-bytes.cjs').layout(model)
 let pos=0,index=0
 function field(size,kind='weights'){
@@ -55,15 +55,17 @@ field(7,'settings')
 field(1)
 field(4,'settings')
 field(54)
+field(2,'settings')
+field(2,'settings')
 assert.equal(index,rows.length)
-assert.deepEqual([pos,total,model.length],[4845,4845,4845])
-assert.deepEqual(totals,{weights:4678,settings:133,header:33,reserved:1})
-console.log('Verified all v18 field offsets and sizes including three rANS streams.')
+assert.deepEqual([pos,total,model.length],[4849,4849,4849])
+assert.deepEqual(totals,{weights:4678,settings:137,header:33,reserved:1})
+console.log('Verified all v19 field offsets and sizes including three rANS streams.')
 const {html,md}=require('../model-bytes.cjs').describe(model)
 for(const {start,size} of rows){
  const end=size===1?'':'〜'+(start+size-1)
  assert.ok(html.includes('<small>位置 '+start+end+'</small>'))
  assert.ok(md.includes('| '+start+end+' |'))
 }
-assert.ok(fs.readFileSync('release/tiny-vision-5k-v18.html','utf8').includes(html),'standalone byte table')
+assert.ok(fs.readFileSync('release/tiny-vision-5k-v19.html','utf8').includes(html),'standalone byte table')
 assert.ok(fs.readFileSync('README.md','utf8').includes(md),'refresh the README with node model-bytes.cjs')

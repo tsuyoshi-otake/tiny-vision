@@ -75,32 +75,43 @@ function scaleAdditions(model,p,w,h,boxes){
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  const fine=base.length>=c[26]?person.net:null
  const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
- for(const [i,raw] of streams.entries()){
-  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
-  if(i<2)pyramids.push(peaks)
+ const [group,cap,nms,penalty]=model.peaks
+ function rankPeaks(i,peaks,output,protectedBoxes,margin){
   for(const peak of peaks){
    const b=peak.b
-   if(base.some(a=>iou(a,b)>=overlap))continue
+   if(base.some(a=>iou(a,b)>=overlap)||protectedBoxes.some(a=>iou(a,b)>=overlap))continue
    const x=peakVector(p,w,h,b,peak,peaks,base,true)
    if(i===2){
     const z=fineScore(x,model.fine,c,headLikelihood(p,w,h,b,headWeights))
-    if(z>=0)candidates.push({...b,score:.7+z})
+    if(z>=0)output.push({...b,score:.7+z})
     continue
    }
    const [gain,bonus]=distanceTerms(c,b,h,base.length)
-   let z=scaleScore(x,rank[i])+c[i?16:4]/100+bonus
+   let z=scaleScore(x,rank[i])+c[i?16:4]/100+bonus-margin
    // A hidden head never reduces the score.
    if(z<-gain*c[7])continue
    if(gain){
     const head=headLikelihood(p,w,h,b,headWeights)
     z+=gain*Math.max(0,Math.min(c[7],head-c[6]/100))
    }
-   if(z>=0)candidates.push({...b,score:.7+z})
+   if(z>=0)output.push({...b,score:.7+z})
   }
  }
+ for(const [i,raw] of streams.entries()){
+  const count=i===1&&base.length>=group?cap:c[14]
+  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],count)
+  if(i<2)pyramids.push(peaks)
+  rankPeaks(i,peaks,candidates,[],0)
+ }
  const accepted=new Set(base)
- return mergeScale(boxes,candidates,overlap).map(b=>
+ const found=mergeScale(boxes,candidates,overlap).map(b=>
   accepted.has(b)?voteSize(b,pyramids,w,h,overlap,c[25]):b)
+ // Reuse A's cells to find distinct peaks lost during averaging. Never
+ // replace a detection already accepted at the default threshold.
+ const local=scalePeaks(person,p,w,h,streams[0],c[12],c[13],c[14],nms/100)
+ const extra=[]
+ rankPeaks(0,local,extra,found.filter(b=>b.score>=.7),penalty/100)
+ return mergeScale(found,extra,overlap)
 }
 
 // Spend the saved patch shifts on two finer scales in the middle band.
