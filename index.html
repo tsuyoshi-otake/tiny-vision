@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v21 | 4,724 B</title>
+<title>tiny-vision 5K v21.1 | 4,724 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -132,7 +132,7 @@ body.expanded{overflow:hidden}
 @media(max-width:359px){.bar .brand svg{display:none}.bar .brand{font-size:15px}#byte-link{font-size:10px}}
 </style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v21</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">4,724 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v21.1</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">4,724 B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -171,7 +171,7 @@ body.expanded{overflow:hidden}
 <div id="selection"><div class="section-title"><h2>渋谷スクランブル交差点</h2><span>サンプルを切り替える</span></div>
 <div id="gallery"></div></div>
 <div class="explain">
-<div><h3>緑の枠と人数</h3><p>実線の枠で囲んだ人を数えます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。動画で一時的に見失った人の推定位置は、最長0.2秒間だけ点線で示します。点線の枠は人数に含めません。</p></div>
+<div><h3>緑の枠と人数</h3><p>実線の枠で囲んだ人を数えます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。動画では枠の位置や大きさを滑らかに更新します。一時的に見失った人の推定位置は、最長0.2秒間だけ点線で示します。点線の枠は人数に含めません。</p></div>
 <div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠の位置を補正します。一時停止すると、その場面を再検出します。</p></div>
 </div>
 </section>
@@ -2082,7 +2082,8 @@ class PlaybackOverlay {
    const prior=this.tracks.get(b.id)
    const probe={x:b.x*scaleX,y:b.y*scaleY,w:b.w*scaleX,h:b.h*scaleY}
    const shown=prior?.shown||{x:b.x,y:b.y,w:b.w,h:b.h}
-   next.set(b.id,{box:b,probe,shown,scaleX,scaleY,time,first:!prior,confirmed:b.trail?.length>=2})
+   const target=prior?.target||{...shown}
+   next.set(b.id,{box:b,probe,shown,target,scaleX,scaleY,time,first:!prior,confirmed:b.trail?.length>=2})
   }
   // Allow a single missed reply. Measure from its arrival in media time,
   // not the older frame timestamp used to look up optical flow.
@@ -2103,14 +2104,25 @@ class PlaybackOverlay {
     continue
    }
    const [dx,dy]=this.motion.offset(t.probe,t.time)
-   const x=box.x+dx/t.scaleX,y=box.y+dy/t.scaleY
+   // Two 30 ms stages lag steady motion by 60 ms. Lead by the measured
+   // optical flow over that interval, at most half the observed offset.
+   const tau=.030
+   const lead=t.first?1:1+2*tau/Math.max(4*tau,time-t.time)
+   const x=box.x+dx*lead/t.scaleX,y=box.y+dy*lead/t.scaleY
    // Converge in media time, independent of screen refresh rate. Snap on
    // discontinuities instead of sweeping an unrelated ID across the frame.
    const jump=Math.abs(x-shown.x)>box.w||Math.abs(y-shown.y)>box.h/2
-   const k=t.first||jump?1:1-Math.exp(-dt/.048)
+   // Exact time step of two cascaded exponential filters for a held
+   // input. Keep the intermediate state across successive detections.
+   const q=dt/tau,e=t.first||jump?0:Math.exp(-q),k=1-e,s=q*e
    t.first=false
-   shown.x+=k*(x-shown.x);shown.y+=k*(y-shown.y)
-   shown.w+=k*(box.w-shown.w);shown.h+=k*(box.h-shown.h)
+   const target=t.target
+   shown.x+=k*(x-shown.x)+s*(target.x-x)
+   shown.y+=k*(y-shown.y)+s*(target.y-y)
+   shown.w+=k*(box.w-shown.w)+s*(target.w-box.w)
+   shown.h+=k*(box.h-shown.h)+s*(target.h-box.h)
+   target.x+=k*(x-target.x);target.y+=k*(y-target.y)
+   target.w+=k*(box.w-target.w);target.h+=k*(box.h-target.h)
    const d={...box,...shown}
    if(missed!=null)d.estimateAlpha=.8*(1-(time-missed)/.2)
    out.push(d)
