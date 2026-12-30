@@ -4,10 +4,10 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const read=name=>fs.readFileSync(path.join(root,name))
-const bundle='release/tiny-vision-5k-v15.js'
+const bundle='release/tiny-vision-5k-v16.js'
 const code=read(bundle).toString()
 const TinyVision=require(path.join(root,bundle))
-const model=read('release/vision-5k-v15.bin')
+const model=read('release/vision-5k-v16.bin')
 const [stage,packed,score,detail]=['stage','post','score','detail'].map(k=>read('person/'+k+'.bin'))
 const post=packed.subarray(0,-7)
 const previous=read('release/vision-5k-v13.bin')
@@ -181,5 +181,5 @@ assert.equal(last.id,1)
 assert.equal(last.trail.length,20)
 a.reset()
 assert.deepEqual(a.tracker.a,[])
-console.log('OK v15',model.length,'bytes, stage',length,'post',post.length,
+console.log('OK v16',model.length,'bytes, stage',length,'post',post.length,
             a.person.net.wasm?'WASM + JS':'JS fallback','people, fast mode, tracking')

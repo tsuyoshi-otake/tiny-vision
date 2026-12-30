@@ -1,0 +1,390 @@
+{
+  "15a": {
+    "version": "156.0.8078.79",
+    "sha256": "e81ef448bd70e6583b1f2c96d0759718c96d0def2e1e8ad1b7350f392d91199e",
+    "controls": false,
+    "raf": {
+      "n": 391,
+      "hz": 48.88,
+      "max_ms": 158.7,
+      "p95_ms": 51.2,
+      "over100": 3,
+      "over250": 0
+    },
+    "video": {
+      "n": 148,
+      "hz": 18.5,
+      "max_ms": 179.7,
+      "p95_ms": 97.1,
+      "over100": 8,
+      "over250": 0
+    },
+    "draws": {
+      "n": 391,
+      "hz": 48.88,
+      "max_ms": 158.6,
+      "p95_ms": 51.1,
+      "over100": 3,
+      "over250": 0
+    },
+    "changes": {
+      "n": 391,
+      "hz": 48.88,
+      "max_ms": 158.6,
+      "p95_ms": 51.1,
+      "over100": 3,
+      "over250": 0
+    },
+    "whole_pixel_changes": {
+      "n": 385,
+      "hz": 48.12,
+      "max_ms": 158.6,
+      "p95_ms": 51.1,
+      "over100": 3,
+      "over250": 0
+    },
+    "workers": {
+      "n": 41,
+      "hz": 5.12,
+      "max_ms": 443.4,
+      "p95_ms": 230.3,
+      "over100": 42,
+      "over250": 2
+    },
+    "sent": 42,
+    "total_frames": 201,
+    "dropped": 3,
+    "play_time": 8.001,
+    "duration": 8000,
+    "actual_ms": 8001.2,
+    "inputs": [],
+    "waits": [
+      [
+        619.1000000014901,
+        "stalled"
+      ],
+      [
+        7951.60000000149,
+        "stalled"
+      ]
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  "16a": {
+    "version": "156.0.8078.79",
+    "sha256": "58e251849da1a0c531343fd98c6cff3a4383c71edd0ec2f491a13819b25a38f7",
+    "controls": false,
+    "raf": {
+      "n": 407,
+      "hz": 50.88,
+      "max_ms": 227.4,
+      "p95_ms": 36.1,
+      "over100": 3,
+      "over250": 0
+    },
+    "video": {
+      "n": 181,
+      "hz": 22.62,
+      "max_ms": 270.0,
+      "p95_ms": 72.7,
+      "over100": 3,
+      "over250": 1
+    },
+    "draws": {
+      "n": 407,
+      "hz": 50.88,
+      "max_ms": 224.7,
+      "p95_ms": 36.1,
+      "over100": 3,
+      "over250": 0
+    },
+    "changes": {
+      "n": 407,
+      "hz": 50.88,
+      "max_ms": 224.7,
+      "p95_ms": 36.1,
+      "over100": 3,
+      "over250": 0
+    },
+    "whole_pixel_changes": {
+      "n": 402,
+      "hz": 50.25,
+      "max_ms": 224.7,
+      "p95_ms": 36.1,
+      "over100": 3,
+      "over250": 0
+    },
+    "workers": {
+      "n": 35,
+      "hz": 4.38,
+      "max_ms": 578.4,
+      "p95_ms": 340.7,
+      "over100": 34,
+      "over250": 11
+    },
+    "sent": 35,
+    "total_frames": 200,
+    "dropped": 12,
+    "play_time": 8.005,
+    "duration": 8000,
+    "actual_ms": 8005.5,
+    "inputs": [],
+    "waits": [
+      [
+        524.4000000003725,
+        "stalled"
+      ]
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  "16b": {
+    "version": "156.0.8078.79",
+    "sha256": "58e251849da1a0c531343fd98c6cff3a4383c71edd0ec2f491a13819b25a38f7",
+    "controls": false,
+    "raf": {
+      "n": 437,
+      "hz": 54.62,
+      "max_ms": 182.2,
+      "p95_ms": 28.0,
+      "over100": 3,
+      "over250": 0
+    },
+    "video": {
+      "n": 187,
+      "hz": 23.38,
+      "max_ms": 243.0,
+      "p95_ms": 74.2,
+      "over100": 4,
+      "over250": 0
+    },
+    "draws": {
+      "n": 437,
+      "hz": 54.62,
+      "max_ms": 175.0,
+      "p95_ms": 27.3,
+      "over100": 3,
+      "over250": 0
+    },
+    "changes": {
+      "n": 437,
+      "hz": 54.62,
+      "max_ms": 175.0,
+      "p95_ms": 27.3,
+      "over100": 3,
+      "over250": 0
+    },
+    "whole_pixel_changes": {
+      "n": 436,
+      "hz": 54.5,
+      "max_ms": 175.0,
+      "p95_ms": 27.7,
+      "over100": 3,
+      "over250": 0
+    },
+    "workers": {
+      "n": 42,
+      "hz": 5.25,
+      "max_ms": 347.5,
+      "p95_ms": 264.1,
+      "over100": 42,
+      "over250": 5
+    },
+    "sent": 42,
+    "total_frames": 200,
+    "dropped": 10,
+    "play_time": 8.007,
+    "duration": 8000,
+    "actual_ms": 8007.5,
+    "inputs": [],
+    "waits": [
+      [
+        961.5999999996275,
+        "stalled"
+      ]
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  "15b": {
+    "version": "156.0.8078.79",
+    "sha256": "e81ef448bd70e6583b1f2c96d0759718c96d0def2e1e8ad1b7350f392d91199e",
+    "controls": false,
+    "raf": {
+      "n": 340,
+      "hz": 42.5,
+      "max_ms": 300.6,
+      "p95_ms": 54.6,
+      "over100": 9,
+      "over250": 1
+    },
+    "video": {
+      "n": 139,
+      "hz": 17.38,
+      "max_ms": 307.7,
+      "p95_ms": 144.6,
+      "over100": 12,
+      "over250": 1
+    },
+    "draws": {
+      "n": 340,
+      "hz": 42.5,
+      "max_ms": 295.7,
+      "p95_ms": 55.4,
+      "over100": 9,
+      "over250": 1
+    },
+    "changes": {
+      "n": 340,
+      "hz": 42.5,
+      "max_ms": 295.7,
+      "p95_ms": 55.4,
+      "over100": 9,
+      "over250": 1
+    },
+    "whole_pixel_changes": {
+      "n": 326,
+      "hz": 40.75,
+      "max_ms": 295.7,
+      "p95_ms": 58.3,
+      "over100": 9,
+      "over250": 2
+    },
+    "workers": {
+      "n": 35,
+      "hz": 4.38,
+      "max_ms": 604.1,
+      "p95_ms": 452.0,
+      "over100": 35,
+      "over250": 9
+    },
+    "sent": 35,
+    "total_frames": 200,
+    "dropped": 19,
+    "play_time": 8.014,
+    "duration": 8000,
+    "actual_ms": 8014.1,
+    "inputs": [],
+    "waits": [
+      [
+        751.5,
+        "stalled"
+      ]
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  "16c": {
+    "version": "156.0.8078.79",
+    "sha256": "58e251849da1a0c531343fd98c6cff3a4383c71edd0ec2f491a13819b25a38f7",
+    "controls": true,
+    "raf": {
+      "n": 439,
+      "hz": 54.88,
+      "max_ms": 237.8,
+      "p95_ms": 26.1,
+      "over100": 4,
+      "over250": 0
+    },
+    "video": {
+      "n": 187,
+      "hz": 23.38,
+      "max_ms": 236.0,
+      "p95_ms": 57.1,
+      "over100": 4,
+      "over250": 0
+    },
+    "draws": {
+      "n": 446,
+      "hz": 55.75,
+      "max_ms": 236.4,
+      "p95_ms": 25.7,
+      "over100": 3,
+      "over250": 0
+    },
+    "changes": {
+      "n": 437,
+      "hz": 54.62,
+      "max_ms": 236.4,
+      "p95_ms": 26.6,
+      "over100": 4,
+      "over250": 0
+    },
+    "whole_pixel_changes": {
+      "n": 420,
+      "hz": 52.5,
+      "max_ms": 333.5,
+      "p95_ms": 26.1,
+      "over100": 4,
+      "over250": 1
+    },
+    "workers": {
+      "n": 38,
+      "hz": 4.75,
+      "max_ms": 431.5,
+      "p95_ms": 374.5,
+      "over100": 38,
+      "over250": 7
+    },
+    "sent": 38,
+    "total_frames": 200,
+    "dropped": 14,
+    "play_time": 7.956,
+    "duration": 8000,
+    "actual_ms": 8009.6,
+    "inputs": [
+      [
+        "threshold",
+        0.9,
+        0.7
+      ],
+      [
+        "threshold",
+        0.7,
+        0.3
+      ],
+      [
+        "threshold",
+        0.9,
+        0.6
+      ],
+      [
+        "threshold",
+        0.9,
+        0.6
+      ],
+      [
+        "threshold",
+        0.5,
+        0.7
+      ],
+      [
+        "threshold",
+        0.7,
+        0.5
+      ],
+      [
+        "restore",
+        1.2,
+        0.4
+      ]
+    ],
+    "waits": [
+      [
+        498,
+        "stalled"
+      ],
+      [
+        5056.199999999255,
+        "waiting"
+      ],
+      [
+        7762.199999999255,
+        "stalled"
+      ]
+    ],
+    "unknown": [],
+    "errors": []
+  }
+}

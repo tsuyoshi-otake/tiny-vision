@@ -51,11 +51,20 @@ function layout(model){
  }
  assert.equal(pos-deltaStart,1185)
  check('deltas')
- for(const letter of ['A','B'])add('追加検出'+letter+'の再判定',165,'位置関係45 B、候補のまとまりと外観108 B、倍率とバイアス12 B')
- check('rank')
- add('頭と肩の採点',372,'輪郭の向き320 B、強さ40 B、倍率とバイアス12 B')
- check('head')
+ const packRank=require('./pack-rank.cjs')
+ const rank=fs.readFileSync('person/rank.bin')
+ const head=fs.readFileSync('person/head.bin')
+ for(const [label,description,bytes] of [
+  ['追加検出Aの再判定','153個の係数',rank.subarray(0,165)],
+  ['追加検出Bの再判定','153個の係数',rank.subarray(165)],
+  ['頭と肩の採点','輪郭の向き320個と強さ40個の係数',head]
+ ]){
+  const data=packRank(bytes)
+  add(label,data.length,description+'を'+(data.length-12)+' Bに圧縮。倍率とバイアス12 B')
+  assert.deepEqual(model.subarray(pos-data.length,pos),data,label)
+ }
  settings('写真と動画の判定設定',18,'探索と統合6 B、頭部の加点3 B、動画の縮尺と範囲4 B、候補の制限5 B')
+ settings('近景の頭部と遠景の補正',7,'頭部加点の強さ・開始位置・傾きで3 B、遠景の加点と大きさ・人数の基準で4 B')
  assert.equal(pos,model.length,'unaccounted or overlapping model bytes')
  assert.ok(pos<=cap)
  return {rows,totals,total:pos}
@@ -67,6 +76,7 @@ function describe(model){
  const notes=[
   '基本の5層はまとめて圧縮しています。表の各層の容量は、その層の復号時に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。',
   '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。残りの層は基本の重みとの差分を圧縮して保存しています。',
+  '追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。再判定と頭部の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の2つの倍率とバイアスは32ビット浮動小数点です。',
   '追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。'
  ]
  const heading='重みと判定設定の内訳'
@@ -80,7 +90,7 @@ function describe(model){
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v15.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-v16.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
   '位置はファイル先頭を0とし、両端のバイトを含みます。','',
   '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
@@ -90,7 +100,7 @@ function describe(model){
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v15.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v16.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')

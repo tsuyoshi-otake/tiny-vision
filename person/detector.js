@@ -265,6 +265,37 @@ function expandDetector(bytes){
  raw.set(bytes.subarray(p,p+190),1845)
  return {raw,length:p+190}
 }
+// Each Rice stream holds signed 8-bit coefficients, followed by the
+// original 12 bytes for two scales and the bias. Bit order is LSB first.
+function unpackRank(bytes,count){
+ if(!(bytes instanceof Uint8Array)||!Number.isSafeInteger(count)||count<1)
+  throw Error('Invalid rank input')
+ const n=bytes.length-12
+ if(n<Math.ceil(6*count/8)||n>Math.ceil(13*count/8))throw Error('Invalid rank length')
+ const tail=new DataView(bytes.buffer,bytes.byteOffset+n,12)
+ for(let i=0;i<12;i+=4){
+  const v=tail.getFloat32(i,true)
+  if(!Number.isFinite(v)||(i<8&&v<=0))throw Error('Invalid classifier scale')
+ }
+ const dst=new Uint8Array(count+12)
+ let bit=0
+ function read(){
+  if(bit>=8*n)throw Error('Truncated rank')
+  const value=(bytes[Math.floor(bit/8)]>>>(bit%8))&1
+  bit++
+  return value
+ }
+ for(let i=0;i<count;i++){
+  let q=0
+  while(!read())if(++q>7)throw Error('Invalid rank quotient')
+  let z=q<<5
+  for(let k=0;k<5;k++)z|=read()<<k
+  dst[i]=(z>>>1)^-(z&1)
+ }
+ if(Math.ceil(bit/8)!==n||(bit%8&&bytes[n-1]>>>(bit%8)))throw Error('Invalid rank padding')
+ dst.set(bytes.subarray(n),count)
+ return dst
+}
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
 function cluster(raw,W,H,cap=15){
  let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
@@ -1188,23 +1219,34 @@ function mergeScale(base,candidates,overlap){
    .concat(found).sort((a,b)=>b.score-a.score)
 }
 
+// Raise the head bonus gradually for close-ups. Relax the small-person
+// margin where other detections already support a group in the scene.
+function distanceTerms(c,b,h,count){
+ const clip=v=>Math.max(0,Math.min(1,v))
+ const near=clip((b.h/h-c[19]/100)*c[20])
+ const small=clip((c[22]-b.h)/c[23])
+ const group=clip(Math.log1p(count)-c[24]/100)
+ return [c[5]/100+c[18]/100*near,c[21]/100*small*group]
+}
+
 function scaleAdditions(model,p,w,h,boxes){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  const streams=scanPyramid(grids,p,w,h,c),candidates=[]
  for(const [i,raw] of streams.entries()){
   const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
-  const weights=rank.subarray(i*165,i*165+165)
+  const weights=rank[i]
   for(const peak of peaks){
    const b=peak.b
    if(base.some(a=>iou(a,b)>=overlap))continue
    const x=peakVector(p,w,h,b,peak,peaks,base,true)
-   let z=scaleScore(x,weights)+c[i?16:4]/100
+   const [gain,bonus]=distanceTerms(c,b,h,base.length)
+   let z=scaleScore(x,weights)+c[i?16:4]/100+bonus
    // A hidden head never reduces the score.
-   if(z<-(c[5]/100)*c[7])continue
-   if(c[5]){
+   if(z<-gain*c[7])continue
+   if(gain){
     const head=headLikelihood(p,w,h,b,headWeights)
-    z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+    z+=gain*Math.max(0,Math.min(c[7],head-c[6]/100))
    }
    if(z>=0)candidates.push({...b,score:.7+z})
   }

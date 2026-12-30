@@ -5,14 +5,18 @@ class FrameMotion {
  reset(){this.frames=[];this.w=this.h=0}
  push(rgba,w,h,time){
   if(!Number.isFinite(time)||w<1||h<1||rgba.length!==4*w*h){this.reset();return true}
+  const gray=new Uint8Array(w*h)
+  for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(rgba[j]+2*rgba[j+1]+rgba[j+2])>>2
+  return this.pushGray(gray,w,h,time)
+ }
+ pushGray(gray,w,h,time){
+  if(!Number.isFinite(time)||w<1||h<1||gray.length!==w*h){this.reset();return true}
   let prev=this.frames.at(-1),cut=false
   if(prev&&(w!==this.w||h!==this.h||time<prev.time||time-prev.time>1)){
    this.reset();prev=null;cut=true
   }
   if(prev&&prev.time===time)return false
   this.w=w;this.h=h
-  const gray=new Uint8Array(w*h)
-  for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(rgba[j]+2*rgba[j+1]+rgba[j+2])>>2
   if(prev){
    // Compare mean brightness of tiles. Individual pixels change even on
    // continuous motion, especially in textured clothing or crowds.

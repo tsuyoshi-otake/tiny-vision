@@ -7,7 +7,7 @@ const code=read('release/tiny-vision-5k-v15.js').toString()
 const weights=read('release/vision-5k-v15.bin')
 const old=read('release/vision-5k-v14.bin')
 const load=require('./model.cjs')
-const model=load(),ref=load('v14')
+const model=load('v15'),ref=load('v14')
 const {TinyVision,scaleScore,mergeScale,probe}=Function('module',code+'\n'+
  'return {TinyVision,scaleScore,mergeScale,probe(model,base,peak,z,head,branch){'+
  'scanPyramid=()=>[0,1];scalePeaks=(m,p,w,h,i)=>i===branch?[{b:peak}]:[];'+

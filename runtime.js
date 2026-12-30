@@ -1,8 +1,8 @@
-// v15 retains the v13 detector, then adds two grids and their classifiers.
+// v16 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==4950)throw Error('Invalid TinyVision weights')
+  if(!(bytes instanceof Uint8Array)||bytes.length!==4892)throw Error('Invalid TinyVision weights')
   this.coverage=bytes.subarray(2260,3045)
   const c=this.coverage
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
@@ -21,20 +21,14 @@ class TinyVision{
    throw Error('Invalid detail settings')
   this.person=new BodyDetector(bytes.subarray(0,2260))
   this.grids=alternateGrids(bytes,bytes.subarray(3045,4230))
-  this.rank=bytes.subarray(4230,4560)
-  this.headWeights=bytes.subarray(4560,4932)
-  this.config=bytes.subarray(4932)
+  this.rank=[unpackRank(bytes.subarray(4230,4373),153),unpackRank(bytes.subarray(4373,4514),153)]
+  this.headWeights=unpackRank(bytes.subarray(4514,4867),360)
+  this.config=bytes.subarray(4867)
   const v=this.config
   if(v[0]<25||v[1]<110||!v[2]||v[2]>100||!v[3]||v[3]>120||
      v[8]<25||v[9]<25||v[10]>=v[11]||v[11]>100||!v[12]||!v[13]||!v[14]||v[14]>64||v[15]<135||v[17]<135)
    throw Error('Invalid scale settings')
-  for(const [data,offset] of [[this.rank.subarray(0,165),153],[this.rank.subarray(165),153],[this.headWeights,360]]){
-   const view=new DataView(data.buffer,data.byteOffset,data.length)
-   for(let i=offset;i<data.length;i+=4){
-    const q=view.getFloat32(i,true)
-    if(!Number.isFinite(q)||(i<data.length-4&&q<=0))throw Error('Invalid classifier scale')
-   }
-  }
+  if(!v[20]||!v[23]||v[19]>100)throw Error('Invalid distance settings')
   this.tracker=new Tracker()
  }
  reset(){this.tracker.reset()}

@@ -1,0 +1,2308 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>tiny-vision 5K v16 | 4,892 B</title>
+<style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
+button, input{font:inherit;cursor:pointer;accent-color:var(--green)}
+button{border-radius:7px;background:transparent;border:1px solid var(--line);padding:9px 16px;font-weight:600;color:inherit}
+button:hover:not(:disabled){border-color:var(--green)}button:disabled{opacity:.36;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dda81f}
+.wrap{max-width:1260px;margin:auto;width:93%}
+header{border-bottom:1px solid var(--line);background:white}
+.bar,.heading,.brand,.actions,.foot,.viewbar,.range,.rowhint,.section-title,.tog label,#player{display:flex;align-items:center;gap:12px}
+.bar{height:70px}.brand{font-size:25px;font-weight:800;letter-spacing:-1px;gap:9px}.brand svg{color:var(--green)}.local{margin-left:auto;color:var(--muted);font-size:12px}.local:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#179572;margin:0 7px 1px 0}
+#bytes{font:bold 14px var(--mono);color:var(--green);border-color:#a9cebb;background:#eef8f0}
+.heading,.section-title,.range,.rowhint,.viewbar{justify-content:space-between}
+.heading{margin:20px 0}h1{font-size:20px}
+.big{background:var(--green);border-color:var(--green);color:white}.big:hover{background:#005442}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:18px}
+.viewer{display:flex;flex-direction:column;background:#111e20;border-radius:14px;color:white;overflow:hidden}
+.viewbar{padding:13px 20px;color:#cad6d5;font:13px var(--mono)}#caption{color:white;font-weight:600}
+#stage{flex:1;position:relative;display:grid;place-items:center;min-height:190px;overflow:hidden;background:#091012}#stage canvas{display:block;grid-area:1/1;width:100%;height:auto;max-height:60vh;object-fit:contain}
+#stage #marked{position:absolute;inset:0;height:100%;width:100%}#splash{position:absolute;color:#fff}#stage.over{outline:4px solid #07b484;outline-offset:-5px}
+.foot{gap:25px;padding:12px 20px;font-size:13px;color:#e1e8e6}.foot strong{font:700 18px var(--mono);margin-left:4px;color:white}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;background:var(--lime)}#speed{margin-left:auto;color:#c0cfce;font:12px var(--mono)}
+#player{padding:8px 18px}#player button{padding:3px 10px}#seek{flex:1;min-width:50px;accent-color:#b2ef75}
+aside,details{border-radius:14px;background:#fff;border:1px solid var(--line);padding:20px}
+h2,h3,p,h1{margin:0}h2{font-size:16px}
+.tog{border-block:1px solid var(--line);margin:12px 0 17px;padding:8px 0}
+.tog label{height:38px;cursor:pointer;gap:7px}.tog small{color:var(--muted)}
+.tog input{appearance:none;margin-left:auto;background:#cad3cf;position:relative;width:36px;height:21px;border-radius:15px}.tog input:checked{background:var(--green)}.tog input:before{content:'';display:block;width:15px;height:15px;position:absolute;left:3px;top:3px;background:white;border-radius:50%}.tog input:checked:before{left:18px}.tog input:disabled{opacity:.5}
+.coverage{grid-column:1/-1;margin-top:6px;padding:6px 0 3px;border-top:1px solid var(--line)}
+.coverage label{font-size:13px}.coverage input{flex-shrink:0}
+.coverage label:has(:disabled){color:var(--muted);cursor:default}
+.coverage p{font-size:12px;line-height:1.5;color:var(--muted)}
+#playingHint{color:var(--green);font-weight:600}#farHint{margin-top:4px}
+output{font:700 15px var(--mono);color:var(--green)}
+#threshold{width:100%;margin:10px 0 4px}.rowhint{font-size:12px;color:var(--muted)}#restore{border:0;padding:0;color:var(--green)}
+.section-title{margin:22px 0 12px}.section-title span{font-size:12px;color:var(--muted)}
+#gallery{display:grid;grid-template-columns:repeat(8,1fr);gap:9px}
+#gallery button{text-align:left;min-width:0;background:white;padding:3px;border:2px solid transparent;border-radius:9px;overflow:hidden}
+#gallery [aria-pressed=true]{border-color:var(--green)}
+#gallery img{display:block;border-radius:5px;width:100%;aspect-ratio:1.78;object-fit:cover}
+#gallery button div{display:flex;font-size:12px;justify-content:space-between;padding:6px 4px 2px;align-items:center}
+#gallery small{color:#55665e;background:#edf2ee;padding:2px 4px;font-size:10px;border-radius:4px}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin:30px 0;color:var(--muted);font-size:13px}
+h3{font-size:14px;color:var(--ink);margin-bottom:6px}
+details p{color:var(--muted);margin:12px 0;line-height:1.8}
+#error:not(:empty){padding:14px;background:#fff5d0;color:#752900}
+details{margin:18px 0}summary{font-weight:600;cursor:pointer}
+footer{padding:10px 0 30px;font-size:12px;color:var(--muted)}
+@media(max-width:1000px){.panel{display:block}aside{margin-top:12px}.tog{display:grid;grid-template-columns:repeat(2,1fr);gap:0 30px}#gallery{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:670px){.wrap{width:94%}.bar{height:58px}.brand{font-size:21px}.local{font-size:10px}.heading{flex-wrap:wrap;margin:13px 0}.actions button{font-size:12px;padding:7px 11px}.actions{gap:14px}.foot,.viewbar{gap:11px;padding:10px 12px;font-size:12px}.viewbar{font-size:10px}.foot strong{font-size:15px}#speed{font-size:11px}#gallery{gap:5px}#gallery button div{padding:3px 0;display:block;font-size:11px}#gallery small{display:block;text-align:center;margin-top:4px}.explain{grid-template-columns:1fr;gap:18px}.section-title span{display:none}aside{padding:14px}#bytes{padding:6px}.tog{font-size:13px;gap:0 10px;grid-template-columns:1fr}.tog input{margin-right:0}h1{font-size:19px}.tog small{display:none}}
+
+.version{padding:2px 6px;border-radius:4px;color:#005340;background:#daefdd;font:700 12px var(--mono);letter-spacing:.5px}
+#strict,#restore{background:#ebf3ee;border:0;color:#155f50;font-size:12px;padding:7px;border-radius:6px}#hint{color:#5a6a64;font-size:12px;line-height:1.5;margin:8px 0 0}#strict:disabled,#restore:disabled{opacity:.45}
+
+#credit{margin:8px 0;color:var(--muted);font-size:12px}
+#credit a{color:var(--green);text-underline-offset:2px}
+#player{font-size:12px;flex-wrap:wrap}
+#player button{border-color:#637873}
+#seconds{font:12px var(--mono);min-width:83px}
+.examples-public #gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.examples-public #gallery button{border-color:var(--line);padding:6px}
+.examples-public #gallery button[aria-pressed=true]{border-color:var(--green);background:#e4f4eb}
+.examples-public #gallery img{aspect-ratio:2.6;object-position:50% 69%}
+.examples-public #gallery small{color:#04654f;background:#e2f3eb}
+#stage canvas{max-width:100%}
+@media(max-width:670px){#player{padding:7px;gap:6px}#player button{font-size:11px;padding:4px 6px}#player #seconds{font-size:10px;min-width:67px}.examples-public #gallery{gap:4px}.examples-public #gallery button{padding:3px}.examples-public #gallery img{aspect-ratio:1.55}.examples-public #gallery button div{text-align:center;font-size:10px}#credit{font-size:10px}}
+.brand,#bytes,.local{white-space:nowrap}
+@media(max-width:560px){.heading{gap:9px}.heading h1{font-size:16px}.actions{gap:6px}.actions button{padding:7px 8px}.bar{justify-content:space-between;gap:6px}.bar .local{display:none}.bar .version{font-size:10px}.bar .brand{font-size:20px;gap:6px}.brand svg{width:26px}#bytes{font-size:12px}}
+@media(max-width:1000px){
+ #screen .panel{display:contents}
+ #screen:not([hidden]){display:flex;flex-direction:column}
+ #screen .viewer{order:0}
+ #screen #credit{order:1}
+ #screen #selection{order:2}
+ #screen aside{order:3}
+ #screen .explain{order:4}
+ .examples-public .section-title{margin:6px 0 7px}
+}
+#stage video{display:block;grid-area:1/1;width:100%;height:auto;max-width:100%;max-height:60vh;object-fit:contain;pointer-events:none}
+#stage #marked{z-index:1;pointer-events:none}
+#splash{z-index:2}
+#expand{color:white;font-size:12px;padding:3px 9px;border-color:#587075}
+body.expanded{overflow:hidden}
+#media.wide{position:fixed;inset:0;z-index:10;border-radius:0}
+#media.wide #stage{min-height:0}
+#media.wide #stage video,#media.wide #stage canvas{height:100%;max-height:100%;position:absolute;inset:0}
+@media(max-width:560px){.foot{gap:8px}#speed{font-size:10px}#expand{padding:3px 6px}.foot strong{font-size:14px}.foot .dot{margin-right:3px}}
+
+#stage #preview{position:absolute;inset:0;display:block;object-fit:contain;width:100%;height:100%;pointer-events:none}
+#credit a{display:inline-block}
+#byte-link{color:var(--green);font-weight:600;white-space:nowrap;text-underline-offset:4px}
+#model-size{scroll-margin:12px}
+#model-size summary span{float:right;color:var(--green);font:600 14px/1.55 var(--mono)}
+.usage{display:flex;height:10px;overflow:hidden;border-radius:6px;margin:14px 0 8px}
+.usage i,.allocation li{--tone:#006c56}
+.usage i:nth-child(2),.allocation li:nth-child(2){--tone:#66b942}
+.usage i:nth-child(3),.allocation li:nth-child(3){--tone:#b87518}
+.usage i:nth-child(4),.allocation li:nth-child(4){--tone:#677da6}
+.usage i:last-child,.allocation li:last-child{--tone:#d5dcd8}
+.usage i,.allocation li:before{background:var(--tone)}
+.allocation{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:12px 0 20px}
+.allocation li{display:flex;align-items:center;gap:6px;font-size:13px}
+.allocation li:before{content:'';width:9px;height:9px;border-radius:3px}
+.allocation b,.byte-table td:first-of-type{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.byte-table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+.byte-table th,.byte-table td{padding:9px 12px;border-block:1px solid var(--line)}
+.byte-table thead,.byte-table tfoot{background:#eef8f0;color:#135d49;font-weight:600}
+.byte-table tr>:nth-child(2){text-align:right;white-space:nowrap}
+.byte-table tbody td:last-child{color:var(--muted)}
+@media(max-width:720px){
+ #byte-link{font-size:12px}
+ #model-size{padding:14px}
+ .byte-table,.byte-table tbody,.byte-table tfoot{display:block}
+ .byte-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .byte-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 0;border-top:1px solid var(--line)}
+ .byte-table tr>*{padding:0;border:0}
+ .byte-table tr>:last-child{grid-column:1/-1;font-size:13px}
+ .byte-table tfoot{padding:0 8px}
+ #model-size summary span{float:none;display:block;margin:4px 0 0 15px}
+}
+@media(max-width:400px){
+ .brand svg{width:21px;height:21px}.bar .brand{font-size:17px;gap:4px}
+ #bytes{padding:8px 6px}#byte-link{font-size:11px}
+}
+@media(max-width:359px){.bar .brand svg{display:none}.bar .brand{font-size:15px}#byte-link{font-size:10px}}
+</style></head>
+<body>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v16</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">4,892 B <span>↓</span></button></div></header>
+<main class="wrap">
+<div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
+<input type="file" id="pick" hidden accept="image/*,video/*">
+<section id="screen">
+<div class="panel">
+<div id="media" class="viewer">
+<div class="viewbar"><span id="caption"></span><span id="size"></span></div>
+<div id="stage"><canvas id="photo"></canvas><canvas id="marked"></canvas><div id="splash" hidden>ここに画像・動画をドロップ</div></div>
+<div id="player" hidden><button id="pause">再生</button><input id="seek" aria-label="動画の再生位置" type="range" min="0" max="1000" value="0"><span id="seconds"></span><button id="restart" hidden>冒頭</button><button id="skip" hidden>別方向</button></div>
+<div class="foot"><div><span class="dot"></span>人物 <strong id="people">–</strong></div><span id="speed"></span><button id="expand" aria-label="映像を拡大" aria-pressed="false">拡大</button></div>
+</div>
+<aside>
+<h2>表示する結果</h2>
+<div class="tog"><label>人物検出<input id="person" type="checkbox" checked></label>
+<label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label>
+<div class="coverage">
+<label>見逃しを減らす追加検出<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
+<div id="coverageInfo">
+<p id="coverageHint">写真と一時停止中の映像で、座った人や並んだ人、体の一部が隠れた人を探し直します。</p>
+<p id="playingHint" hidden>再生中はオフです。一時停止すると使えます。</p>
+<p id="farHint">近くの人は頭と肩の輪郭も重視します。人が多い場面では小さな人を拾いやすくします。</p>
+</div>
+</div></div>
+<div class="range"><label for="threshold">人物検出のしきい値</label><output id="num" for="threshold">0.70</output></div>
+<input type="range" id="threshold" min="-0.4" max="2.5" step=".05" value=".7">
+<div class="rowhint"><button id="restore">標準 0.70</button><button id="strict">誤検出を抑える 1.20</button></div><p id="hint">しきい値を下げると見逃しが減り、上げると誤検出が減る傾向があります。</p>
+</aside></div>
+<div id="credit" hidden></div>
+<div id="selection"><div class="section-title"><h2>渋谷スクランブル交差点</h2><span>サンプルを切り替える</span></div>
+<div id="gallery"></div></div>
+<div class="explain">
+<div><h3>緑の枠と人数</h3><p>実線の枠で囲んだ人を数えます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。動画で一時的に見失った人の推定位置は、最長0.2秒間だけ点線で示します。点線の枠は人数に含めません。</p></div>
+<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠の位置を補正します。一時停止すると、その場面を再検出します。</p></div>
+</div>
+</section>
+<div id="error" role="alert"></div>
+<details id="model-size"><summary>重みと判定設定の内訳 <span>4,892 / 5,000 B</span></summary><p>ダウンロードできる重みファイルは <b id="detectorBytes">4,892</b> B です。残りは <b>108 B</b> です。</p><div class="usage" aria-hidden="true"><i style="width:94.58%"></i><i style="width:2.58%"></i><i style="width:0.66%"></i><i style="width:0.02%"></i><i style="width:2.16%"></i></div><ul class="allocation"><li>重み・係数 <b>4,729 B</b></li><li>判定設定 <b>129 B</b></li><li>圧縮ヘッダー <b>33 B</b></li><li>予約領域 <b>1 B</b></li><li>空き <b>108 B</b></li></ul><table class="byte-table"><thead><tr><th scope="col">用途</th><th scope="col">容量</th><th scope="col">保存する内容</th></tr></thead><tbody><tr data-start="0"><th scope="row">圧縮ヘッダー</th><td>11 B</td><td>rANSの頻度表7 Bと初期状態4 B</td></tr><tr data-start="11"><th scope="row">基本の畳み込み 第1層</th><td>348 B</td><td>1,080個の3ビット係数。圧縮前は405 B</td></tr><tr data-start="359"><th scope="row">基本の畳み込み 第2層</th><td>405 B</td><td>1,152個の3ビット係数。圧縮前は432 B</td></tr><tr data-start="764"><th scope="row">基本の畳み込み 第3層</th><td>407 B</td><td>1,152個の3ビット係数。圧縮前は432 B</td></tr><tr data-start="1171"><th scope="row">基本の畳み込み 第4層</th><td>395 B</td><td>1,152個の3ビット係数。圧縮前は432 B</td></tr><tr data-start="1566"><th scope="row">基本の畳み込み 第5層</th><td>131 B</td><td>384個の3ビット係数。圧縮前は144 B</td></tr><tr data-start="1697"><th scope="row">基本の各層の倍率とバイアス</th><td>160 B</td><td>5層 × 8組 × 4 B。各値は16ビット浮動小数点</td></tr><tr data-start="1857"><th scope="row">基本の出力層</th><td>30 B</td><td>人物スコアと枠の位置・大きさ。4ビット係数40個で20 B、倍率とバイアスで10 B</td></tr><tr data-start="1887"><th scope="row">候補の採点</th><td>240 B</td><td>4組 × 60 B。各組は4ビット係数108個と倍率・バイアス・出力係数</td></tr><tr data-start="2127"><th scope="row">輪郭と色の採点</th><td>118 B</td><td>4ビット係数224個で112 B、倍率などで6 B</td></tr><tr data-start="2245"><th scope="row">判定しきい値</th><td>1 B</td><td>基本の検出スコアの下限を調整</td></tr><tr data-start="2246"><th scope="row">予約領域</th><td>1 B</td><td>未使用の1 Bもファイル容量に算入</td></tr><tr data-start="2247"><th scope="row">候補の統合と補正</th><td>13 B</td><td>統合の設定7 Bとサイズ・高速処理の補正6 B</td></tr><tr data-start="2260"><th scope="row">横幅の広い姿勢と遠景</th><td>23 B</td><td>横方向の縮小と下端の補正12 B、遠景の探索11 B</td></tr><tr data-start="2283"><th scope="row">拡大・画面端・隣接</th><td>42 B</td><td>拡大14 B、端の補完15 B、複数の走査の照合13 B</td></tr><tr data-start="2325"><th scope="row">画面端と隣り合う人の再判定</th><td>68 B</td><td>8ビット係数48個で48 B、倍率と補正値で20 B</td></tr><tr data-start="2393"><th scope="row">見逃し候補の再判定</th><td>627 B</td><td>位置関係51 B、輪郭448 B、色112 B、倍率とバイアス16 B</td></tr><tr data-start="3020"><th scope="row">追加走査の設定</th><td>25 B</td><td>画像の回転、6段階の縮尺、候補の統合など</td></tr><tr data-start="3045"><th scope="row">追加検出Aの圧縮ヘッダー</th><td>11 B</td><td>差分用のrANS頻度表7 Bと初期状態4 B</td></tr><tr data-start="3056"><th scope="row">追加検出A 第4層</th><td>161 B</td><td>基本の第4層との重みの差分を圧縮。対象は1,152個</td></tr><tr data-start="3217"><th scope="row">追加検出A 第5層</th><td>46 B</td><td>基本の第5層との重みの差分を圧縮。対象は384個</td></tr><tr data-start="3263"><th scope="row">追加検出Aの倍率とバイアス</th><td>64 B</td><td>2層 × 8組 × 4 B</td></tr><tr data-start="3327"><th scope="row">追加検出Aの出力層</th><td>30 B</td><td>4ビット係数40個で20 B、倍率とバイアスで10 B</td></tr><tr data-start="3357"><th scope="row">追加検出Bの圧縮ヘッダー</th><td>11 B</td><td>差分用のrANS頻度表7 Bと初期状態4 B</td></tr><tr data-start="3368"><th scope="row">追加検出B 第3層</th><td>315 B</td><td>基本の第3層との重みの差分を圧縮。対象は1,152個</td></tr><tr data-start="3683"><th scope="row">追加検出B 第4層</th><td>329 B</td><td>基本の第4層との重みの差分を圧縮。対象は1,152個</td></tr><tr data-start="4012"><th scope="row">追加検出B 第5層</th><td>92 B</td><td>基本の第5層との重みの差分を圧縮。対象は384個</td></tr><tr data-start="4104"><th scope="row">追加検出Bの倍率とバイアス</th><td>96 B</td><td>3層 × 8組 × 4 B</td></tr><tr data-start="4200"><th scope="row">追加検出Bの出力層</th><td>30 B</td><td>4ビット係数40個で20 B、倍率とバイアスで10 B</td></tr><tr data-start="4230"><th scope="row">追加検出Aの再判定</th><td>143 B</td><td>153個の係数を131 Bに圧縮。倍率とバイアス12 B</td></tr><tr data-start="4373"><th scope="row">追加検出Bの再判定</th><td>141 B</td><td>153個の係数を129 Bに圧縮。倍率とバイアス12 B</td></tr><tr data-start="4514"><th scope="row">頭と肩の採点</th><td>353 B</td><td>輪郭の向き320個と強さ40個の係数を341 Bに圧縮。倍率とバイアス12 B</td></tr><tr data-start="4867"><th scope="row">写真と動画の判定設定</th><td>18 B</td><td>探索と統合6 B、頭部の加点3 B、動画の縮尺と範囲4 B、候補の制限5 B</td></tr><tr data-start="4885"><th scope="row">近景の頭部と遠景の補正</th><td>7 B</td><td>頭部加点の強さ・開始位置・傾きで3 B、遠景の加点と大きさ・人数の基準で4 B</td></tr></tbody><tfoot><tr><th scope="row">合計</th><td>4,892 B</td><td>上限5,000 B</td></tr></tfoot></table><p>基本の5層はまとめて圧縮しています。表の各層の容量は、その層の復号時に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。</p><p>追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。残りの層は基本の重みとの差分を圧縮して保存しています。</p><p>追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。再判定と頭部の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の2つの倍率とバイアスは32ビット浮動小数点です。</p><p>追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。</p><p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
+<footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
+</main>
+<script id="engineCode">function iou(a,b){
+ const z=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y))
+ return z/(a.w*a.h+b.w*b.h-z||1)
+}
+function integral(p,w,h){
+ const f=new Float32Array((w+1)*(h+1))
+ for(let y=0,i=0;y<h;y++){
+  let s=0
+  for(let x=1,k=y*(w+1)+1;x<=w;x++,k++,i+=4){
+   s+=(p[i]+p[i+1]*2+p[i+2])*.25
+   f[k+w+1]=s+f[k]
+  }
+ }
+ return f
+}
+function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
+ const U=uc||Math.ceil(w/s)+6,V=vc||Math.ceil(h/s)+4,W=U*5,H=V*5
+ const g=new Float32Array(W*H),a=new Float32Array(U*V*8)
+ const r=(z,max)=>Math.max(0,Math.min(max-1,Math.round(z)))
+ const X=new Int32Array(2*W)
+ for(let x=0;x<W;x++){
+  X[x*2]=r((x/5-3+ox)*s,w)
+  X[x*2+1]=Math.max(X[x*2]+1,r(((x+1)/5-3+ox)*s,w))
+ }
+ for(let y=0;y<H;y++){
+  const b=r((y/5-2+oy)*s,h),d=Math.max(b+1,r(((y+1)/5-2+oy)*s,h)),m=b*(w+1),n=d*(w+1)
+  for(let x=0;x<W;x++){
+   const u=X[2*x],v=X[2*x+1]
+   g[y*W+x]=(f[n+v]-f[n+u]-f[m+v]+f[m+u])/((d-b)*(v-u))
+  }
+ }
+ for(let y=2;y<H-3;y++){
+  const row=(y-2)/5,yy=row|0,fy=row-yy
+  for(let x=2;x<W-3;x++){
+   const k=y*W+x,dx=g[k+1]-g[k-1],dy=g[k+W]-g[k-W]
+   const l=Math.sqrt(dx*dx+dy*dy)
+   if(l<1)continue
+   const angle=Math.atan2(dy,dx)*(8/Math.PI)+8
+   const b=angle|0,j0=b&7,j1=(b+1)&7,t=angle-b
+   const col=(x-2)/5,xx=col|0,fx=col-xx
+   const e=(yy*U+xx)*8,q=e+U*8
+   const left=l*(1-fx),right=l*fx
+   const tl=left*(1-fy),tr=right*(1-fy),bl=left*fy,br=right*fy
+   a[e+j0]+=tl*(1-t);a[e+j1]+=tl*t
+   a[e+8+j0]+=tr*(1-t);a[e+8+j1]+=tr*t
+   a[q+j0]+=bl*(1-t);a[q+j1]+=bl*t
+   a[q+8+j0]+=br*(1-t);a[q+8+j1]+=br*t
+  }
+ }
+ const norm=new Float32Array(U*V),blk=new Float32Array(U*V)
+ for(let i=0;i<a.length;i++)norm[i>>3]+=a[i]*a[i]
+ for(let y=0;y<V-1;y++)for(let x=0;x<U-1;x++){
+  let i=y*U+x
+  blk[i]=1/Math.sqrt(2000+norm[i]+norm[i+1]+norm[i+U]+norm[i+U+1])
+ }
+ const m=new Uint8Array(U*V*15)
+ for(let i=U+1;i<U*(V-1)-1;i++){
+  const b0=blk[i],b1=blk[i-1],b2=blk[i-U],b3=blk[i-U-1]
+  for(let j=0;j<8;j++){
+   const u=a[i*8+j]
+   m[i*15+j]=Math.round(127*(Math.min(.25,u*b0)+Math.min(.25,u*b1)+Math.min(.25,u*b2)+Math.min(.25,u*b3)))
+  }
+ }
+ // Additional channels preserve edges, luminance, chroma and image position.
+ const clip=x=>Math.min(255,Math.max(0,Math.round(x)))
+ const scale=clip(175+52*Math.log2(12*s/h))
+ for(let x=0;x<U;x++){
+  const px=(x-2.5+ox)*s
+  X[2*x]=r(px,w)
+  X[2*x+1]=clip(350*Math.abs(px/w-.5))
+ }
+ for(let y=0,i=0;y<V;y++){
+  const py=(y-1.5+oy)*s,row=r(py,h)*w,pos=clip(64+128*py/h)
+  for(let x=0;x<U;x++,i++){
+   const k=i*15
+   m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
+   const t=y*5*W+x*5+2*W+2
+   let l=0
+   for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
+   m[k+9]=clip(l/9)
+   const p0=4*(row+X[2*x])
+   m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
+   m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
+   m[k+12]=scale
+   m[k+13]=pos
+   m[k+14]=X[2*x+1]
+  }
+ }
+ return {U,V,m,s}
+}
+const tileCode='AGFzbQEAAAABDAFgCH9/f39/f39/AAMCAQAFAwEAAQcRAgZtZW1vcnkCAARsaW5lAAAKkwMBkAMCBH8NewNAIAT9AAQAIREgBP0ABBAhEiAE/QAEICETIAT9AAQwIRQgBP0ABAAhFSAE/QAEECEWIAT9AAQgIRcgBP0ABDAhGCADIQogACEIQQMhCwNAIAghCQNAIAr9AAQAIQ0gCv0ABBAhDiAK/QAEICEPIAr9AAQwIRAgCSAFQQBsav0JAgAhDCARIAwgDf3mAf3kASERIBIgDCAO/eYB/eQBIRIgEyAMIA/95gH95AEhEyAUIAwgEP3mAf3kASEUIAkgBUEBbGr9CQIAIQwgFSAMIA395gH95AEhFSAWIAwgDv3mAf3kASEWIBcgDCAP/eYB/eQBIRcgGCAMIBD95gH95AEhGCAKQcAAaiEKIAlBBGohCSAJIAggBSAHbGpJDQALIAggBmohCCALQQFrIgsNAAsgASAR/QsEACABIBL9CwQQIAEgE/0LBCAgASAU/QsEMCABIBX9CwRAIAEgFv0LBFAgASAX/QsEYCABIBj9CwRwIAAgBUECbGohACABQYABaiEBIAEgAkkNAAsL'
+// Half of each set of filters is stored. The second half is its reflected image.
+const shifts=[44,44,44,44,44,44,44,44,137,115,142,124,94,128,90]
+const divisors=[37,37,37,37,37,37,37,37,42,64,54,45,60,64,81]
+const reversed=[0,7,6,5,4,3,2,1,8,9,10,11,12,13,14]
+function readWeights(bytes){
+ if(bytes.length!==2035)throw Error('Expected 2035 unpacked bytes')
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+ function fp(i){
+  let a=view.getUint16(i,true),e=a>>10&31,r=a&1023
+  return (a&32768?-1:1)*(e?2**(e-15)*(1+r/1024):r*2**-24)
+ }
+ const conv=[]
+ for(let i=0,k=0;i<5;i++){
+  const c=i?16:15,kw=i===4?1:3,weights=new Float32Array(3*kw*c*16),bias=new Float32Array(16)
+  for(let j=0;j<8;j++){
+   const off=1845+(8*i+j)*4,scale=fp(off)
+   bias[j]=bias[j+8]=fp(off+2)
+   for(let t=0;t<c;t++)for(let p=0;p<3*kw;p++,k+=3){
+    let z=(view.getUint16(k>>>3,true)>>>(k&7))&7
+    z=(z>=4?z-8:z)*scale
+    const r=i?(t^8):reversed[t],pos=p+kw-1-2*(p%kw)
+    weights[(p*c+t)*16+j]=weights[(pos*c+r)*16+j+8]=z
+   }
+  }
+  conv.push({c,kw,weights,bias,d:[1,1,1,2,2][i]})
+ }
+ const head=new Float32Array(80),bias=new Float32Array(5)
+ for(let i=0;i<5;i++){
+  let s=2**((bytes[2025+i]-128)/16)
+  bias[i]=view.getInt8(2030+i)/48
+  for(let j=0;j<8;j++){
+   let b=i*8+j,v=(bytes[2005+(b>>1)]>>((b&1)*4))&15
+   head[i*16+j]=(v>=8?v-16:v)*s
+   head[i*16+j+8]=head[i*16+j]*(i===1?-1:1)
+  }
+ }
+ return {conv,head,bias}
+}
+// Taylor coefficients of sigmoid at spacing 1/32. For |r| <= 1/64,
+// |sigmoid^(5)(x+r)| / sigmoid(x) <= 1.02. See the parity notes.
+// Only use the short path if both ends round to the same Float32.
+const sigmoidTable=new Float64Array(257*5)
+for(let j=0,i=0;j<=256;j++,i+=5){
+ const s=1/(1+Math.exp(4-j/32)),d=s*(1-s),v=1-2*s
+ sigmoidTable[i]=s
+ sigmoidTable[i+1]=d
+ sigmoidTable[i+2]=d*v/2
+ sigmoidTable[i+3]=d*(1-6*d)/6
+ sigmoidTable[i+4]=d*v*(1-12*d)/24
+}
+function activate(a,start,end){
+ const t=sigmoidTable
+ for(let i=start;i<end;i++){
+  const x=a[i]
+  if(Math.abs(x)<=4){
+   const k=(x*32+128.5)|0,r=x-(k-128)/32,j=k*5
+   const y=x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
+   const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
+   if(lo===hi){a[i]=lo;continue}
+  }
+  a[i]=x/(1+Math.exp(-x))
+ }
+}
+class GridNet {
+ constructor(bytes,simd=true){
+  Object.assign(this,readWeights(bytes))
+  if(simd)try{
+   const bin=Uint8Array.from(atob(tileCode),x=>x.charCodeAt(0))
+   this.wasm=new WebAssembly.Instance(new WebAssembly.Module(bin)).exports
+  }catch(e){}
+ }
+ allocate(n){
+  if(this.capacity>=n)return
+  const total=10000+2*n
+  if(this.wasm){
+   const m=this.wasm.memory
+   if(m.buffer.byteLength<total*4)m.grow(Math.ceil((total*4-m.buffer.byteLength)/65536))
+   this.a=new Float32Array(m.buffer)
+  }else this.a=new Float32Array(total)
+  this.capacity=n
+  let off=0
+  for(let l of this.conv){
+   l.wp=off;this.a.set(l.weights,off);off+=l.weights.length
+   l.bp=off;this.a.set(l.bias,off);off+=16
+  }
+ }
+ run(grid){
+  return this.forward(grid.m,grid.U,grid.V,0)
+ }
+ // The two pyramid models have identical first and second convolutions.
+ // SIMD and scalar accumulation can round differently, so never mix them.
+ pair(grid,other){
+  if(other===this||!!this.wasm!==!!other.wasm)return [this.run(grid),other.run(grid)]
+  return this.forward(grid.m,grid.U,grid.V,0,other)
+ }
+ forward(m,W,H,first,other){
+  this.allocate(W*H*16+128)
+  const a=this.a
+  let src=10000,dst=src+this.capacity,second
+  if(first)a.set(m,src)
+  else for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
+  for(let layer=first;layer<this.conv.length;layer++){
+   const {d,c,kw,wp,bp,weights,bias}=this.conv[layer]
+   const u=W-kw+1,v=H-2*d
+   if(this.wasm){
+    const line=this.wasm.line
+    for(let y=0;y<v;y++)line(4*(src+y*W*c),4*(dst+y*u*16),4*(dst+(y+1)*u*16),4*wp,4*bp,4*c,4*d*W*c,kw)
+   }else{
+    for(let y=0;y<v;y++)for(let x=0;x<u;x++)for(let j=0;j<16;j++){
+     let s=bias[j],t=j
+     for(let h=0;h<3;h++){
+      let b=src+((y+h*d)*W+x)*c
+      for(let i=b;i<b+kw*c;i++,t+=16)s+=a[i]*weights[t]
+     }
+     a[dst+(y*u+x)*16+j]=s
+    }
+   }
+   activate(a,dst,dst+u*v*16)
+   let b=src;src=dst;dst=b;W=u;H=v
+   // Copy only the live Float32 activations into the other workspace
+   // before this grid overwrites them. Each branch keeps its own head.
+   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
+  }
+  const out=new Float32Array(W*H*5)
+  out.fm=new Float32Array(W*H*12)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const u=y*W+x,k=src+u*16
+   for(let j=0;j<8;j++){
+    out.fm[u*12+j]=(a[k+j]+a[k+j+8])*.5
+    if(j<4)out.fm[u*12+8+j]=Math.abs(a[k+j]-a[k+j+8])*.5
+   }
+   for(let j=0;j<5;j++){
+    let s=this.bias[j]
+    for(let i=0;i<16;i++)s+=a[k+i]*this.head[j*16+i]
+    out[u*5+j]=s
+   }
+  }
+  return other?[out,second]:out
+ }
+}
+// rANS. First 7 of 8 frequencies are stored, total 256. State always fits uint32.
+function unpackCodes(bytes,dst,first=0) {
+ const f=Array.from(bytes.subarray(0,7))
+ f.push(256-f.reduce((a,b)=>a+b,0))
+ const table=new Uint8Array(256),start=[]
+ for(let i=0,n=0;i<8;i++){
+  if(f[i]<=0)throw Error('Invalid rANS table')
+  start.push(n);table.fill(i,n,n+f[i]);n+=f[i]
+ }
+ let state=new DataView(bytes.buffer,bytes.byteOffset).getUint32(7,true),p=11
+ for(let k=first*8;k<14760;k+=3){
+  let b=state&255,v=table[b],j=k>>3,s=k&7
+  state=(state>>>8)*f[v]+b-start[v]
+  // Deltas are differences of three-bit codes modulo eight. Preserve
+  // adjacent codes even when a coefficient straddles two bytes.
+  if(first){
+   const prior=((dst[j]|(dst[j+1]<<8))>>>s)&7
+   v=prior^((prior+v)&7)
+  }
+  dst[j]^=v<<s
+  if(s>5)dst[j+1]^=v>>(8-s)
+  while(state<8388608){
+   if(p>=bytes.length)throw Error('Truncated detector')
+   state=state*256+bytes[p++]
+  }
+ }
+ if(state!==8388608)throw Error('Bad rANS end state')
+ return p
+}
+function expandDetector(bytes){
+ const raw=new Uint8Array(2035)
+ const p=unpackCodes(bytes,raw)
+ if(p+190>bytes.length)throw Error('Truncated weights')
+ raw.set(bytes.subarray(p,p+190),1845)
+ return {raw,length:p+190}
+}
+// Each Rice stream holds signed 8-bit coefficients, followed by the
+// original 12 bytes for two scales and the bias. Bit order is LSB first.
+function unpackRank(bytes,count){
+ if(!(bytes instanceof Uint8Array)||!Number.isSafeInteger(count)||count<1)
+  throw Error('Invalid rank input')
+ const n=bytes.length-12
+ if(n<Math.ceil(6*count/8)||n>Math.ceil(13*count/8))throw Error('Invalid rank length')
+ const tail=new DataView(bytes.buffer,bytes.byteOffset+n,12)
+ for(let i=0;i<12;i+=4){
+  const v=tail.getFloat32(i,true)
+  if(!Number.isFinite(v)||(i<8&&v<=0))throw Error('Invalid classifier scale')
+ }
+ const dst=new Uint8Array(count+12)
+ let bit=0
+ function read(){
+  if(bit>=8*n)throw Error('Truncated rank')
+  const value=(bytes[Math.floor(bit/8)]>>>(bit%8))&1
+  bit++
+  return value
+ }
+ for(let i=0;i<count;i++){
+  let q=0
+  while(!read())if(++q>7)throw Error('Invalid rank quotient')
+  let z=q<<5
+  for(let k=0;k<5;k++)z|=read()<<k
+  dst[i]=(z>>>1)^-(z&1)
+ }
+ if(Math.ceil(bit/8)!==n||(bit%8&&bytes[n-1]>>>(bit%8)))throw Error('Invalid rank padding')
+ dst.set(bytes.subarray(n),count)
+ return dst
+}
+// Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
+function cluster(raw,W,H,cap=15){
+ let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
+ const out=[]
+ while(z.length&&out.length<cap){
+  const b=z[0]
+  let x=0,y=0,w=0,h=0,t=0
+  for(let e of z){
+   const u=iou(e,b)
+   if(u>.45){
+    const k=Math.exp(4*(e.score-b.score))*u**3
+    t+=k;x+=k*(e.x+e.w*.5);y+=k*(e.y+e.h*.5);w+=k*e.w;h+=k*e.h
+   }
+  }
+  x/=t;y/=t;w/=t;h/=t
+  const d={x:x-.5*w,y:y-.5*h,w,h,cx:x,cy:y,label:'person'}
+  const scale=new Map(),rem=[]
+  const q=new Float64Array(12),qq=new Float64Array(12)
+  let g=0,dx=0,dy=0,dh=0,dr=0,dl=0,ds=0,as=0,sx=0,sy=0,tw=0,spread=0,peak=0,left=0,right=0,up=0,down=0
+  for(let e of z){
+   const u=iou(e,d)
+   if(u>=.4){
+    const a=e.score-b.score,v=Math.exp(a)*u**3
+    if(v>(scale.get(e.s)||0))scale.set(e.s,v)
+    const k=Math.exp(2*a)*u**2
+    const rx=(e.x+e.w*.5-x)/w,ry=(e.y+e.h*.5-y)/h
+    const rz=Math.log(e.s*12/h)
+    g+=k;dx+=k*rx*rx;dy+=k*ry*ry;dh+=k*Math.log(e.h/h)**2;dr+=k*Math.log(e.w*h/e.h/w)**2
+    dl+=k*a;ds+=k*rz*rz;as+=k*rz
+    sx+=k*rx*rz;sy+=k*ry*rz;tw+=k*k;spread+=k*(1-u);peak+=k*u**6
+    left+=k*(rx<-.04);right+=k*(rx>.04);up+=k*(ry<-.025);down+=k*(ry>.025)
+    if(e.f)for(let j=0;j<12;j++){q[j]+=e.f[j]*k;qq[j]+=e.f[j]*e.f[j]*k}
+   }
+   if(u<.35&&e!==b)rem.push(e)
+  }
+  if(!(g>0)||!scale.size||!(tw>0)){z=rem;continue}
+  let support=0,sharp=0
+  for(let v of scale.values()){support+=v;sharp+=v*v}
+  const S=Math.log(Math.max(.001,support)),T=Math.log(t)
+  const lr=Math.log(h/H/.4),cy=Math.abs(y/H-.55)
+  const la=Math.log(w/h/.37),top=d.y/H,bot=(d.y+h)/H
+  const edge=Math.min(d.x,W-d.x-w)/h
+  d.pre=b.score+S+.2*lr-.5*cy+.12*T
+  d.xf=[b.score,S,T,d.pre,lr,cy*4,Math.abs(x/W-.5)*3,(y/H-.5)*3,
+   Math.log(h/160),la*3,Math.abs(la)*3,Math.min(0,la)*4,
+   Math.min(edge,.1)*10,Math.min(top,.1)*10,Math.min(1-bot,.1)*10,Math.abs(bot-.8)*3,
+   Math.log(b.s*12/h)*6,Math.abs(Math.log(b.s*12/h))*6,Math.abs(b.x+b.w*.5-x)/w*20,Math.abs(b.y+b.h*.5-y)/h*30,
+   Math.log(g),scale.size/4,sharp/support,Math.log(g*g/tw),
+   Math.sqrt(dx/g)*10,Math.sqrt(dy/g)*15,Math.sqrt(dh/g)*8,Math.sqrt(dr/g)*6,
+   dl/g*2,Math.sqrt(ds/g)*6,as/g*8,sx/g*100,sy/g*100,
+   spread/g*5,peak/g*4,Math.min(left,right)/g*5,Math.min(up,down)/g*5,
+   Math.abs(left-right)/g*3,Math.abs(up-down)/g*3,Math.log(t/g)*2]
+  for(let j=0;j<12;j++)d.xf.push(q[j]/g*3)
+  for(let j=0;j<12;j++)d.xf.push(Math.sqrt(Math.max(0,qq[j]/g-(q[j]/g)**2))*6)
+  out.push(d);z=rem
+ }
+ for(let d of out){
+  let mass=0,head=0,feet=0,any=0,same=0,center=0,upper=0,lower=0
+  let large=0,small=0,near=0,all=0,num=0,ov=0,max=-3
+  for(let e of out){
+   if(e===d)continue
+   max=Math.max(max,e.pre);num+=e.pre>d.pre
+   const span=Math.max(d.h,e.h),dx=Math.abs(d.cx-e.cx)/span,dy=(d.cy-e.cy)/span,rel=Math.log(d.h/e.h)
+   const m=1/(1+Math.exp(4*(1-e.pre)))
+   const a=1/(1+Math.exp(3*(.25-e.pre)))
+   all+=a;any+=m
+   ov+=a*iou(e,d)
+   if(dx<.22){
+    center+=a
+    upper+=a*(dy>.15)
+    lower+=a*(dy<-.15)
+    large+=a*(rel<-.35)
+    small+=a*(rel>.35)
+   }else{
+    const dh=(d.h-e.h)/span
+    mass+=Math.exp(-100*dy*dy-rel*rel)*m
+    head+=Math.exp(-50*(dy-.45*dh)**2-rel*rel)*a
+    feet+=Math.exp(-50*(dy+.45*dh)**2-rel*rel)*a
+    same+=a*Math.exp(-6*rel*rel)
+    near+=a*Math.exp(-2*dx*dx-10*dy*dy)
+   }
+  }
+  d.score=d.pre+.4*Math.log1p(mass)
+  d.xf.push(Math.log1p(mass),Math.log1p(head),Math.log1p(feet),Math.log1p(same),
+   Math.log1p(near),Math.log1p(any),Math.log1p(all),Math.log1p(center),
+   Math.log1p(upper),Math.log1p(lower),Math.log1p(large),Math.log1p(small),
+   Math.log1p(ov)*2,Math.log1p(num),max,d.pre-max,d.score)
+ }
+ out.sort((a,b)=>b.score-a.score)
+ for(let i=0;i<out.length;i++){
+   const d=out[i]
+   d.xf.push(+(i===0),Math.log1p(i),d.score-out[0].score)
+   if(i===0)d.score+=.6
+ }
+ return out
+}
+function appearance(d,p,W,H){
+ const g=[]
+ for(let j=0;j<16;j++){
+  const a=[]
+  for(let i=0;i<10;i++){
+   const q=[0,0,0]
+   for(let v=0;v<2;v++)for(let u=0;u<2;u++){
+    const x=Math.min(W-1,Math.max(0,Math.floor(d.cx+d.w*(i+u*.5-4.75)/6)))
+    const y=Math.min(H-1,Math.max(0,Math.floor(d.y+d.h*(j+v*.5-1.75)/12)))
+    const k=(x+y*W)*4
+    for(let c=0;c<3;c++)q[c]+=p[k+c]*.25
+   }
+   a.push(q)
+  }
+  g.push(a)
+ }
+ function dist(a,b){return Math.log1p((Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]))/60)}
+ for(let k=0;k<4;k++){
+  let mirror=0,inner=0,outer=0,edge=0,tex=0,red=0
+  for(let j=k*3+2;j<k*3+5;j++){
+   let a=g[j]
+   mirror+=dist(a[3],a[6])+dist(a[4],a[5])
+   inner+=dist(a[0],a[4])+dist(a[5],a[9])
+   outer+=dist(a[0],a[9])
+   edge+=dist(a[1],a[2])+dist(a[7],a[8])
+   tex+=dist(a[4],g[j+1][4])+dist(a[5],g[j+1][5])
+   red+=a[4][0]+a[5][0]-a[4][2]-a[5][2]
+  }
+  d.xf.push(mirror/3,inner/3,outer/1.5,edge/3,tex/3,red/240)
+ }
+ return d.xf
+}
+// 2 x (108 signed int4 weights + three half precision calibration values).
+class PostHead {
+ constructor(bytes,threshold=.8){
+  if(![120,240,300].includes(bytes.length))throw Error('Invalid post weights')
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+  function half(k){
+   const a=v.getUint16(k,true),e=(a>>10)&31,m=a&1023
+   return (a&32768?-1:1)*(e?2**(e-15)*(1+m/1024):m*2**-24)
+  }
+  this.units=[]
+  this.threshold=threshold
+  for(let offset=0;offset<bytes.length;offset+=60){
+   const w=new Int8Array(108)
+   for(let i=0;i<108;i++){
+    const z=(bytes[offset+(i>>1)]>>(4*(i&1)))&15
+    w[i]=z>=8?z-16:z
+   }
+   this.units.push({w,scale:half(offset+54),bias:half(offset+56),out:half(offset+58)})
+  }
+ }
+ predict(x){
+  let value=0
+  for(let m of this.units){
+   let s=0
+   for(let j=0;j<108;j++)s+=m.w[j]*x[j]
+   value+=Math.tanh(s*m.scale+m.bias)*m.out
+  }
+  return value
+ }
+ detect(raw,p,W,H,limit=.7){
+  const out=[]
+  for(let d of cluster(raw,W,H)){
+   const score=this.predict(appearance(d,p,W,H))+.7-this.threshold
+   if(score>=limit)out.push({x:d.x,y:d.y,w:d.w,h:d.h,score,pad:d.xf[65]<Math.LN2?d.w/32:0,label:'person'})
+  }
+  return out.sort((a,b)=>b.score-a.score)
+ }
+}
+// Symmetric HOG at a refined candidate, plus transverse color contrasts.
+function patchDescriptor(p,W,H,b){
+ const dims=5,U=10,V=16,w=U*dims,h=V*dims,n=U*V,g=new Float32Array(w*h*3)
+ const x=b.x+b.w*.5,s=b.h/12,t=s/5
+ const x0=x-5*s,y0=b.y-2*s
+ const offsets=new Int32Array(w)
+ for(let i=0;i<w;i++)offsets[i]=4*Math.min(W-1,Math.max(0,Math.floor(x0+t*(i+.5))))
+ for(let y=0,k=0;y<h;y++){
+  const base=4*W*Math.min(H-1,Math.max(0,Math.floor(y0+t*(y+.5))))
+  for(let i=0;i<w;i++){
+   const j=base+offsets[i]
+   g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+  }
+ }
+ const hist=new Float32Array(n*8),spectra=new Float32Array(n*3)
+ for(let y=2;y<h-3;y++)for(let i=2;i<w-3;i++){
+  let z=3*(y*w+i),mag=0,dx=0,dy=0
+  for(let c=0;c<3;c++){
+   const a=g[z+c+3]-g[z+c-3],d=g[z+c+3*w]-g[z+c-3*w],m=a*a+d*d
+   if(m>mag){mag=m;dx=a;dy=d}
+  }
+  mag=Math.sqrt(mag)
+  const angle=Math.atan2(dy,dx)*8/Math.PI+8,bin=angle|0,f=angle-bin
+  const xx=(i-2)/dims,yy=(y-2)/dims,u=xx|0,v=yy|0,px=xx-u,py=yy-v
+  for(let z1=0;z1<2;z1++)for(let z2=0;z2<2;z2++){
+   const j=(v+z1)*U+u+z2,q=(z1?py:1-py)*(z2?px:1-px)
+   hist[j*8+(bin&7)]+=q*mag*(1-f)
+   hist[j*8+((bin+1)&7)]+=q*mag*f
+   spectra[3*j]+=q*g[z]/25
+   spectra[3*j+1]+=q*g[z+1]/25
+   spectra[3*j+2]+=q*g[z+2]/25
+  }
+ }
+ const pow=new Float32Array(n),norm=new Float32Array(n)
+ for(let j=0;j<hist.length;j++)pow[j>>3]+=hist[j]*hist[j]
+ for(let j=0;j<n-U-1;j++)norm[j]=1/Math.sqrt(2000+pow[j]+pow[j+1]+pow[j+U]+pow[j+U+1])
+ const a=new Float32Array(448+14*8)
+ for(let j=1;j<15;j++){
+  const q=j*10
+  for(let i=1;i<=8;i++){
+   const pos=q+i
+   for(let b=0;b<8;b++){
+    const z=hist[pos*8+b]
+    const k=(j-1)*32+(i<5?i-1:8-i)*8+(i<5?b:(-b)&7)
+    a[k]+=Math.min(.25,z*norm[pos])+Math.min(.25,z*norm[pos-1])+Math.min(.25,z*norm[pos-U])+Math.min(.25,z*norm[pos-U-1])
+   }
+  }
+  const dist=(l,r)=>{let s=0;for(let c=0;c<3;c++)s+=Math.abs(spectra[3*(q+l)+c]-spectra[3*(q+r)+c]);return Math.log1p(s/50)}
+  const m=448+(j-1)*8
+  a[m]=dist(4,5);a[m+1]=dist(3,6);a[m+2]=dist(2,7);a[m+3]=dist(1,8)
+  a[m+4]=dist(1,4)+dist(8,5);a[m+5]=dist(2,4)+dist(7,5)
+  a[m+6]=(spectra[(q+4)*3]+spectra[(q+5)*3]-spectra[(q+4)*3+2]-spectra[(q+5)*3+2])/80
+  a[m+7]=Math.log1p((pow[q+4]+pow[q+5])/(5000+pow[q+2]+pow[q+7]))
+ }
+ return a
+}
+// Input bytes: 120 for existing first stage, 112 signed 4-bit pairs,
+// 3 little-endian halfs (scale, gain, intercept), threshold+128 and one unused byte.
+function patchVector(p,w,h,d){
+ const a=patchDescriptor(p,w,h,d),v=new Float32Array(224)
+ let k=0
+ for(let j=0;j<448;j+=8){
+  v[k++]=a[j]
+  v[k++]=a[j+4]
+  v[k++]=a[j+1]+a[j+7]-a[j+3]-a[j+5]
+ }
+ for(let j=448;j<560;j+=8){
+  v[k++]=a[j]
+  v[k++]=a[j+1]
+  v[k++]=a[j+4]
+  v[k++]=a[j+6]
+ }
+ return v
+}
+class PatchHead extends PostHead {
+ constructor(bytes){
+  const off=bytes.length-120
+  if(![120,240,300].includes(off))throw Error('Bad patch weights')
+  super(bytes.subarray(0,off),(bytes[off+118]-128)/100)
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  function half(k){
+   const a=v.getUint16(k,true),e=(a>>10)&31,m=a&1023
+   return (a&32768?-1:1)*(e?2**(e-15)*(1+m/1024):m*2**-24)
+  }
+  this.w=new Int8Array(224)
+  for(let j=0;j<224;j++){
+   const q=(bytes[off+(j>>1)]>>(4*(j&1)))&15
+   this.w[j]=q>=8?q-16:q
+  }
+  this.scale=half(off+112)
+  this.gain=half(off+114)
+  this.intercept=half(off+116)
+ }
+ score(p,w,h,d,q){
+  const x=patchVector(p,w,h,d)
+  let sum=0
+  for(let i=0;i<224;i++)sum+=this.w[i]*x[i]
+  return this.scale*sum+this.gain*q+this.intercept
+ }
+ detect(raw,p,W,H,limit=.7){
+  const out=[]
+  for(let d of cluster(raw,W,H)){
+   const q=this.predict(appearance(d,p,W,H))
+   const score=this.score(p,W,H,d,q)+.7-this.threshold
+   if(score>=limit)out.push({x:d.x,y:d.y,w:d.w,h:d.h,score,pad:d.xf[65]<Math.LN2?d.w/32:0,label:'person'})
+  }
+  return out.sort((a,b)=>b.score-a.score)
+ }
+}
+// Use in the scope of cluster(), iou() and appearance().
+// No weight changes. A slow and a fast option share the same geometry.
+function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
+ const head=net.head,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
+ const scored=[]
+ for(let d of cluster(sorted,W,H)){
+   let q=0
+   for(const shift of fast?[0]:[0,.03,-.03]){
+     const b={...d,y:d.y+d.h*shift,cy:d.cy+d.h*shift,xf:d.xf.slice()}
+     q+=head.score(p,W,H,b,head.predict(appearance(b,p,W,H)))
+   }
+   q/=fast?1:3
+   const extra=.5*(Math.max(0,.4-d.cy/H)+Math.max(0,.3-d.h/H))
+   const score=q+.7-head.threshold+extra
+   if(score<limit)continue
+   let x=0,y=0,w=0,h=0,sum=0
+   for(let b of sorted){
+     const ov=iou(d,b)
+     if(ov<=.6)continue
+     const weight=ov*Math.exp(2*b.score)
+     x+=weight*b.x;y+=weight*b.y;w+=weight*b.w;h+=weight*b.h;sum+=weight
+   }
+   if(sum>0){x/=sum;y/=sum;w/=sum;h/=sum}
+   else{x=d.x;y=d.y;w=d.w;h=d.h}
+   const pad=d.xf[65]<Math.LN2?w/32:0
+   scored.push({x:x-pad,y:y-.025*h,w:w+2*pad,h:h*1.03,score,label:'person'})
+ }
+ const keep=[]
+ for(const d of scored.sort((a,b)=>b.score-a.score)){
+   let cost=0
+   for(const e of keep)cost+=Math.max(0,(iou(e,d)-.15)*5)
+   const score=d.score-.5*Math.min(1,cost)
+   if(score>=limit)keep.push({...d,score})
+ }
+ return keep.sort((a,b)=>b.score-a.score)
+}
+// Soft geometric support from other nearby detections of comparable apparent size.
+function peers(boxes,gain,scale){
+ const a=boxes.map(d=>{
+   const x=d.x+d.w*.5,y=d.y+d.h*.5
+   let best=0
+   for(let e of boxes){
+    if(d===e||e.score<0||iou(d,e)>.15)continue
+    let z=Math.max(e.h,d.h)
+    const dx=(x-e.x-e.w*.5)/z,dy=(y-e.y-e.h*.5)/z,r=Math.log(d.h/e.h)
+    const affinity=Math.exp(-.3*dx*dx-8*dy*dy-3*r*r)
+    const q=affinity/(1+Math.exp(1.5-1.5*e.score))
+    best=Math.max(best,q)
+   }
+   return {...d,score:d.score+gain*best+scale*Math.min(1,Math.max(-1,Math.log(160/d.h)))}
+ })
+ return a.sort((a,b)=>b.score-a.score)
+}
+// Match detections from different grid phases. A single phase gets at most one vote.
+function fuse(views,overlap=.45,weight=.5,floor=-1.7){
+ const all=views.flatMap((a,i)=>a.map(b=>({...b,i}))).sort((a,b)=>b.score-a.score)
+ let out=[]
+ while(all.length){
+   const seed=all[0],v=new Map()
+   for(let b of all)if(!v.has(b.i)&&iou(b,seed)>=overlap)v.set(b.i,b)
+   for(let j=all.length-1;j>=0;j--)if(v.get(all[j].i)===all[j])all.splice(j,1)
+   let sum=0,x=0,y=0,w=0,h=0,score=0
+   for(let b of v.values()){
+     let t=Math.exp(weight*(b.score-seed.score))
+     sum+=t;x+=t*b.x;y+=t*b.y;w+=t*b.w;h+=t*b.h;score+=b.score
+   }
+   out.push({x:x/sum,y:y/sum,w:w/sum,h:h/sum,score:(score+(views.length-v.size)*floor)/views.length,label:'person'})
+ }
+ return out.sort((a,b)=>b.score-a.score)
+}
+// Reuse the same CNN and patch head at a different aspect ratio. Replicate
+// the last row to allow anchors to extend below a cropped torso.
+function wideView(net,p,w,h,minH,fast,settings){
+ const [width,padding,minAnchor]=settings
+ const W=Math.round(w*(width/100)),H=Math.floor(h*(1+padding/100))
+ const start=Math.max(minAnchor/1.125,minH)
+ if(W<3||start*1.125/12>=H/9.6)return []
+ const a=new Uint8Array(4*W*H),xs=new Int32Array(W),frac=new Float64Array(W)
+ for(let x=0;x<W;x++){
+  const t=(x+.5)*w/W-.5
+  xs[x]=t|0;frac[x]=t-xs[x]
+ }
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<W;x++,i+=4){
+  const j=(y*w+xs[x])*4,u=frac[x]
+  for(let c=0;c<3;c++)a[i+c]=p[j+c]+(p[j+c+4]-p[j+c])*u+.5
+  a[i+3]=255
+ }
+ for(let y=h;y<H;y++)a.copyWithin(4*W*y,4*W*(h-1),4*W*h)
+ const raw=net.raw(a,W,H,start)
+ const candidates=net.combine([voteRank(net,raw,a,W,H,-1.7,fast)],H,-Infinity)
+ return candidates.map(e=>clipPerson(e,w,h,W/w)).filter(b=>b.h>0&&b.w>0)
+}
+
+function clipPerson(e,w,h,scale=1,pad=0){
+ const x=Math.max(0,(e.x-pad)/scale),y=Math.max(0,e.y)
+ return {...e,x,y,w:Math.min(w,(e.x+e.w+pad)/scale)-x,h:Math.min(h,e.y+e.h)-y}
+}
+
+// When a scene already has people, use a denser grid near the horizon.
+// Cap the work on large inputs and reuse the luminance integral.
+function farView(net,p,w,h,base,f,settings){
+ if(!base.length)return []
+ const [crop,areaLimit,areaRef,s1,s2,s3,maxScale,maxH,overlap,cut,center]=settings
+ const area=w*h,scales=area<=areaLimit*10000?[s1/10,s2/10]:[s3/10*Math.max(1,Math.sqrt(area/(areaRef*10000)))]
+ const raw=[]
+ for(const s of scales){
+  if(s>=maxScale/10)continue
+  const g=layer(f,w,h,s,p,0,0,0,Math.ceil(h*(crop/100)/s)+4)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
+ }
+ const small=voteRank(net,raw,p,w,h,-2,true)
+ const ranked=peers(small.map(d=>({...d,far:true})).concat(base),1,0)
+ const extra=[]
+ for(const {far,...d} of ranked){
+  if(!far||d.h>maxH||base.some(b=>iou(b,d)>=overlap/100))continue
+  d.score-=cut/100+Math.abs((d.y+d.h*.5)/h-center/100)
+  extra.push(d)
+ }
+ return extra
+}
+
+function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[]){
+ const wide=wideView(net,p,w,h,minH,fast,settings)
+ const [rel,overlap,weight,cut,boost,pivot,penalty,weakCut,pad]=settings.subarray(3)
+ // Use a fixed reference for cross-view support and suppression. Moving
+ // the display threshold should only remove or restore the same boxes.
+ const base=normal.filter(b=>b.score>=.7),extra=[]
+ function rescore(b,other,gain,bias,cost){
+  let support=-2
+  for(const e of other)if(iou(b,e)>overlap/100)support=Math.max(support,e.score)
+  return b.score+gain/100*support+boost/100*(b.h/h-pivot/100)+.7-bias/100-(base.length?0:cost/100)
+ }
+ for(const b of wide)if(b.h>=h*rel/100)
+  extra.push({...b,score:rescore(b,normal,weight,cut,penalty)})
+ for(const b of normal){
+  if(b.score>=.7)continue
+  const c=clipPerson(b,w,h)
+  if(c.h<h*rel/100||c.w<=0)continue
+  const score=rescore(c,wide,overlap,weakCut,penalty/2)
+  if(score>b.score)extra.push({...clipPerson(c,w,h,1,c.w*pad/100),score})
+ }
+ if(minH<=64)extra.push(...farView(net,p,w,h,base,f,settings.subarray(12)))
+ let kept=base.slice()
+ for(const b of extra.sort((a,b)=>b.score-a.score))
+  if(!kept.some(e=>iou(b,e)>overlap/100)&&!normal.some(e=>e.score>b.score&&iou(b,e)>overlap/100))kept.push(b)
+ if(!fast&&minH<=64&&settings.length>23)kept=contextPeople(net,p,w,h,normal,wide,views,kept,settings.subarray(23))
+ // Retain original weak hypotheses at lower thresholds unless replaced.
+ const additions=kept.slice(base.length)
+ for(const b of normal)if(b.score<.7&&!additions.some(e=>e.score>=b.score&&iou(b,e)>overlap/100))kept.push(b)
+ return kept.sort((a,b)=>b.score-a.score)
+}
+// A second view near the horizon uses the original weights on a 2x image.
+// Each source pixel is sampled exactly once at an even grid coordinate.
+function zoomView(net,p,w,h,cfg){
+ const [crop,s0,s1,s2,s3]=cfg
+ const W=w*2,H=Math.floor(h*(crop/100))*2
+ const a=new Uint8Array(W*H*4)
+ for(let y=0;y<H;y++){
+  const row=(y>>1)*w,bottom=Math.min(h-1,(y>>1)+1)*w
+  for(let x=0,i=y*W*4;x<W;x++,i+=4){
+   const k=x>>1,l=Math.min(w-1,k+(x&1))
+   const u=4*(row+k),v=4*(row+l),d=y&1?4*(bottom-row):0
+   for(let c=0;c<3;c++)a[i+c]=(p[u+c]+p[v+c]+p[u+d+c]+p[v+d+c]+2)>>2
+   a[i+3]=255
+  }
+ }
+ const f=integral(a,W,H),raw=[]
+ for(const s of [s0/10,s1/10,s2/10,s3/10]){
+  const g=layer(f,W,H,s,a,.5,-.5)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,.5,-.5))
+ }
+ return voteRank(net,raw,a,W,H,-2,true).map(d=>({...d,x:d.x/2,y:d.y/2,w:d.w/2,h:d.h/2}))
+}
+
+function localSupport(box,others,overlap,floor){
+ let best=floor
+ for(const b of others)if(iou(box,b)>overlap/100)best=Math.max(best,b.score)
+ return best
+}
+
+function zoomPeople(net,p,w,h,normal,base,cfg,scans){
+ const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
+ if(base.length<minimum||w*h>area*10000)return []
+ const candidates=zoomView(net,p,w,h,cfg)
+ if(scans)scans.zoom=candidates
+ const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
+ const add=[]
+ for(const {index,...b} of ranked){
+  if(index===undefined||b.h>height||base.some(g=>iou(b,g)>dup/100))continue
+  let peer=-2
+  for(let j=0;j<candidates.length;j++)
+   if(j!==index&&iou(b,candidates[j])<separate/100)peer=Math.max(peer,candidates[j].score)
+  const support=localSupport(b,normal,overlap,-1)
+  b.score+=peerGain/100*Math.min(3,peer)+supportGain/100*(support+1)-cost/100
+  add.push(b)
+ }
+ return add
+}
+
+// Mirror the edge into a small margin so anchors can straddle the frame.
+// Only return the visible intersection. The reflected pixels never enter
+// the tracker, and duplicate reflections are suppressed below.
+function borderView(net,p,w,h,cfg){
+ const [scale,side,top,bottom,anchor]=cfg,factor=scale/100
+ const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)
+ const W=2*x0+Math.round(w*factor),H=y0+Math.round(h*factor*(1+bottom/100))
+ if(W<3||H<anchor)return []
+ const a=new Uint8Array(W*H*4)
+ function idx(t,n){
+  t=t<0?-t-1:t>=n?2*n-1-t:t
+  return Math.min(n-1,Math.max(0,t))
+ }
+ const xs=new Uint32Array(W)
+ for(let x=0;x<W;x++)xs[x]=idx(Math.floor((x-x0+.5)/factor),w)*4
+ for(let y=0,i=0;y<H;y++){
+  const row=idx(Math.floor((y-y0+.5)/factor),h)*w*4
+  for(let x=0;x<W;x++,i+=4){
+   const j=row+xs[x]
+   a[i]=p[j];a[i+1]=p[j+1];a[i+2]=p[j+2];a[i+3]=255
+  }
+ }
+ const raw=net.raw(a,W,H,anchor)
+ return net.combine([voteRank(net,raw,a,W,H,-2.8,true)],H,-Infinity).map(b=>({
+  x:(b.x-x0)/factor,y:(b.y-y0)/factor,w:b.w/factor,h:b.h/factor,score:b.score,label:'person'
+ }))
+}
+
+function borderPeople(net,p,w,h,normal,wide,base,cfg,scans){
+ const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
+ const add=[]
+ const boxes=borderView(net,p,w,h,cfg)
+ if(scans)scans.border=boxes
+ for(const full of boxes){
+  const b=clipPerson(full,w,h)
+  if(b.h<minH||b.w<minW||b.h<full.h*visibleH/100||b.w<full.w*visibleW/100)continue
+  if(Math.min(b.x,b.y,w-b.x-b.w,h-b.y-b.h)>margin||base.some(o=>iou(o,b)>dup/100))continue
+  const evidence=localSupport(b,normal,support,-2)+localSupport(b,wide,support,-2)+localSupport(b,base,3,0)
+  b.score+=gain/100*evidence+.7-cut/100-(base.length?0:isolated/100)
+  add.push(b)
+ }
+ return add
+}
+
+// A second person must have its own observations at both grid offsets.
+// Compare feet and spacing, allowing for a shorter companion. A separate
+// rule checks partially obscured candidates against the wide view.
+function companions(normal,wide,views,base,w,h,cfg){
+ const [overlap,strong,ratio,feet,left,right,agreement,boost,minAgree,gain,bias,dup,support]=cfg
+ const add=[]
+ if(views.length!==2||!base.length)return add
+ for(const b of normal){
+  if(b.score>=.7||base.some(e=>iou(e,b)>dup/100))continue
+  const agreementAt=level=>views.every(v=>v.some(e=>iou(e,b)>=level/100))
+  if(!agreementAt(minAgree))continue
+  const pair=base.some(d=>{
+   if(d.score<strong/100||iou(b,d)>overlap/100)return false
+   const z=Math.max(b.h,d.h),dx=Math.abs(b.x+b.w/2-d.x-d.w/2)/z
+   return Math.min(b.h,d.h)>=ratio/100*z&&Math.abs(b.y+b.h-d.y-d.h)<feet/100*z&&dx>=left/100&&dx<right/100
+  })
+  const candidate=clipPerson(b,w,h)
+  if(candidate.w<=0||candidate.h<=0)continue
+  let score=b.score+gain/100*localSupport(b,wide,support,-2)+bias/100+.7
+  if(pair&&agreementAt(agreement))score=Math.max(score,b.score+boost/100)
+  if(score>=.7)add.push({...candidate,score})
+ }
+ return add
+}
+
+function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
+ const base=kept.filter(b=>b.score>=.7)
+ const scans={zoom:[],border:[]}
+ const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
+ const border=extra.length
+ extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
+ const pair=extra.length
+ extra.push(...companions(normal,wide,views,base,w,h,cfg.subarray(29)))
+ const learned=cfg.subarray(42)
+ if(learned.length)rankContext(extra,border,pair,normal,wide,views,base,p,w,h,learned.subarray(0,68))
+ const accepted=[]
+ for(const b of extra.sort((a,b)=>b.score-a.score)){
+  if(b.score<.7||accepted.some(a=>iou(a,b)>cfg[8]/100))continue
+  accepted.push(b)
+ }
+ if(learned.length){
+  const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
+  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695)))
+ }
+ return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
+}
+// Joint geometry and cross-view evidence for additional context boxes.
+function extraFeatures(b,kind,normal,wide,views,base,p,W,H){
+ const x=b.x+b.w/2,y=b.y+b.h/2,r=b.w/b.h
+ const edge=Math.min(b.x,W-b.x-b.w)/b.w,hor=Math.min(b.y,H-b.y-b.h)/b.h
+ const out=[+(kind===0),+(kind===1),b.score,Math.min(0,b.score-.7),
+   Math.log(b.h/H),Math.log(b.h/128),Math.log(r/.37),Math.abs(Math.log(r/.37)),
+   Math.abs(x/W-.5),y/H,Math.abs(y/H-.45),Math.min(.4,edge),Math.min(.4,hor),
+   +(edge<.02),+(hor<.02),Math.log1p(base.length)]
+ let cov=0,overlap=0,near=0,feet=0,heads=0,smaller=0,strong=0,contact=0
+ for(const e of base){
+  const z=Math.max(b.h,e.h),dx=Math.abs(x-e.x-e.w/2)/z
+  const dy=(y-e.y-e.h/2)/z,dh=(b.h-e.h)/z
+  const u=iou(b,e),inter=u*(b.w*b.h+e.w*e.h)/(1+u)
+  cov=Math.max(cov,inter/(b.w*b.h));overlap=Math.max(overlap,u)
+  const a=Math.exp(-.5*dx*dx-4*dh*dh)
+  near=Math.max(near,a*Math.exp(-12*dy*dy))
+  feet=Math.max(feet,a*Math.exp(-40*(dy+.5*dh)**2))
+  heads=Math.max(heads,a*Math.exp(-40*(dy-.5*dh)**2))
+  smaller+=e.h<=b.h*1.5
+  if(u>.03)contact=Math.max(contact,e.score)
+  strong=Math.max(strong,e.score)
+ }
+ out.push(cov,overlap,near,feet,heads,Math.log1p(smaller),Math.min(5,strong),Math.min(5,contact))
+ const support=boxes=>{
+  let best=0,score=-2
+  for(const e of boxes){
+   const u=iou(b,e)
+   if(u>best){best=u;score=e.score}
+  }
+  return [best,score*best]
+ }
+ const [a,s]=support(views[0]),[c,t]=support(views[1])
+ out.push(...support(normal),...support(wide),Math.min(a,c),Math.max(a,c),Math.min(s,t),Math.max(s,t))
+ // Small local luminance/gradient measurements divided by the patch contrast.
+ const D=new Float32Array(14*20)
+ for(let j=0,k=0;j<20;j++)for(let i=0;i<14;i++){
+  const u=Math.max(0,Math.min(W-1,Math.floor(x+(i-6.5)*b.w/10)))
+  const v=Math.max(0,Math.min(H-1,Math.floor(y+(j-9.5)*b.h/16)))
+  const l=4*(v*W+u)
+  D[k++]=(p[l]+p[l+1]*2+p[l+2])*.25
+ }
+ const dist=(i,j)=>Math.abs(D[i]-D[j])
+ for(let k=0;k<4;k++){
+  let edge=0,inner=0,sym=0,vert=0
+  for(let j=2+4*k;j<6+4*k;j++){
+   const q=j*14
+   for(let i=2;i<=6;i++){
+    sym+=dist(q+i,q+13-i)
+    inner+=dist(q+i,q+i+1)+dist(q+13-i,q+12-i)
+    vert+=dist(q+i,q+i+14)+dist(q+13-i,q+27-i)
+   }
+   edge+=dist(q+1,q+5)+dist(q+8,q+12)
+  }
+  const norm=200+inner+vert
+  out.push(edge/norm,sym/norm,vert/norm,Math.log(norm/1000))
+ }
+ return out
+}
+// 48 signed int8 coefficients, scale, 3 intercepts, and blending factor.
+function contextScore(features,kind,bytes){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ let sum=0
+ for(let i=0;i<48;i++)sum+=d.getInt8(i)*features[i]
+ const z=sum*d.getFloat32(48,true)+d.getFloat32(52+4*kind,true)
+ return features[2]+d.getFloat32(64,true)*(.7+z-features[2])
+}
+
+function rankContext(extra,border,pair,normal,wide,views,base,p,w,h,bytes){
+ for(let i=border;i<extra.length;i++){
+  const b=extra[i],kind=i<pair?1:2
+  b.score=contextScore(extraFeatures(b,kind,normal,wide,views,base,p,w,h),kind,bytes)
+ }
+}
+// Rotate an anisotropic enlarged crop, then map box centres back to the
+// original frame. Only the photo/paused path pays for this extra pass.
+function detailView(net,p,w,h,config){
+ const sx=config[0]/100,sy=config[1]/100,angle=config[2]/1000
+ const W=Math.floor(w*sx),H=Math.floor(h*sy*(config[3]/100)),sn=Math.sin(angle),cs=Math.cos(angle)
+ const a=new Uint8Array(4*W*H)
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){
+  const u=(x+.5-W/2)/sx,v=(y+.5-H/2)/sy
+  const px=Math.max(0,Math.min(w-1,w/2+cs*u+sn*v-.5)),py=Math.max(0,Math.min(h-1,H/(2*sy)-sn*u+cs*v-.5))
+  const l=px|0,t=py|0,r=Math.min(w-1,l+1),d=Math.min(h-1,t+1)
+  const fx=px-l,fy=py-t
+  for(let c=0;c<3;c++){
+   const v=(1-fy)*((1-fx)*p[4*(t*w+l)+c]+fx*p[4*(t*w+r)+c])+fy*((1-fx)*p[4*(d*w+l)+c]+fx*p[4*(d*w+r)+c])
+   a[i+c]=Math.round(v)
+  }
+  a[i+3]=255
+ }
+ const raw=[],f=integral(a,W,H)
+ for(let i=0;i<6;i++){
+  const s=(config[4+i]+256*config[10+i])/20
+  const g=layer(f,W,H,s,a,0,0)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
+ }
+ return voteRank(net,raw,a,W,H,-config[16]/100,true).map(b=>{
+  const u=(b.x+b.w/2-W/2)/sx,v=(b.y+b.h/2-H/2)/sy
+  return {x:w/2+cs*u+sn*v-b.w/(2*sx),y:H/(2*sy)-sn*u+cs*v-b.h/(2*sy),w:b.w/sx,h:b.h/sy,score:b.score,label:'person'}
+ })
+}
+
+function detailFeatures(p,w,h,b,kind,context){
+ const {normal,wide,views,base}=context
+ const x=extraFeatures(b,kind,normal,wide,views,base,p,w,h)
+ x.push(+(kind===2),+(kind===3),+(kind===4))
+ return x.concat(...patchDescriptor(p,w,h,b))
+}
+
+// Signed 8-bit weights. Geometry, orientations and colour contrasts have
+// different ranges, so each block has its own floating-point scale.
+function detailScore(X,weights){
+ const d=new DataView(weights.buffer,weights.byteOffset,weights.byteLength)
+ let z=d.getFloat32(623,true),i=0
+ for(const [end,at] of [[51,611],[499,615],[611,619]]){
+  let dot=0
+  for(;i<end;i++)dot+=d.getInt8(i)*X[i]
+  z+=dot*d.getFloat32(at,true)
+ }
+ return z
+}
+
+function detailSamples(ctx,scans,config,visit){
+ const {p,w,h,normal,wide,base}=ctx
+ const sources=[scans.detail,normal,wide,scans.border,scans.zoom]
+ for(let k=0;k<sources.length;k++)for(const box of sources[k]){
+  const b=clipPerson(box,w,h)
+  if(b.w<config[17]||b.h<config[18]||b.h<box.h*(config[19]/100)||b.w<box.w*(config[20]/100))continue
+  if((k>0&&box.score< -config[21]/100)||base.some(e=>iou(b,e)>config[22]/100))continue
+  visit(b,detailFeatures(p,w,h,b,k,ctx))
+ }
+}
+
+function recoverPeople(net,ctx,scans,weights,config){
+ const {p,w,h,base}=ctx
+ if(!base.length||w*h>config[24]*10000)return []
+ scans.detail=detailView(net,p,w,h,config)
+ const candidates=[],found=[]
+ detailSamples(ctx,scans,config,(b,X)=>{
+  const z=detailScore(X,weights)+config[23]/100
+  if(z>=0)candidates.push({...b,score:.7+z})
+ })
+ for(const b of candidates.sort((a,b)=>b.score-a.score))
+  if(!found.some(e=>iou(e,b)>config[22]/100))found.push(b)
+ return found
+}
+const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
+// Convert regressions relative to the anchor and keep the strongest hypotheses per level.
+function cells(z,U,s,ox=0,oy=0,stretch=1,maxWidth=1.35) {
+ // Only decode boxes for the highest 60 scores. Insertion after ties preserves
+ // raster order, which affects which box wins an equal-score clustering tie.
+ const best=new Int32Array(60)
+ let count=0
+ for(let i=0;i<z.length;i+=5){
+  const score=z[i]
+  if(count===60&&score<=z[best[59]])continue
+  let j=Math.min(count,59)
+  while(j>0&&score>z[best[j-1]]){best[j]=best[j-1];j--}
+  best[j]=i
+  if(count<60)count++
+ }
+ const a=[]
+ for(let n=0;n<count;n++){
+  const i=best[n],k=i/5
+  const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,z[i+4]))/4)
+  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(maxWidth,z[i+3]))/2.25)*stretch
+  const x=s*(k%(U-8)+1.5+ox+z[i+1])*stretch
+  const y=s*(Math.floor(k/(U-8))+5.5+oy+1.5*z[i+2])
+  a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k,f:z.fm.slice(k*12,k*12+12)})
+ }
+ return a
+}
+class BodyDetector{
+ constructor(bytes){
+  const {raw,length}=expandDetector(bytes)
+  if(bytes.length>2570)throw Error('Model exceeds size limit')
+  this.net=new GridNet(raw)
+  const post=bytes.subarray(length)
+  if(post.length===373){
+   this.calibration=post.subarray(-6)
+   if(!this.calibration[1])throw Error('Invalid size reference')
+  }
+  if(this.calibration||post.length===247||post.length===367){
+   this.mix=post.subarray(this.calibration?-13:-7,this.calibration?-6:undefined)
+   if(this.mix[0]<2||this.mix[0]>4||this.mix[1]<1||this.mix[1]>100)throw Error('Invalid grid parameters')
+  }
+  this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
+ }
+ raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
+  const raw=[]
+  for(let s=minH*1.125/12*factor;s<h/9.6;s*=step){
+    const g=layer(f,w,h,s,p,ox,oy)
+    if(g.U<9||g.V<15)continue
+    raw.push(...cells(this.net.run(g,flip),g.U,s,ox,oy))
+  }
+  return raw
+ }
+ detect(p,w,h,limit=.7,minH=64,fast=false,settings=null){
+  if(!this.mix)return this.single(p,w,h,limit,minH)
+  const count=fast&&this.calibration?1:this.mix[0]
+  const f=integral(p,w,h)
+  const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
+  if(!settings||minH>h)return this.combine(views,h,limit)
+  const normal=this.combine(views,h,-Infinity)
+  return coverage(this,p,w,h,normal,minH,fast,f,settings,views).filter(b=>b.score>=limit)
+ }
+ combine(views,h,limit=.7){
+  const [,overlap,weight,floor,cut,gain,scale]=this.mix
+  const [boost=0,reference=45,fastCut,fastGain,fastScale,fastBoost]=this.calibration||[]
+  const single=views.length===1
+  const boxes=single?views[0]:fuse(views,overlap/100,weight/100,-floor/100)
+  const ranked=peers(boxes,(single?fastGain:gain)/100,((single?fastScale:scale)-128)/100)
+  // Partially offset the size penalty on distant pedestrians. Cap the
+  // adjustment to avoid promoting arbitrarily small background details.
+  const pivot=h*reference/100,shift=((single?fastCut:cut)-100)/100
+  return ranked.map(b=>{
+   const small=Math.max(0,Math.min(1,Math.log(pivot/b.h)))
+   return {...b,score:b.score+(single?fastBoost:boost)/100*small-shift+.7}
+  }).filter(b=>b.score>=limit).sort((a,b)=>b.score-a.score)
+ }
+ single(p,w,h,limit,minH,phase,f){
+  const raw=this.raw(p,w,h,minH,1.18,true,phase,f)
+  return voteRank(this,raw,p,w,h,limit)
+ }
+}
+// Gradient descriptor centered on the head, with the shoulder line below.
+// Horizontal reflection shares the same coefficients.
+function headPatch(p,w,h,x,y,scale){
+ const W=30,H=36,n=120,a=new Float32Array(W*H),hist=new Float32Array(n*8)
+ const u=new Int32Array(W)
+ for(let i=0;i<W;i++)u[i]=Math.max(0,Math.min(w-1,Math.floor(x+(i-14.5)*scale/15)))
+ for(let j=0;j<H;j++){
+  const base=w*Math.max(0,Math.min(h-1,Math.floor(y+(j-12)*scale/15)))
+  for(let i=0;i<W;i++){
+   const q=(base+u[i])*4
+   a[j*W+i]=(p[q]+2*p[q+1]+p[q+2])*.25
+  }
+ }
+ for(let j=1;j<H-2;j++)for(let i=1;i<W-2;i++){
+  const z=j*W+i,dx=a[z+1]-a[z-1],dy=a[z+W]-a[z-W],mag=Math.sqrt(dx*dx+dy*dy)
+  if(mag<1)continue
+  const t=Math.atan2(dy,dx)*8/Math.PI+8,k=t|0
+  const cx=(i-1)/3,cy=(j-1)/3,ix=cx|0,iy=cy|0,fx=cx-ix,fy=cy-iy
+  for(let v=0;v<2;v++)for(let b=0;b<2;b++){
+   const q=((iy+v)*10+ix+b)*8,d=mag*(v?fy:1-fy)*(b?fx:1-fx)
+   hist[q+(k&7)]+=d*(1-(t-k))
+   hist[q+((k+1)&7)]+=d*(t-k)
+  }
+ }
+ const norm=new Float32Array(n),pow=new Float32Array(n)
+ for(let i=0;i<8*n;i++)pow[i>>3]+=hist[i]*hist[i]
+ for(let i=0;i<n-11;i++)norm[i]=1/Math.sqrt(1200+pow[i]+pow[i+1]+pow[i+10]+pow[i+11])
+ const out=new Float32Array(360)
+ for(let j=1;j<=10;j++)for(let i=1;i<=8;i++){
+  const q=j*10+i,d=(j-1)*4+(i<5?i-1:8-i)
+  for(let k=0;k<8;k++){
+   const z=hist[8*q+k]
+   out[8*d+(i<5?k:(-k)&7)]+=Math.min(.25,z*norm[q])+Math.min(.25,z*norm[q-1])+Math.min(.25,z*norm[q-10])+Math.min(.25,z*norm[q-11])
+  }
+  out[320+d]+=Math.log1p(pow[q]/1000)
+ }
+ return out
+}
+function headSamples(p,w,h,b,visit){
+ const x=b.x+.5*b.w,z=.12*b.h+.16*b.w,y=b.y+.54*z
+ visit(x,y,z)
+ for(const dx of [-1,1])visit(x+dx*.42*z,y,z)
+ visit(x,y+.36*z,z*1.24)
+ visit(x,y-.22*z,z*.83)
+}
+
+function headLikelihood(p,w,h,b,params){
+ const d=new DataView(params.buffer,params.byteOffset,372)
+ let best=-Infinity
+ headSamples(p,w,h,b,(x,y,s)=>{
+  const f=headPatch(p,w,h,x,y,s)
+  let a=0,t=0
+  for(let i=0;i<320;i++)a+=f[i]*d.getInt8(i)
+  for(let i=320;i<360;i++)t+=f[i]*d.getInt8(i)
+  const z=a*d.getFloat32(360,true)+t*d.getFloat32(364,true)+d.getFloat32(368,true)
+  best=Math.max(best,z)
+ })
+ return best
+}
+// Collect a supplemental proposal for each distinct peak in a full-height scan.
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15){
+ const out=[]
+ for(const d of cluster(raw,w,h,cap)){
+  const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
+  const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
+  if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})
+ }
+ return out
+}
+function peakVector(p,w,h,b,peak,pyramid,base,compact=false){
+ const context=extraFeatures(b,3,[],[],[[],[]],base,p,w,h)
+ const row=context.slice(2,24).concat(context.slice(32))
+ const x=b.x+b.w/2,y=b.y+b.h/2
+ let other=-8,top=-8,near=0,close=0,align=0,above=0
+ for(const e of pyramid)if(e!==peak){
+  const a=e.b,dy=(y-a.y-a.h/2)/b.h,dx=(x-a.x-a.w/2)/b.h,dh=Math.log(a.h/b.h)
+  const prob=1/(1+Math.exp(-a.score))
+  top=Math.max(top,a.score)
+  if(Math.abs(dx)<.25)above=Math.max(above,prob)
+  if(iou(b,a)>.2){other=Math.max(other,a.score);continue}
+  const sim=prob*Math.exp(-2*dx*dx-4*dh*dh)
+  near+=sim;close=Math.max(close,sim)
+  align+=sim*Math.exp(-30*dy*dy)
+ }
+ row.push(other,top,above,Math.log1p(near),close,Math.log1p(align),peak.q)
+ return compact?row.concat(peak.x):row.concat(peak.x,...patchDescriptor(p,w,h,b))
+}
+// Reconstruct two branches from the base detector and the packed deltas.
+function alternateGrids(bytes,deltas){
+ const {raw}=expandDetector(bytes)
+ function grid(data,start,affine){
+  const a=raw.slice()
+  const pos=unpackCodes(data,a,start)
+  if(data.length-pos!==a.length-affine)throw Error('Invalid grid suffix')
+  a.set(data.subarray(pos),affine)
+  return new GridNet(a)
+ }
+ return [grid(deltas.subarray(0,312),1269,1941),grid(deltas.subarray(312),837,1909)]
+}
+
+// Both auxiliary classifiers use the same pixels and first two convolutions.
+function scanPyramid(grids,p,w,h,cfg){
+ const f=integral(p,w,h),raw=[[],[]]
+ for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
+  const g=layer(f,w,h,s,p)
+  if(g.U<9||g.V<15)continue
+  const [a,b]=grids[0].pair(g,grids[1])
+  raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
+  raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
+ }
+ return raw
+}
+
+function scaleScore(x,weights){
+ const view=new DataView(weights.buffer,weights.byteOffset,165)
+ let i=0,z=view.getFloat32(161,true)
+ for(const [end,at] of [[45,153],[153,157]]){
+  let sum=0
+  for(;i<end;i++)sum+=x[i]*view.getInt8(i)
+  z+=sum*view.getFloat32(at,true)
+ }
+ return z
+}
+
+function mergeScale(base,candidates,overlap){
+ const found=[]
+ for(const b of candidates.sort((a,b)=>b.score-a.score)){
+  if(!found.some(e=>iou(b,e)>=overlap))found.push(b)
+ }
+ // Keep the original weak detections available when lowering the cutoff.
+ return base.filter(b=>b.score>=.7||!found.some(e=>iou(b,e)>=overlap))
+   .concat(found).sort((a,b)=>b.score-a.score)
+}
+
+// Raise the head bonus gradually for close-ups. Relax the small-person
+// margin where other detections already support a group in the scene.
+function distanceTerms(c,b,h,count){
+ const clip=v=>Math.max(0,Math.min(1,v))
+ const near=clip((b.h/h-c[19]/100)*c[20])
+ const small=clip((c[22]-b.h)/c[23])
+ const group=clip(Math.log1p(count)-c[24]/100)
+ return [c[5]/100+c[18]/100*near,c[21]/100*small*group]
+}
+
+function scaleAdditions(model,p,w,h,boxes){
+ const {config:c,person,grids,rank,headWeights}=model
+ const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
+ const streams=scanPyramid(grids,p,w,h,c),candidates=[]
+ for(const [i,raw] of streams.entries()){
+  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
+  const weights=rank[i]
+  for(const peak of peaks){
+   const b=peak.b
+   if(base.some(a=>iou(a,b)>=overlap))continue
+   const x=peakVector(p,w,h,b,peak,peaks,base,true)
+   const [gain,bonus]=distanceTerms(c,b,h,base.length)
+   let z=scaleScore(x,weights)+c[i?16:4]/100+bonus
+   // A hidden head never reduces the score.
+   if(z<-gain*c[7])continue
+   if(gain){
+    const head=headLikelihood(p,w,h,b,headWeights)
+    z+=gain*Math.max(0,Math.min(c[7],head-c[6]/100))
+   }
+   if(z>=0)candidates.push({...b,score:.7+z})
+  }
+ }
+ return mergeScale(boxes,candidates,overlap)
+}
+
+// Spend the saved patch shifts on two finer scales in the middle band.
+// Grid coordinates stay relative to the full frame, including at the edges.
+function smallVideo(net,p,w,h,limit,c){
+ const f=integral(p,w,h),raw=[]
+ for(const s of [c[8]/10,c[9]/10]){
+  if(s>=h/9.6)continue
+  const oy=Math.max(0,Math.floor(c[10]/100*h/s)-5)
+  const end=Math.min(Math.ceil(c[11]/100*h/s)+10,Math.ceil(h/s)+4)
+  const g=layer(f,w,h,s,p,0,oy,0,end-oy)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,0,oy))
+ }
+ raw.push(...net.raw(p,w,h,64,1.18,true,[1,0,0],f))
+ return net.combine([voteRank(net,raw,p,w,h,-1.7,true)],h,limit)
+}
+
+class Tracker {
+  constructor(){ this.reset() }
+  reset(){ this.a=[]; this.next=1; this.time=-Infinity }
+  update(detections,time){
+    if(time<this.time)this.reset()
+    this.time=time
+    const a=this.a=this.a.filter(t=>time-t.time<=1)
+    const points=detections.map(d=>[d.x+d.w/2,d.y+d.h/2])
+    const costs=detections.map(({w,h,label},i)=>a.map(t=>{
+      if(t.label!==label)return 1
+      const dt=time-t.time, W=w+t.w||1, H=h+t.h||1
+      const x=(points[i][0]-t.x-t.vx*dt)/W
+      const y=(points[i][1]-t.y-t.vy*dt)/H
+      const scale=((w-t.w)/W)**2+((h-t.h)/H)**2
+      return Math.min(1,(6*x*x+10*y*y)/(1+dt*3)+3*scale+dt*.16)
+    }))
+    // Minimum-cost assignment. Each row can also take a dummy column at cost 1.
+    const n=detections.length, m=a.length+n, zero=()=>Array(m+1).fill(0)
+    const u=zero(),v=zero(),row=zero(),prev=zero(),match=[]
+    for(let i=1;i<=n;i++){
+      row[0]=i
+      const used=zero(),best=zero().fill(Infinity)
+      let j=0
+      do{
+        used[j]=1
+        const r=row[j],c=costs[r-1]
+        let delta=Infinity,k=0
+        for(let l=1;l<=m;l++)if(!used[l]){
+          const d=(c[l-1]??1)-u[r]-v[l]
+          if(d<best[l]){best[l]=d;prev[l]=j}
+          if(best[l]<delta){k=l;delta=best[l]}
+        }
+        for(let l=0;l<=m;l++){
+          if(used[l]){u[row[l]]+=delta;v[l]-=delta}
+          else best[l]-=delta
+        }
+        j=k
+      }while(row[j])
+      do{row[j]=row[prev[j]];j=prev[j]}while(j)
+    }
+    a.forEach((t,j)=>{
+      const i=row[j+1]-1
+      if(i>=0&&costs[i][j]<1)match[i]=t
+    })
+    return detections.map((d,i)=>{
+      const [x,y]=points[i],t=match[i]||{id:this.next++,vx:0,vy:0,trail:[]}
+      if(!match[i])a.push(t)
+      const dt=time-t.time
+      if(dt>0){
+        const k=t.trail.length<2?1:.65
+        t.vx+=k*((x-t.x)/dt-t.vx)
+        t.vy+=k*((y-t.y)/dt-t.vy)
+      }
+      t.trail=t.trail.slice(dt===0?-20:-19,dt===0?-1:undefined).concat([[x,y]])
+      Object.assign(t,{x,y,w:d.w,h:d.h,label:d.label,time})
+      return {...d,id:t.id,trail:t.trail}
+    })
+  }
+}
+
+// v16 retains the v13 detector, then adds two grids and their classifiers.
+// Coordinates use the top-left pixel origin.
+class TinyVision{
+ constructor(bytes){
+  if(!(bytes instanceof Uint8Array)||bytes.length!==4892)throw Error('Invalid TinyVision weights')
+  this.coverage=bytes.subarray(2260,3045)
+  const c=this.coverage
+  if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
+  if(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41])throw Error('Invalid context settings')
+  const learned=c.subarray(65)
+  const view=new DataView(learned.buffer,learned.byteOffset,learned.byteLength)
+  for(const [off,end] of [[48,68],[679,695]]){
+   for(let i=off;i<end;i+=4){
+    const v=view.getFloat32(i,true)
+    if(!Number.isFinite(v)||((i===48||i>=679&&i<691)&&v<=0))throw Error('Invalid classifier scale')
+   }
+  }
+  const config=learned.subarray(695)
+  if(config[0]<50||config[1]<50||!config[3]||config[3]>100||config[24]>120||
+     config.subarray(4,10).some((lo,i)=>lo+256*config[i+10]<80))
+   throw Error('Invalid detail settings')
+  this.person=new BodyDetector(bytes.subarray(0,2260))
+  this.grids=alternateGrids(bytes,bytes.subarray(3045,4230))
+  this.rank=[unpackRank(bytes.subarray(4230,4373),153),unpackRank(bytes.subarray(4373,4514),153)]
+  this.headWeights=unpackRank(bytes.subarray(4514,4867),360)
+  this.config=bytes.subarray(4867)
+  const v=this.config
+  if(v[0]<25||v[1]<110||!v[2]||v[2]>100||!v[3]||v[3]>120||
+     v[8]<25||v[9]<25||v[10]>=v[11]||v[11]>100||!v[12]||!v[13]||!v[14]||v[14]>64||v[15]<135||v[17]<135)
+   throw Error('Invalid scale settings')
+  if(!v[20]||!v[23]||v[19]>100)throw Error('Invalid distance settings')
+  this.tracker=new Tracker()
+ }
+ reset(){this.tracker.reset()}
+ run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,extended=!fast}={}){
+  if(p.length!==w*h*4||w<1||h<1||!(minHeight>=24))throw Error('Invalid input')
+  let a=[]
+  if(people){
+   if(fast&&!extended&&minHeight===64)a=smallVideo(this.person,p,w,h,threshold,this.config)
+   else if(!fast&&extended&&minHeight<=64&&minHeight<=h&&w*h<=this.config[3]*10000){
+    const boxes=this.person.detect(p,w,h,-Infinity,minHeight,false,this.coverage)
+    a=scaleAdditions(this,p,w,h,boxes).filter(b=>b.score>=threshold)
+   }else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
+  }
+  return time===null?a:this.tracker.update(a,time)
+ }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=TinyVision
+</script>
+<script>const bundle={"pages":false,"model":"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","scenes":[]};
+// Bridge an asynchronous detection to the displayed frame. Coordinates are in
+// the small video surface. Cache only translations between sampled frames.
+class FrameMotion {
+ constructor(){this.reset()}
+ reset(){this.frames=[];this.w=this.h=0}
+ push(rgba,w,h,time){
+  if(!Number.isFinite(time)||w<1||h<1||rgba.length!==4*w*h){this.reset();return true}
+  const gray=new Uint8Array(w*h)
+  for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(rgba[j]+2*rgba[j+1]+rgba[j+2])>>2
+  return this.pushGray(gray,w,h,time)
+ }
+ pushGray(gray,w,h,time){
+  if(!Number.isFinite(time)||w<1||h<1||gray.length!==w*h){this.reset();return true}
+  let prev=this.frames.at(-1),cut=false
+  if(prev&&(w!==this.w||h!==this.h||time<prev.time||time-prev.time>1)){
+   this.reset();prev=null;cut=true
+  }
+  if(prev&&prev.time===time)return false
+  this.w=w;this.h=h
+  if(prev){
+   // Compare mean brightness of tiles. Individual pixels change even on
+   // continuous motion, especially in textured clothing or crowds.
+   let change=0,tiles=0
+   for(let y=0;y+7<h;y+=8)for(let x=0;x+7<w;x+=8){
+    let sum=0
+    for(let j=y;j<y+8;j+=2)for(let i=j*w+x;i<j*w+x+8;i+=2)sum+=gray[i]-prev.gray[i]
+    change+=Math.abs(sum);tiles++
+   }
+   if(change>tiles*16*35){this.frames=[];cut=true}
+   // A slow browser can skip several callbacks without changing scenes.
+   // Drop optical flow across the gap but keep pending detector work alive.
+   else if(time-prev.time>.25)this.frames=[]
+  }
+  this.frames.push({time,gray,tracks:new Map()})
+  while(this.frames.length>40||time-this.frames[0].time>1.01)this.frames.shift()
+  return cut
+ }
+ offset(box,time){
+  const f=this.frames,{x,y,w,h}=box
+  if(f.length<2||!Number.isFinite(time+x+y+w+h)||w<3||h<7||
+     time<f[0].time-.025||time>=f.at(-1).time||
+     x+w<=0||x>=this.w||y+h<=0||y>=this.h)return [0,0]
+  let i=f.length-1
+  while(i&&Math.abs(f[i-1].time-time)<Math.abs(f[i].time-time))i--
+  const start=f[i]
+  if(Math.abs(start.time-time)>.075)return [0,0]
+  const key=[x,y,w,h].join(',')
+  let track=start.tracks.get(key)
+  if(!track){
+   track={last:start,dx:0,dy:0}
+   start.tracks.set(key,track)
+  }
+  // A delayed first result may span several frames. Repeated calls advance
+  // only over pushes since the last request, including with a fresh box object.
+  while(i<f.length-1){
+   if(f[i].time>=track.last.time){
+    const delta=this.step(f[i].gray,f[i+1].gray,x+track.dx,y+track.dy,w,h)
+    track.dx+=delta[0];track.dy+=delta[1]
+    track.last=f[i+1]
+   }
+   i++
+  }
+  return [track.dx,track.dy]
+ }
+ step(a,b,x,y,w,h){
+  const W=this.w,H=this.h,xs=[],ys=[]
+  // Small local patches on the torso, silhouette and head. Keep each patch
+  // independent so an occluded shoulder cannot drag the whole box along.
+  const px=[.5,.25,.75,.5,.04,.96,.5],py=[.25,.4,.4,.62,.46,.46,.03]
+  for(let k=0;k<7;k++){
+   const u=Math.round(x+w*px[k])
+   const v=Math.round(y+h*py[k])
+   if(u<2||v<2||u+2>=W||v+2>=H)continue
+   const pos=(v-2)*W+u-2
+   let lo=255,hi=0
+   for(let j=0;j<5;j++)for(let i=pos+j*W;i<pos+j*W+5;i++){
+    lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])
+   }
+   if(hi-lo<12)continue
+   let best=550,dx=0,dy=0
+   // Prefer a stationary match on ties (e.g. a repeated vertical edge).
+   const l=Math.max(-4,2-u),r=Math.min(4,W-3-u)
+   const top=Math.max(-4,2-v),bottom=Math.min(4,H-3-v)
+   for(let j=top;j<=bottom;j++)for(let i=l;i<=r;i++){
+    const shift=j*W+i
+    let cost=2*(i*i+j*j)
+    for(let row=0,t=pos;row<5&&cost<best;row++,t+=W){
+     const z=t+shift
+     cost+=Math.abs(a[t]-b[z])+Math.abs(a[t+1]-b[z+1])+Math.abs(a[t+2]-b[z+2])+
+           Math.abs(a[t+3]-b[z+3])+Math.abs(a[t+4]-b[z+4])
+    }
+    if(cost<best){best=cost;dx=i;dy=j}
+   }
+   if(best>=550)continue
+   // Estimate subpixel motion from the two neighbouring patch errors.
+   // An exact match stays at its integer displacement.
+   const center=best-2*(dx*dx+dy*dy)
+   function refine(step){
+    if(!center)return 0
+    let left=0,right=0
+    const shift=dy*W+dx
+    for(let j=0;j<5;j++)for(let i=pos+j*W;i<pos+j*W+5;i++){
+     left+=Math.abs(a[i]-b[i+shift-step])
+     right+=Math.abs(a[i]-b[i+shift+step])
+    }
+    const slope=Math.max(left,right)-center
+    return slope>24?Math.max(-.5,Math.min(.5,(left-right)/(2*slope))):0
+   }
+   xs.push(dx+(dx>l&&dx<r?refine(1):0))
+   ys.push(dy+(dy>top&&dy<bottom?refine(W):0))
+  }
+  if(xs.length<2)return [0,0]
+  const median=list=>{
+   list.sort((a,b)=>a-b)
+   const n=list.length
+   return (list[(n-1)>>1]+list[n>>1])*.5
+  }
+  return [median(xs),median(ys)]
+ }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=FrameMotion
+
+// Keep the detector's timestamps, IDs and true observation history intact.
+// Track pixels between detections in a separate low-resolution coordinate space.
+class PlaybackOverlay {
+ constructor(){this.motion=new FrameMotion();this.reset()}
+ reset(){
+  this.motion.reset()
+  this.tracks=new Map()
+  this.previous=null
+ }
+ threshold(score){
+  // Preserve smooth motion for detections that still qualify, but only a
+  // fresh result at this setting can start a new bridge.
+  for(const [id,t] of this.tracks){
+   if(t.missed!=null||t.box.score<score)this.tracks.delete(id)
+   else t.confirmed=false
+  }
+ }
+ observe(boxes,time,scaleX,scaleY,now=time){
+  const next=new Map()
+  for(const b of boxes){
+   const prior=this.tracks.get(b.id)
+   const probe={x:b.x*scaleX,y:b.y*scaleY,w:b.w*scaleX,h:b.h*scaleY}
+   const shown=prior?.shown||{x:b.x,y:b.y,w:b.w,h:b.h}
+   next.set(b.id,{box:b,probe,shown,scaleX,scaleY,time,first:!prior,confirmed:b.trail?.length>=2})
+  }
+  // Allow a single missed reply. Measure from its arrival in media time,
+  // not the older frame timestamp used to look up optical flow.
+  for(const [id,t] of this.tracks){
+   if(!t.confirmed||next.has(id))continue
+   next.set(id,{...t,missed:now,confirmed:false})
+  }
+  this.tracks=next
+ }
+ frame(time){
+  const dt=this.previous===null?0:Math.max(0,time-this.previous)
+  this.previous=time
+  const out=[]
+  for(const t of this.tracks.values()){
+   const {box,shown,missed}=t
+   if(missed!=null&&(time<missed||time>=missed+.2)){
+    this.tracks.delete(box.id)
+    continue
+   }
+   const [dx,dy]=this.motion.offset(t.probe,t.time)
+   const x=box.x+dx/t.scaleX,y=box.y+dy/t.scaleY
+   // Converge in media time, independent of screen refresh rate. Snap on
+   // discontinuities instead of sweeping an unrelated ID across the frame.
+   const jump=Math.abs(x-shown.x)>box.w||Math.abs(y-shown.y)>box.h/2
+   const k=t.first||jump?1:1-Math.exp(-dt/.048)
+   t.first=false
+   shown.x+=k*(x-shown.x);shown.y+=k*(y-shown.y)
+   shown.w+=k*(box.w-shown.w);shown.h+=k*(box.h-shown.h)
+   const d={...box,...shown}
+   if(missed!=null)d.estimateAlpha=.8*(1-(time-missed)/.2)
+   out.push(d)
+  }
+  return out
+ }
+}
+
+// One cache per worker, for the currently displayed photo or paused frame.
+// Do not retain pixels or send tracked objects back into this cache.
+function frameDetector(model){
+ let lastFrame,cache
+ return function(frame,opts,revision,floor){
+  const {data,width:w,height:h}=frame
+  if(opts.fast){
+   cache=null
+   return {boxes:model.run(data,w,h,{...opts,time:null}),reused:false}
+  }
+  if(!cache||lastFrame!==revision){
+   cache=new Map()
+   lastFrame=revision
+  }
+  const key=opts.extended,limit=Math.min(floor,opts.threshold)
+  let saved=cache.get(key)
+  const reused=!!saved&&saved.limit<=limit
+  if(!reused){
+   const boxes=model.run(data,w,h,{...opts,time:null,threshold:limit})
+   saved={boxes,limit}
+   cache.set(key,saved)
+  }
+  // The tracker and renderer may change their copies of the boxes.
+  const boxes=saved.boxes.filter(b=>b.score>=opts.threshold).map(b=>({...b}))
+  return {boxes,reused}
+ }
+}
+
+;(()=>{
+const $=id=>document.getElementById(id),unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const model=unpack(bundle.model),engine=new TinyVision(model)
+$('detectorBytes').textContent=model.length.toLocaleString('en-US')
+const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true}),over=$('marked'),pen=over.getContext('2d')
+const fg='#bdff69'
+// Remember the photo / paused preference while playback uses the fast path.
+let revision=0,localDetect=null
+const floor=+$('threshold').min
+let extended=$('extended').checked
+let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[]
+// Only one inference may be in flight. A generation change (seek, pause,
+// source change or another user request) invalidates stale worker replies.
+let worker=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
+const overlay=new PlaybackOverlay(),probe=document.createElement('canvas'),mini=document.createElement('canvas')
+const probeCtx=probe.getContext('2d',{willReadFrequently:true}),miniCtx=mini.getContext('2d',{willReadFrequently:true})
+let scanSize=512,average=0,lastStamp=null,clockText=''
+let reading=null,plane=null,planar=true
+function cancelInference(){
+ // An in-flight copy still owns its plane until its promise settles.
+ if(reading){reading=null;plane=null}
+ clearTimeout(debounce)
+ epoch++
+ if(worker)worker.terminate()
+ worker=null;busy=false;localDetect=null
+}
+function finish({boxes,time,ms,width,height,reused}){
+ busy=false
+ if(video?.seeking)return
+ if(playing){
+  // Aim for timely measurements even on slower devices. Track and draw
+  // in the original overlay coordinates across changes in inference size.
+  average=average ? .75*average+.25*ms : ms
+  if(average>260&&scanSize>384){scanSize-=64;average=0}
+  else if(average<110&&scanSize<640){scanSize+=64;average=0}
+  // Controls may have changed while the worker was running.
+  const threshold=+$('threshold').value
+  boxes=boxes.filter(b=>b.score>=threshold)
+  const sx=canvas.width/width,sy=canvas.height/height
+  for(const b of boxes){b.x*=sx;b.y*=sy;b.w*=sx;b.h*=sy}
+ }
+ last=time===null?boxes:engine.tracker.update(boxes,time)
+ if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height,videoTime())
+ else render(last)
+ $('speed').textContent=Math.round(ms)+(reused?' ms / 再表示':' ms / 検出')
+}
+function processFrame(data,opts){
+ if(!worker){
+  const logic=`
+   const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
+   const detect=(${frameDetector.toString()})(tv)
+   let ctx
+   self.onmessageerror=()=>self.postMessage({useCanvas:true})
+   self.onmessage=({data:{frame,opts,revision,floor}})=>{
+    const {width,height,source}=frame
+    if(source)try{
+     if(!ctx||ctx.canvas.width!==width||ctx.canvas.height!==height)
+      ctx=new OffscreenCanvas(width,height).getContext('2d',{willReadFrequently:true})
+     ctx.drawImage(source,0,0,width,height)
+     frame=ctx.getImageData(0,0,width,height)
+    }catch{
+     self.postMessage({useCanvas:true})
+     return
+    }finally{source.close()}
+    const t=performance.now()
+    const result=detect(frame,opts,revision,floor)
+    self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
+   }`
+  const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
+  try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
+  const id=epoch
+  worker.onmessage=({data})=>{
+   if(id!==epoch)return
+   if(data.useCanvas){planar=false;busy=false;clock=null;return}
+   finish(data)
+  }
+  worker.onerror=e=>{
+   if(id!==epoch)return
+   e.preventDefault()
+   cancelInference();workerFailed=true
+   if(!playing)predict()
+  }
+ }
+ busy=true
+ // Playing frames are single-use. The paused frame remains available to
+ // the controls, so keep its pixel buffer in the main thread.
+ worker.postMessage({frame:data,opts,revision,floor},playing?[data.source||data.data.buffer]:[])
+}
+function infer(data,time){
+ const opts={fast:playing,extended:extended&&!playing,threshold:+$('threshold').value,time}
+ if(!workerFailed){
+  try{processFrame(data,opts);return}catch{
+   cancelInference()
+   if(data.source){planar=false;clock=null;return}
+   workerFailed=true
+  }
+ }
+ const t=performance.now(),{width,height}=data
+ localDetect??=frameDetector(engine)
+ const result=localDetect(data,opts,revision,floor)
+ finish({...result,time,ms:performance.now()-t,width,height})
+}
+function press(id,f){$(id).setAttribute('aria-pressed',String(f))}
+function error(t=''){$('error').textContent=t}
+function controls(){
+ $('skip').hidden=$('restart').hidden=!video||!sample?.video
+ const people=$('person').checked
+ $('trail').disabled=!people||!video
+ $('extended').disabled=!people||playing
+ $('extended').checked=extended&&!playing
+ $('coverageHint').hidden=$('farHint').hidden=playing
+ $('playingHint').hidden=!playing
+ for(let k of ['threshold','restore','strict'])$(k).disabled=!people
+ $('num').textContent=(+$('threshold').value).toFixed(2)
+ $('pause').textContent=playing?'一時停止':'再生'
+ $('caption').textContent=info
+ $('player').hidden=!video
+ $('seek').hidden=!!live
+ $('cam').textContent=live?'カメラ停止':'カメラ'
+ Array.from($('gallery').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(sample===bundle.scenes[i])))
+}
+const labelWidths=[]
+function badge(x,y,str){
+ pen.font='bold 12px monospace'
+ const w=labelWidths[str.length]??=pen.measureText(str).width+8
+ x=Math.min(Math.max(x,0),canvas.width-w);y=Math.max(0,y-16)
+ pen.fillStyle=fg;pen.fillRect(x,y,w,16);pen.fillStyle='#101c1d';pen.fillText(str,x+4,y+12)
+}
+function render(res){
+ pen.clearRect(0,0,canvas.width,canvas.height)
+ let count=0
+ const trail=$('trail').checked
+ for(let [i,d] of res.entries()){
+  pen.strokeStyle=fg;pen.lineWidth=1.35
+  if(d.estimateAlpha!=null){
+   pen.save()
+   pen.globalAlpha=d.estimateAlpha
+   pen.setLineDash([5,4])
+   pen.strokeRect(d.x,d.y,d.w,d.h)
+   pen.restore()
+   continue
+  }
+  count++
+  pen.strokeRect(d.x,d.y,d.w,d.h)
+  if(trail&&d.trail?.length>1){
+   pen.beginPath()
+   for(let [a,b] of d.trail)pen.lineTo(a,b)
+   if(playing)pen.lineTo(d.x+d.w/2,d.y+d.h/2)
+   pen.lineWidth=2.5;pen.stroke()
+  }
+  badge(d.x,d.y,'P'+String(d.id||i+1).padStart(2,'0'))
+ }
+ const n=$('person').checked?String(count):'–'
+ if($('people').textContent!==n)$('people').textContent=n
+}
+function videoTime(){return live?performance.now()/1000:video.currentTime}
+function predict(delay=0){
+ controls()
+ // Changing playback settings must not starve the detector. Finish the
+ // current job, then sample the newest frame with the newest settings.
+ if(playing&&$('person').checked)return
+ if(busy||reading)cancelInference()
+ clearTimeout(debounce)
+ if(!$('person').checked){
+  overlay.reset();last=[];render(last);$('speed').textContent=''
+  return
+ }
+ if(playing||!frame)return
+ $('speed').textContent='検出中…'
+ const run=()=>infer(frame,video?videoTime():null)
+ if(delay)debounce=setTimeout(run,delay)
+ else run()
+}
+function updateClock(){
+ if(!live&&Number.isFinite(video.duration)&&video.duration>0){
+  const seek=$('seek'),v=Math.round(1000*video.currentTime/video.duration)
+  if(+seek.value!==v)seek.value=v
+ }
+ const s=live?'LIVE':video.currentTime.toFixed(1)+(Number.isFinite(video.duration)?' / '+Math.round(video.duration):'')+' s'
+ if(clockText!==s){$('seconds').textContent=s;clockText=s}
+}
+function fit(surface,w,h,max){
+ const k=Math.min(1,max/Math.max(w,h))
+ w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))
+ if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
+}
+function layout(obj){
+ const w=obj.videoWidth||obj.width,h=obj.videoHeight||obj.height
+ if(!w||!h)return false
+ $('size').textContent=w+' × '+h
+ fit(canvas,w,h,video?640:1080)
+ fit(over,w,h,video?640:1080)
+ if(obj===video){
+  canvas.hidden=true;video.hidden=false
+  if(video.currentTime>.02)$('preview')?.remove()
+  fit(probe,w,h,256)
+ }
+ return true
+}
+function take(obj){
+ if(!layout(obj))return
+ if(obj===video&&$('preview'))obj=$('preview')
+ const {width:w,height:h}=canvas
+ ctx.drawImage(obj,0,0,w,h)
+ frame=ctx.getImageData(0,0,w,h)
+ revision++
+ if(video)updateClock()
+ predict()
+}
+function endPlayback(){
+ cancelAnimationFrame(raf)
+ if(videoCallback)video?.cancelVideoFrameCallback?.(videoCallback)
+ if(playing){last=[];render(last)}
+ videoCallback=0;playing=false;clock=null;lastStamp=null;plane=null
+ cancelInference();overlay.reset()
+}
+function clearTracks(){
+ engine.reset();overlay.reset();last=[];render(last)
+}
+function stop(){
+ $('preview')?.remove()
+ sourceAbort?.abort();sourceAbort=null
+ endPlayback();gen++
+ if(live)live.getTracks().forEach(t=>t.stop())
+ if(video){video.pause();video.srcObject=null;video.replaceChildren();video.removeAttribute('src');video.load();video.remove();canvas.hidden=false}
+ if(url)URL.revokeObjectURL(url)
+ url=null;live=null;video=null;frame=null;scanSize=512;average=0
+ planar=typeof VideoFrame!=='undefined'&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'
+ clearTracks();error();controls()
+}
+// Use the first YUV plane for motion instead of converting a full video
+// frame to RGBA. Sample at pixel centers, expanding limited Y to 0..255.
+function sampleLuma(bytes,layout,source,w,h){
+ const {width:W,height:H}=source.visibleRect,{offset,stride}=layout
+ const full=source.colorSpace.fullRange,gray=new Uint8Array(w*h)
+ const sx=W/w,sy=H/h
+ for(let y=0,i=0;y<h;y++){
+  const v=Math.max(0,(y+.5)*sy-.5),j=v|0,fy=v-j
+  const a=offset+j*stride,b=j+1<H?a+stride:a
+  for(let x=0;x<w;x++,i++){
+   const u=Math.max(0,(x+.5)*sx-.5),l=u|0,r=Math.min(W-1,l+1),fx=u-l
+   const p=bytes[a+l]+fx*(bytes[a+r]-bytes[a+l])
+   const q=bytes[b+l]+fx*(bytes[b+r]-bytes[b+l])
+   const y0=p+fy*(q-p)
+   gray[i]=Math.max(0,Math.min(255,Math.round(full?y0:(y0-16)*255/219)))
+  }
+ }
+ return gray
+}
+// Keep at most one readback and one detection outstanding. VideoFrame
+// transfers a reference to the same decoded frame the tracker sampled.
+async function sampleNative(time,detect,w,h){
+ let source
+ try{
+  source=reading=new VideoFrame(video)
+  const size=source.allocationSize()
+  if(!['I420','NV12','I422','I444'].includes(source.format)||source.rotation||source.flip||
+     size>16*1024*1024){planar=false;return}
+  if(!plane||plane.length<size)plane=new Uint8Array(size)
+  const [layout]=await source.copyTo(plane)
+  if(reading!==source||!playing||video.seeking||!$('person').checked)return
+  const gray=sampleLuma(plane,layout,source,w,h)
+  reading=null
+  if(overlay.motion.pushGray(gray,w,h,time)){
+   cancelInference();clearTracks();clock=null
+  }
+  if(detect&&!workerFailed){
+   clock=time
+   infer({source,width:mini.width,height:mini.height},time)
+  }
+ }catch(e){
+  // A playing video may still be showing its poster before its first
+  // decoded frame. Retry on the next callback instead of disabling native reads.
+  if(!source&&e.name==='InvalidStateError'&&video.currentTime<.1)return
+  if(!source||reading===source)planar=false
+ }finally{
+  if(reading===source)reading=null
+  source?.close()
+ }
+}
+function sampleVideo(){
+ if(!video||video.seeking||video.readyState<2||!playing||reading)return
+ const time=videoTime()
+ if(lastStamp===null||$('preview'))layout(video)
+ if(!$('person').checked)return
+ // Bound readbacks under load. Reuse the detector surface if this frame
+ // also needs inference, so the video is sampled only once per frame.
+ const detect=!busy&&(clock===null||time<clock||time-clock>=1/20)
+ if(!detect&&lastStamp!==null&&time>=lastStamp&&time-lastStamp<(scanSize<=448?1/16:1/32))return
+ lastStamp=time
+ const {width:w,height:h}=probe
+ if(detect)fit(mini,video.videoWidth,video.videoHeight,workerFailed?320:scanSize)
+ if(planar&&!workerFailed){
+  sampleNative(time,detect,w,h)
+  return
+ }
+ if(detect)miniCtx.drawImage(video,0,0,mini.width,mini.height)
+ probeCtx.drawImage(detect?mini:video,0,0,w,h)
+ if(overlay.motion.push(probeCtx.getImageData(0,0,w,h).data,w,h,time)){
+  cancelInference();clearTracks();clock=null
+ }
+ if(detect){
+  clock=time
+  infer(miniCtx.getImageData(0,0,mini.width,mini.height),time)
+ }
+}
+function tick(){
+ if(!video||!playing)return
+ if(!video.seeking){
+  if(!video.requestVideoFrameCallback&&(lastStamp===null||videoTime()-lastStamp>=1/30))sampleVideo()
+  updateClock()
+  if($('person').checked)render(overlay.frame(videoTime()))
+ }
+ raf=requestAnimationFrame(tick)
+}
+function startPlayback(){
+ cancelInference()
+ playing=true;clock=null;lastStamp=null;frame=null
+ overlay.reset();controls()
+ if(layout(video)&&last.length)overlay.observe(last,videoTime(),probe.width/canvas.width,probe.height/canvas.height)
+ const v=video
+ function onFrame(){
+  if(!playing||v!==video)return
+  sampleVideo()
+  videoCallback=v.requestVideoFrameCallback(onFrame)
+ }
+ if(v.requestVideoFrameCallback)videoCallback=v.requestVideoFrameCallback(onFrame)
+ tick()
+}
+function credit(row){
+ const c=$('credit');c.hidden=!row?.author
+ if(c.hidden)return
+ function link(title,href){
+   const a=document.createElement('a');a.href=href;a.textContent=title
+   a.target='_blank';a.rel='noopener noreferrer';return a
+ }
+ const url='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(row.title.replaceAll(' ','_'))
+ const license=row.license.replace('/',' ').toUpperCase()
+ c.replaceChildren(link(row.video?'原動画':'原写真',url),'　'+row.author+'　',link('CC '+license,'https://creativecommons.org/licenses/'+row.license+'/'),row.video?'　抜粋・切り出し・無音':'　縮小・WebP変換')
+ if(row.original)c.append('　',link('撮影者の動画',row.original))
+}
+// Play the local HLS playlist directly where supported. On MSE browsers,
+// fetch the current fragment first, then buffer a short distance ahead.
+let sourceAbort=null
+async function loadSample(v,current){
+ const root='samples/shibuya/',type='video/mp4; codecs="avc1.640028"'
+ const ac=sourceAbort=new AbortController()
+ async function read(path){
+  const res=await fetch(root+path,{signal:ac.signal})
+  if(!res.ok)throw Error('Video segment '+res.status)
+  return res.arrayBuffer()
+ }
+ const parts=Array.from({length:11},(_,i)=>'view'+String(i).padStart(2,'0')+'.m4s')
+ if(v.canPlayType('application/vnd.apple.mpegurl')){
+  v.src=root+'index.m3u8'
+ }else if(window.MediaSource?.isTypeSupported(type)){
+  const ms=new MediaSource()
+  ms.addEventListener('sourceopen',async()=>{
+   if(gen!==current||ms.sourceBuffers.length)return
+   try{
+    const buf=ms.addSourceBuffer(type)
+    ms.duration=66
+    let fetching=false,init=false
+    const have=i=>{
+     for(let k=0;k<buf.buffered.length;k++){
+      if(buf.buffered.start(k)<=6*i+.5&&buf.buffered.end(k)>6*i+5.5)return true
+     }
+     return false
+    }
+    async function pump(){
+     if(current!==gen||fetching||buf.updating||ms.readyState!=='open')return
+     const start=Math.min(10,Math.floor(v.currentTime/6))
+     let i=start
+     while(i<parts.length&&have(i))i++
+     if(init&&(i===parts.length||i>start+2)){
+      if(parts.every((_,j)=>have(j)))ms.endOfStream()
+      return
+     }
+     fetching=true
+     try{
+      const bytes=await read(init?parts[i]:'init.mp4')
+      if(current!==gen)return
+      buf.appendBuffer(bytes);init=true
+     }catch(e){
+      if(gen===current){v.pause();endPlayback();controls();error('動画の読み込みに失敗しました。横断歩道を選び直してください。')}
+     }finally{fetching=false}
+    }
+    buf.addEventListener('updateend',pump)
+    v.addEventListener('seeking',pump);v.addEventListener('timeupdate',pump)
+    pump()
+   }catch(e){if(current===gen)error('このブラウザーでは動画を読み込めません。')}
+  },{once:true})
+  v.src=url=URL.createObjectURL(ms)
+ }else{
+  const h264=v.canPlayType(type)
+  const files=h264?['init.mp4',...parts]:Array.from({length:5},(_,i)=>'alt-0'+i)
+  const buffers=await Promise.all(files.map(read))
+  if(current!==gen)return
+  v.src=url=URL.createObjectURL(new Blob(buffers,{type:h264?'video/mp4':'video/webm'}))
+ }
+}
+async function openMedia(input,isSample=false,camera=false,initial=false){
+ stop()
+ const current=gen
+ sample=isSample?input:null
+ credit(sample)
+ frame=null;last=[];render(last);$('speed').textContent=''
+ $('splash').hidden=!isSample
+ if(isSample)$('splash').textContent='読み込み中…'
+ info=isSample?'渋谷　/　'+input.name+'　'+(input.video?'動画':'写真'):camera?'カメラ':input.name.slice(0,32)
+ try{
+  if(camera||sample?.video||(!isSample&&input.type.startsWith('video/'))){
+   if(camera){
+    const stream=await navigator.mediaDevices.getUserMedia({video:{width:960},audio:false})
+    if(gen!==current){stream.getTracks().forEach(t=>t.stop());return}
+    live=stream
+   }
+   const v=video=document.createElement('video');v.muted=true;v.playsInline=true
+   v.hidden=true;v.disablePictureInPicture=true;canvas.after(v)
+   v.onended=()=>{if(gen===current){endPlayback();take(v);controls()}}
+   v.onseeking=()=>{if(gen===current){cancelInference();clearTracks();frame=null;clock=null;lastStamp=null}}
+   v.onseeked=()=>{if(current===gen){if(playing)sampleVideo();else take(v)}}
+   if(camera)v.srcObject=live
+   else if(sample?.video){
+    v.loop=true
+    v.onerror=()=>{if(current===gen){endPlayback();controls();error('動画を再生できません。下の写真もお試しください。')}}
+    // Start with a real prediction on the poster, also when autoplay is restricted.
+    const poster=new Image();poster.src=input.img
+    await poster.decode()
+    if(gen!==current)return
+    poster.id='preview';poster.alt='渋谷スクランブル交差点'
+    v.after(poster);v.poster=input.img
+    $('splash').hidden=true;take(poster)
+    v.preload='auto'
+    v.addEventListener('loadeddata',()=>{
+      if(current===gen&&!playing)take(v)
+    },{once:true})
+    await loadSample(v,current)
+    if(gen!==current)return
+    if(initial&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   }else v.src=url=URL.createObjectURL(input)
+   try{await v.play()}catch(e){
+     if(gen!==current)return
+     if(e.name==='NotAllowedError'&&sample?.video){controls();return}
+     throw e
+   }
+   if(gen!==current)return
+   $('splash').hidden=true;startPlayback()
+  }else{
+   const blob=isSample?(bundle.pages?await (await fetch(input.img)).blob():new Blob([unpack(input.img.split(',')[1])],{type:'image/webp'})):input
+   const image=await createImageBitmap(blob)
+   if(current===gen){$('splash').hidden=true;take(image)}
+   image.close()
+  }
+ }catch(e){if(current===gen){stop();$('splash').hidden=true;info='読み込みエラー';frame=null;ctx.clearRect(0,0,canvas.width,canvas.height);render([]);controls();error(camera?'カメラの許可とブラウザの対応状況をご確認ください。':'画像か動画を読み込めませんでした。JPEG、PNG、WebP、MP4、WebMをお試しください。')}}
+}
+$('restart').onclick=()=>{if(video&&sample?.video)video.currentTime=0}
+$('skip').onclick=()=>{if(video&&sample?.video)video.currentTime=32.05}
+$('pause').onclick=async()=>{
+ if(!video)return
+ if(playing){
+  video.pause();endPlayback()
+  if(video.readyState>=2&&!video.seeking)take(video)
+ }
+ else{
+  const v=video,id=gen
+  if(v.ended){v.currentTime=0;engine.reset()}
+  try{await v.play()}catch(e){if(id===gen&&e.name!=='AbortError')error('再生できませんでした。');return}
+  if(id!==gen||v.paused||playing)return
+  startPlayback()
+ }
+ controls()
+}
+$('seek').oninput=()=>{if(video&&Number.isFinite(video.duration))video.currentTime=+$('seek').value*video.duration/1000}
+$('cam').onclick=()=>{if(live){stop();info='カメラ停止中';controls()}else openMedia(null,false,true)}
+$('person').oninput=()=>{clearTracks();predict()}
+function changeThreshold(delay=0){
+ if(playing){
+  const score=+$('threshold').value
+  last=last.filter(d=>d.score>=score)
+  overlay.threshold(score)
+  render(overlay.frame(videoTime()))
+ }
+ predict(delay)
+}
+$('threshold').oninput=()=>changeThreshold(90)
+$('extended').oninput=()=>{
+ extended=$('extended').checked
+ engine.reset()
+ predict()
+}
+$('trail').oninput=()=>{if(!playing)render(last)}
+$('restore').onclick=()=>{$('threshold').value=.7;changeThreshold()}
+$('strict').onclick=()=>{$('threshold').value=1.2;changeThreshold()}
+$('load').onclick=()=>$('pick').click()
+$('pick').onchange=()=>{
+ const file=$('pick').files[0]
+ if(file)openMedia(file)
+ $('pick').value=''
+}
+for(let n of ['dragover','dragleave','drop'])window.addEventListener(n,e=>{
+ e.preventDefault()
+ $('stage').classList.toggle('over',n==='dragover')
+ if(n==='drop'&&e.dataTransfer.files.length)openMedia(e.dataTransfer.files[0])
+})
+window.addEventListener('pagehide',stop)
+window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
+$('bytes').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v16.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+}
+$('byte-link').onclick=()=>{$('model-size').open=true}
+if(location.hash==='#model-size')$('model-size').open=true
+$('bytes').title='学習済みパラメーターを保存'
+function enlarge(on){
+ $('media').classList.toggle('wide',on)
+ document.body.classList.toggle('expanded',on)
+ $('expand').textContent=on?'戻す':'拡大'
+ $('expand').setAttribute('aria-label',on?'通常表示に戻す':'映像を拡大')
+ press('expand',on)
+}
+$('expand').onclick=()=>enlarge(!$('media').classList.contains('wide'))
+window.addEventListener('keydown',e=>{if(e.key==='Escape')enlarge(false)})
+if(bundle.pages){
+ bundle.scenes[0].img+='?street=2'
+ $('selection').classList.add('examples-public')
+ $('selection').querySelector('span').textContent='動画と写真を切り替える'
+}
+for(let row of bundle.scenes){
+ const n=document.createElement('button')
+ const img=document.createElement('img'),label=document.createElement('div')
+ img.alt='';img.src=row.img
+ label.textContent=row.name
+ if(bundle.pages){
+   const chip=document.createElement('small')
+   chip.textContent=row.video?'▶ 1:06':'写真'
+   label.append(chip)
+ }
+ n.append(img,label)
+ n.onclick=()=>openMedia(row,true);$('gallery').append(n)
+}
+if(bundle.scenes.length)openMedia(bundle.scenes[0],true,false,true)
+else{$('selection').hidden=true;$('splash').hidden=false;controls()}
+})()
+</script>
+</body></html>

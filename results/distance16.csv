@@ -1,0 +1,5 @@
+split,rank,head_gain,group_gain,TP,FP,FN,control_FP,F1_pct,small,near,seated,edge,occluded,adjacent,wrists
+dev11,rank_oof5,0.0,0.0,931,364,888,74,59.7945,145,223,49,91,86,256,22
+dev11,rank_oof5,0.6,0.0,936,371,883,75,59.8848,145,226,49,93,87,258,22
+dev11,rank_oof5,0.0,0.6,936,374,883,74,59.8274,150,223,49,91,86,256,22
+dev11,rank_oof5,0.6,0.6,941,381,878,75,59.9172,150,226,49,93,87,258,22

@@ -15,7 +15,10 @@ let worker=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
 const overlay=new PlaybackOverlay(),probe=document.createElement('canvas'),mini=document.createElement('canvas')
 const probeCtx=probe.getContext('2d',{willReadFrequently:true}),miniCtx=mini.getContext('2d',{willReadFrequently:true})
 let scanSize=512,average=0,lastStamp=null,clockText=''
+let reading=null,plane=null,planar=true
 function cancelInference(){
+ // An in-flight copy still owns its plane until its promise settles.
+ if(reading){reading=null;plane=null}
  clearTimeout(debounce)
  epoch++
  if(worker)worker.terminate()
@@ -46,15 +49,31 @@ function processFrame(data,opts){
   const logic=`
    const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
    const detect=(${frameDetector.toString()})(tv)
+   let ctx
+   self.onmessageerror=()=>self.postMessage({useCanvas:true})
    self.onmessage=({data:{frame,opts,revision,floor}})=>{
-    const t=performance.now(),{width,height}=frame
+    const {width,height,source}=frame
+    if(source)try{
+     if(!ctx||ctx.canvas.width!==width||ctx.canvas.height!==height)
+      ctx=new OffscreenCanvas(width,height).getContext('2d',{willReadFrequently:true})
+     ctx.drawImage(source,0,0,width,height)
+     frame=ctx.getImageData(0,0,width,height)
+    }catch{
+     self.postMessage({useCanvas:true})
+     return
+    }finally{source.close()}
+    const t=performance.now()
     const result=detect(frame,opts,revision,floor)
     self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
    }`
   const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
   try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
   const id=epoch
-  worker.onmessage=({data})=>{if(id===epoch)finish(data)}
+  worker.onmessage=({data})=>{
+   if(id!==epoch)return
+   if(data.useCanvas){planar=false;busy=false;clock=null;return}
+   finish(data)
+  }
   worker.onerror=e=>{
    if(id!==epoch)return
    e.preventDefault()
@@ -65,12 +84,16 @@ function processFrame(data,opts){
  busy=true
  // Playing frames are single-use. The paused frame remains available to
  // the controls, so keep its pixel buffer in the main thread.
- worker.postMessage({frame:data,opts,revision,floor},playing?[data.data.buffer]:[])
+ worker.postMessage({frame:data,opts,revision,floor},playing?[data.source||data.data.buffer]:[])
 }
 function infer(data,time){
  const opts={fast:playing,extended:extended&&!playing,threshold:+$('threshold').value,time}
  if(!workerFailed){
-  try{processFrame(data,opts);return}catch{cancelInference();workerFailed=true}
+  try{processFrame(data,opts);return}catch{
+   cancelInference()
+   if(data.source){planar=false;clock=null;return}
+   workerFailed=true
+  }
  }
  const t=performance.now(),{width,height}=data
  localDetect??=frameDetector(engine)
@@ -96,9 +119,10 @@ function controls(){
  $('cam').textContent=live?'カメラ停止':'カメラ'
  Array.from($('gallery').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(sample===bundle.scenes[i])))
 }
+const labelWidths=[]
 function badge(x,y,str){
  pen.font='bold 12px monospace'
- const w=pen.measureText(str).width+8
+ const w=labelWidths[str.length]??=pen.measureText(str).width+8
  x=Math.min(Math.max(x,0),canvas.width-w);y=Math.max(0,y-16)
  pen.fillStyle=fg;pen.fillRect(x,y,w,16);pen.fillStyle='#101c1d';pen.fillText(str,x+4,y+12)
 }
@@ -135,7 +159,7 @@ function predict(delay=0){
  // Changing playback settings must not starve the detector. Finish the
  // current job, then sample the newest frame with the newest settings.
  if(playing&&$('person').checked)return
- if(busy)cancelInference()
+ if(busy||reading)cancelInference()
  clearTimeout(debounce)
  if(!$('person').checked){
   overlay.reset();last=[];render(last);$('speed').textContent=''
@@ -148,7 +172,10 @@ function predict(delay=0){
  else run()
 }
 function updateClock(){
- if(!live&&video.duration)$('seek').value=1000*video.currentTime/video.duration
+ if(!live&&Number.isFinite(video.duration)&&video.duration>0){
+  const seek=$('seek'),v=Math.round(1000*video.currentTime/video.duration)
+  if(+seek.value!==v)seek.value=v
+ }
  const s=live?'LIVE':video.currentTime.toFixed(1)+(Number.isFinite(video.duration)?' / '+Math.round(video.duration):'')+' s'
  if(clockText!==s){$('seconds').textContent=s;clockText=s}
 }
@@ -184,7 +211,7 @@ function endPlayback(){
  cancelAnimationFrame(raf)
  if(videoCallback)video?.cancelVideoFrameCallback?.(videoCallback)
  if(playing){last=[];render(last)}
- videoCallback=0;playing=false;clock=null;lastStamp=null
+ videoCallback=0;playing=false;clock=null;lastStamp=null;plane=null
  cancelInference();overlay.reset()
 }
 function clearTracks(){
@@ -198,10 +225,61 @@ function stop(){
  if(video){video.pause();video.srcObject=null;video.replaceChildren();video.removeAttribute('src');video.load();video.remove();canvas.hidden=false}
  if(url)URL.revokeObjectURL(url)
  url=null;live=null;video=null;frame=null;scanSize=512;average=0
+ planar=typeof VideoFrame!=='undefined'&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'
  clearTracks();error();controls()
 }
+// Use the first YUV plane for motion instead of converting a full video
+// frame to RGBA. Sample at pixel centers, expanding limited Y to 0..255.
+function sampleLuma(bytes,layout,source,w,h){
+ const {width:W,height:H}=source.visibleRect,{offset,stride}=layout
+ const full=source.colorSpace.fullRange,gray=new Uint8Array(w*h)
+ const sx=W/w,sy=H/h
+ for(let y=0,i=0;y<h;y++){
+  const v=Math.max(0,(y+.5)*sy-.5),j=v|0,fy=v-j
+  const a=offset+j*stride,b=j+1<H?a+stride:a
+  for(let x=0;x<w;x++,i++){
+   const u=Math.max(0,(x+.5)*sx-.5),l=u|0,r=Math.min(W-1,l+1),fx=u-l
+   const p=bytes[a+l]+fx*(bytes[a+r]-bytes[a+l])
+   const q=bytes[b+l]+fx*(bytes[b+r]-bytes[b+l])
+   const y0=p+fy*(q-p)
+   gray[i]=Math.max(0,Math.min(255,Math.round(full?y0:(y0-16)*255/219)))
+  }
+ }
+ return gray
+}
+// Keep at most one readback and one detection outstanding. VideoFrame
+// transfers a reference to the same decoded frame the tracker sampled.
+async function sampleNative(time,detect,w,h){
+ let source
+ try{
+  source=reading=new VideoFrame(video)
+  const size=source.allocationSize()
+  if(!['I420','NV12','I422','I444'].includes(source.format)||source.rotation||source.flip||
+     size>16*1024*1024){planar=false;return}
+  if(!plane||plane.length<size)plane=new Uint8Array(size)
+  const [layout]=await source.copyTo(plane)
+  if(reading!==source||!playing||video.seeking||!$('person').checked)return
+  const gray=sampleLuma(plane,layout,source,w,h)
+  reading=null
+  if(overlay.motion.pushGray(gray,w,h,time)){
+   cancelInference();clearTracks();clock=null
+  }
+  if(detect&&!workerFailed){
+   clock=time
+   infer({source,width:mini.width,height:mini.height},time)
+  }
+ }catch(e){
+  // A playing video may still be showing its poster before its first
+  // decoded frame. Retry on the next callback instead of disabling native reads.
+  if(!source&&e.name==='InvalidStateError'&&video.currentTime<.1)return
+  if(!source||reading===source)planar=false
+ }finally{
+  if(reading===source)reading=null
+  source?.close()
+ }
+}
 function sampleVideo(){
- if(!video||video.seeking||video.readyState<2||!playing)return
+ if(!video||video.seeking||video.readyState<2||!playing||reading)return
  const time=videoTime()
  if(lastStamp===null||$('preview'))layout(video)
  if(!$('person').checked)return
@@ -211,10 +289,12 @@ function sampleVideo(){
  if(!detect&&lastStamp!==null&&time>=lastStamp&&time-lastStamp<(scanSize<=448?1/16:1/32))return
  lastStamp=time
  const {width:w,height:h}=probe
- if(detect){
-  fit(mini,video.videoWidth,video.videoHeight,workerFailed?320:scanSize)
-  miniCtx.drawImage(video,0,0,mini.width,mini.height)
+ if(detect)fit(mini,video.videoWidth,video.videoHeight,workerFailed?320:scanSize)
+ if(planar&&!workerFailed){
+  sampleNative(time,detect,w,h)
+  return
  }
+ if(detect)miniCtx.drawImage(video,0,0,mini.width,mini.height)
  probeCtx.drawImage(detect?mini:video,0,0,w,h)
  if(overlay.motion.push(probeCtx.getImageData(0,0,w,h).data,w,h,time)){
   cancelInference();clearTracks();clock=null
@@ -244,7 +324,7 @@ function startPlayback(){
   sampleVideo()
   videoCallback=v.requestVideoFrameCallback(onFrame)
  }
- if(v.requestVideoFrameCallback)onFrame()
+ if(v.requestVideoFrameCallback)videoCallback=v.requestVideoFrameCallback(onFrame)
  tick()
 }
 function credit(row){
@@ -427,7 +507,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v15.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v16.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('byte-link').onclick=()=>{$('model-size').open=true}
 if(location.hash==='#model-size')$('model-size').open=true
