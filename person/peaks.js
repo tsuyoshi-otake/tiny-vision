@@ -1,14 +1,14 @@
 // Collect a supplemental proposal for each distinct peak in a full-height scan.
-function scalePeaks(detector,p,w,h,raw,minW=5,minH=24){
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15){
  const out=[]
- for(const d of cluster(raw,w,h)){
+ for(const d of cluster(raw,w,h,cap)){
   const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
   const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
   if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})
  }
  return out
 }
-function peakVector(p,w,h,b,peak,pyramid,base){
+function peakVector(p,w,h,b,peak,pyramid,base,compact=false){
  const context=extraFeatures(b,3,[],[],[[],[]],base,p,w,h)
  const row=context.slice(2,24).concat(context.slice(32))
  const x=b.x+b.w/2,y=b.y+b.h/2
@@ -24,5 +24,5 @@ function peakVector(p,w,h,b,peak,pyramid,base){
   align+=sim*Math.exp(-30*dy*dy)
  }
  row.push(other,top,above,Math.log1p(near),close,Math.log1p(align),peak.q)
- return row.concat(peak.x,...patchDescriptor(p,w,h,b))
+ return compact?row.concat(peak.x):row.concat(peak.x,...patchDescriptor(p,w,h,b))
 }

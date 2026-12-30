@@ -45,7 +45,8 @@ def report():
                                  ('v12', 'v8'), ('v12', 'v11plus'), ('v13', 'v12'),
                                  ('v14', 'v13'), ('v141.2', 'v131.2'),
                                  ('v14', 'v14off'), ('v14strong', 'v14off'),
-                                 ('v14strong', 'v14')]:
+                                 ('v14strong', 'v14'),
+                                 ('v15', 'v14'), ('v151.2', 'v141.2')]:
             rng = np.random.default_rng(9)
             combined = draws = 0
             for split in ['val8','check8']:

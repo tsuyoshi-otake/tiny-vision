@@ -1,0 +1,98 @@
+// The build, README and both HTML files use the same list of binary fields.
+'use strict'
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const fmt=n=>n.toLocaleString('en-US')
+const cap=5000
+function layout(model){
+ const rows=[],totals={weights:0,settings:0,header:0,reserved:0}
+ let pos=0
+ const add=(label,size,description,kind='weights')=>{
+  assert.ok(Number.isInteger(size)&&size>0&&kind in totals)
+  rows.push({label,size,description,start:pos,kind})
+  totals[kind]+=size
+  pos+=size
+ }
+ const settings=(label,size,description)=>add(label,size,description,'settings')
+ const check=name=>{
+  const bytes=fs.readFileSync('person/'+name+'.bin')
+  assert.deepEqual(model.subarray(pos-bytes.length,pos),bytes,name)
+ }
+ add('圧縮ヘッダー',11,'rANSの頻度表7 Bと初期状態4 B','header')
+ const layers=[1080,1152,1152,1152,384]
+ const compressed=[348,405,407,395,131]
+ for(let i=0;i<5;i++){
+  add('基本の畳み込み 第'+(i+1)+'層',compressed[i],fmt(layers[i])+'個の3ビット係数。圧縮前は'+layers[i]*3/8+' B')
+ }
+ add('基本の各層の倍率とバイアス',160,'5層 × 8組 × 4 B。各値は16ビット浮動小数点')
+ add('基本の出力層',30,'人物スコアと枠の位置・大きさ。4ビット係数40個で20 B、倍率とバイアスで10 B')
+ check('stage')
+ add('候補の採点',240,'4組 × 60 B。各組は4ビット係数108個と倍率・バイアス・出力係数')
+ add('輪郭と色の採点',118,'4ビット係数224個で112 B、倍率などで6 B')
+ settings('判定しきい値',1,'基本の検出スコアの下限を調整')
+ add('予約領域',1,'未使用の1 Bもファイル容量に算入','reserved')
+ settings('候補の統合と補正',13,'統合の設定7 Bとサイズ・高速処理の補正6 B')
+ settings('横幅の広い姿勢と遠景',23,'横方向の縮小と下端の補正12 B、遠景の探索11 B')
+ settings('拡大・画面端・隣接',42,'拡大14 B、端の補完15 B、複数の走査の照合13 B')
+ add('画面端と隣り合う人の再判定',68,'8ビット係数48個で48 B、倍率と補正値で20 B')
+ check('score')
+ add('見逃し候補の再判定',627,'位置関係51 B、輪郭448 B、色112 B、倍率とバイアス16 B')
+ check('detail')
+ settings('追加走査の設定',25,'画像の回転、6段階の縮尺、候補の統合など')
+ assert.equal(pos,3045)
+ const deltaStart=pos
+ for(const [name,shared,sizes] of [['追加検出A',3,[161,46]],['追加検出B',2,[315,329,92]]]){
+  add(name+'の圧縮ヘッダー',11,'差分用のrANS頻度表7 Bと初期状態4 B','header')
+  for(const [i,size] of sizes.entries()){
+   const k=i+shared
+   add(name+' 第'+(k+1)+'層',size,'基本の第'+(k+1)+'層との重みの差分を圧縮。対象は'+fmt(layers[k])+'個')
+  }
+  add(name+'の倍率とバイアス',32*(5-shared),(5-shared)+'層 × 8組 × 4 B')
+  add(name+'の出力層',30,'4ビット係数40個で20 B、倍率とバイアスで10 B')
+ }
+ assert.equal(pos-deltaStart,1185)
+ check('deltas')
+ for(const letter of ['A','B'])add('追加検出'+letter+'の再判定',165,'位置関係45 B、候補のまとまりと外観108 B、倍率とバイアス12 B')
+ check('rank')
+ add('頭と肩の採点',372,'輪郭の向き320 B、強さ40 B、倍率とバイアス12 B')
+ check('head')
+ settings('写真と動画の判定設定',18,'探索と統合6 B、頭部の加点3 B、動画の縮尺と範囲4 B、候補の制限5 B')
+ assert.equal(pos,model.length,'unaccounted or overlapping model bytes')
+ assert.ok(pos<=cap)
+ return {rows,totals,total:pos}
+}
+function describe(model){
+ const {rows,totals,total}=layout(model)
+ const groups=[['weights','重み・係数'],['settings','判定設定'],['header','圧縮ヘッダー'],['reserved','予約領域']]
+ const summary=groups.map(([k,label])=>label+' '+fmt(totals[k])+' B').join(' ＋ ')
+ const notes=[
+  '基本の5層はまとめて圧縮しています。表の各層の容量は、その層の復号時に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。',
+  '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。残りの層は基本の重みとの差分を圧縮して保存しています。',
+  '追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。'
+ ]
+ const heading='重みと判定設定の内訳'
+ const values=[...groups.map(([k,label])=>[label,totals[k]]),['空き',cap-total]]
+ const html='<details id="model-size"><summary>'+heading+' <span>'+fmt(total)+' / 5,000 B</span></summary>'+
+  '<p>ダウンロードできる重みファイルは <b id="detectorBytes">'+fmt(total)+'</b> B です。残りは <b>'+fmt(cap-total)+' B</b> です。</p>'+
+  '<div class="usage" aria-hidden="true">'+values.map(([,n])=>'<i style="width:'+n/50+'%"></i>').join('')+'</div>'+
+  '<ul class="allocation">'+values.map(([label,n])=>'<li>'+label+' <b>'+fmt(n)+' B</b></li>').join('')+'</ul>'+
+  '<table class="byte-table"><thead><tr><th scope="col">用途</th><th scope="col">容量</th><th scope="col">保存する内容</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr data-start="'+r.start+'"><th scope="row">'+r.label+'</th><td>'+fmt(r.size)+' B</td><td>'+r.description+'</td></tr>').join('')+
+  '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
+  notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
+ const md=['<!-- model-bytes -->','## '+heading,'',
+  '[重みファイル](release/vision-5k-v15.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  summary+' ＝ **'+fmt(total)+' B**','',
+  '位置はファイル先頭を0とし、両端のバイトを含みます。','',
+  '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
+  ...rows.map(r=>'| '+r.start+(r.size>1?'〜'+(r.start+r.size-1):'')+' | '+r.label+' | '+fmt(r.size)+' B | '+r.description+' |'),
+  '| | **合計** | **'+fmt(total)+' B** | |','',...notes.flatMap(s=>[s,'']),'<!-- /model-bytes -->'].join('\n')
+ return {html,md}
+}
+module.exports={layout,describe}
+if(require.main===module){
+ const {md}=describe(fs.readFileSync('release/vision-5k-v15.bin'))
+ const file='README.md',src=fs.readFileSync(file,'utf8')
+ const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
+ assert.ok(re.test(src),'missing byte table markers')
+ fs.writeFileSync(file,src.replace(re,()=>md))
+}

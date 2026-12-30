@@ -36,6 +36,31 @@ function readWeights(bytes){
  }
  return {conv,head,bias}
 }
+// Taylor coefficients of sigmoid at spacing 1/32. For |r| <= 1/64,
+// |sigmoid^(5)(x+r)| / sigmoid(x) <= 1.02. See the parity notes.
+// Only use the short path if both ends round to the same Float32.
+const sigmoidTable=new Float64Array(257*5)
+for(let j=0,i=0;j<=256;j++,i+=5){
+ const s=1/(1+Math.exp(4-j/32)),d=s*(1-s),v=1-2*s
+ sigmoidTable[i]=s
+ sigmoidTable[i+1]=d
+ sigmoidTable[i+2]=d*v/2
+ sigmoidTable[i+3]=d*(1-6*d)/6
+ sigmoidTable[i+4]=d*v*(1-12*d)/24
+}
+function activate(a,start,end){
+ const t=sigmoidTable
+ for(let i=start;i<end;i++){
+  const x=a[i]
+  if(Math.abs(x)<=4){
+   const k=(x*32+128.5)|0,r=x-(k-128)/32,j=k*5
+   const y=x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
+   const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
+   if(lo===hi){a[i]=lo;continue}
+  }
+  a[i]=x/(1+Math.exp(-x))
+ }
+}
 class GridNet {
  constructor(bytes,simd=true){
   Object.assign(this,readWeights(bytes))
@@ -60,12 +85,22 @@ class GridNet {
   }
  }
  run(grid){
-  let {m,U:W,V:H}=grid
+  return this.forward(grid.m,grid.U,grid.V,0)
+ }
+ // The two pyramid models have identical first and second convolutions.
+ // SIMD and scalar accumulation can round differently, so never mix them.
+ pair(grid,other){
+  if(other===this||!!this.wasm!==!!other.wasm)return [this.run(grid),other.run(grid)]
+  return this.forward(grid.m,grid.U,grid.V,0,other)
+ }
+ forward(m,W,H,first,other){
   this.allocate(W*H*16+128)
   const a=this.a
-  let src=10000,dst=src+this.capacity
-  for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
-  for(let {d,c,kw,wp,bp,weights,bias} of this.conv){
+  let src=10000,dst=src+this.capacity,second
+  if(first)a.set(m,src)
+  else for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
+  for(let layer=first;layer<this.conv.length;layer++){
+   const {d,c,kw,wp,bp,weights,bias}=this.conv[layer]
    const u=W-kw+1,v=H-2*d
    if(this.wasm){
     const line=this.wasm.line
@@ -80,14 +115,11 @@ class GridNet {
      a[dst+(y*u+x)*16+j]=s
     }
    }
-   // Every output grid cell has 16 channels. Run adjacent activations
-   // independently without changing the Float32 rounding point.
-   for(let i=dst,end=i+u*v*16;i<end;i+=2){
-    const x=a[i],y=a[i+1]
-    const ex=Math.exp(-x),ey=Math.exp(-y)
-    a[i]=x/(1+ex);a[i+1]=y/(1+ey)
-   }
+   activate(a,dst,dst+u*v*16)
    let b=src;src=dst;dst=b;W=u;H=v
+   // Copy only the live Float32 activations into the other workspace
+   // before this grid overwrites them. Each branch keeps its own head.
+   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
   }
   const out=new Float32Array(W*H*5)
   out.fm=new Float32Array(W*H*12)
@@ -103,6 +135,6 @@ class GridNet {
     out[u*5+j]=s
    }
   }
-  return out
+  return other?[out,second]:out
  }
 }

@@ -10,7 +10,7 @@ const src=source('release/tiny-vision-5k-v13.js')+'\n'+source('person/head.js')+
 const api=Function('module',src+';return {TinyVision,iou,scalePeaks,peakVector,headPatch,headLikelihood}')()
 const net=new api.TinyVision(fs.readFileSync(path.join(root,'release/vision-5k-v13.bin')))
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
-function scan(r,tag){
+function scan(r,tag,maxAspect=1.35){
  const name=(tag==='orig'?'raw':'raw_'+tag)+'/'+r.id+'.npy'
  const a=fs.readFileSync(name)
  assert.equal(a[6],1)
@@ -23,7 +23,7 @@ function scan(r,tag){
   const j=f[i],s=grids[j][0]
   const x=s*(f[i+1]+1.5+f[i+4]),y=s*(f[i+2]+5.5+1.5*f[i+5])
   const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,f[i+7]))/4)
-  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(1.35,f[i+6]))/2.25)
+  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(maxAspect,f[i+6]))/2.25)
   const z=new Float32Array(12)
   for(let k=0;k<8;k++){
    z[k]=(f[i+8+k]+f[i+16+k])*.5

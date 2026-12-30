@@ -127,6 +127,31 @@ function readWeights(bytes){
  }
  return {conv,head,bias}
 }
+// Taylor coefficients of sigmoid at spacing 1/32. For |r| <= 1/64,
+// |sigmoid^(5)(x+r)| / sigmoid(x) <= 1.02. See the parity notes.
+// Only use the short path if both ends round to the same Float32.
+const sigmoidTable=new Float64Array(257*5)
+for(let j=0,i=0;j<=256;j++,i+=5){
+ const s=1/(1+Math.exp(4-j/32)),d=s*(1-s),v=1-2*s
+ sigmoidTable[i]=s
+ sigmoidTable[i+1]=d
+ sigmoidTable[i+2]=d*v/2
+ sigmoidTable[i+3]=d*(1-6*d)/6
+ sigmoidTable[i+4]=d*v*(1-12*d)/24
+}
+function activate(a,start,end){
+ const t=sigmoidTable
+ for(let i=start;i<end;i++){
+  const x=a[i]
+  if(Math.abs(x)<=4){
+   const k=(x*32+128.5)|0,r=x-(k-128)/32,j=k*5
+   const y=x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
+   const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
+   if(lo===hi){a[i]=lo;continue}
+  }
+  a[i]=x/(1+Math.exp(-x))
+ }
+}
 class GridNet {
  constructor(bytes,simd=true){
   Object.assign(this,readWeights(bytes))
@@ -151,12 +176,22 @@ class GridNet {
   }
  }
  run(grid){
-  let {m,U:W,V:H}=grid
+  return this.forward(grid.m,grid.U,grid.V,0)
+ }
+ // The two pyramid models have identical first and second convolutions.
+ // SIMD and scalar accumulation can round differently, so never mix them.
+ pair(grid,other){
+  if(other===this||!!this.wasm!==!!other.wasm)return [this.run(grid),other.run(grid)]
+  return this.forward(grid.m,grid.U,grid.V,0,other)
+ }
+ forward(m,W,H,first,other){
   this.allocate(W*H*16+128)
   const a=this.a
-  let src=10000,dst=src+this.capacity
-  for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
-  for(let {d,c,kw,wp,bp,weights,bias} of this.conv){
+  let src=10000,dst=src+this.capacity,second
+  if(first)a.set(m,src)
+  else for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
+  for(let layer=first;layer<this.conv.length;layer++){
+   const {d,c,kw,wp,bp,weights,bias}=this.conv[layer]
    const u=W-kw+1,v=H-2*d
    if(this.wasm){
     const line=this.wasm.line
@@ -171,14 +206,11 @@ class GridNet {
      a[dst+(y*u+x)*16+j]=s
     }
    }
-   // Every output grid cell has 16 channels. Run adjacent activations
-   // independently without changing the Float32 rounding point.
-   for(let i=dst,end=i+u*v*16;i<end;i+=2){
-    const x=a[i],y=a[i+1]
-    const ex=Math.exp(-x),ey=Math.exp(-y)
-    a[i]=x/(1+ex);a[i+1]=y/(1+ey)
-   }
+   activate(a,dst,dst+u*v*16)
    let b=src;src=dst;dst=b;W=u;H=v
+   // Copy only the live Float32 activations into the other workspace
+   // before this grid overwrites them. Each branch keeps its own head.
+   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
   }
   const out=new Float32Array(W*H*5)
   out.fm=new Float32Array(W*H*12)
@@ -194,11 +226,11 @@ class GridNet {
     out[u*5+j]=s
    }
   }
-  return out
+  return other?[out,second]:out
  }
 }
 // rANS. First 7 of 8 frequencies are stored, total 256. State always fits uint32.
-function expandDetector(bytes) {
+function unpackCodes(bytes,dst,first=0) {
  const f=Array.from(bytes.subarray(0,7))
  f.push(256-f.reduce((a,b)=>a+b,0))
  const table=new Uint8Array(256),start=[]
@@ -207,27 +239,37 @@ function expandDetector(bytes) {
   start.push(n);table.fill(i,n,n+f[i]);n+=f[i]
  }
  let state=new DataView(bytes.buffer,bytes.byteOffset).getUint32(7,true),p=11
- const dst=new Uint8Array(2035)
- for(let k=0;k<14760;k+=3){
+ for(let k=first*8;k<14760;k+=3){
   let b=state&255,v=table[b],j=k>>3,s=k&7
-  dst[j]|=v<<s
-  if(s>5)dst[j+1]|=v>>(8-s)
   state=(state>>>8)*f[v]+b-start[v]
+  // Deltas are differences of three-bit codes modulo eight. Preserve
+  // adjacent codes even when a coefficient straddles two bytes.
+  if(first){
+   const prior=((dst[j]|(dst[j+1]<<8))>>>s)&7
+   v=prior^((prior+v)&7)
+  }
+  dst[j]^=v<<s
+  if(s>5)dst[j+1]^=v>>(8-s)
   while(state<8388608){
    if(p>=bytes.length)throw Error('Truncated detector')
    state=state*256+bytes[p++]
   }
  }
  if(state!==8388608)throw Error('Bad rANS end state')
+ return p
+}
+function expandDetector(bytes){
+ const raw=new Uint8Array(2035)
+ const p=unpackCodes(bytes,raw)
  if(p+190>bytes.length)throw Error('Truncated weights')
- dst.set(bytes.subarray(p,p+190),1845)
- return {raw:dst,length:p+190}
+ raw.set(bytes.subarray(p,p+190),1845)
+ return {raw,length:p+190}
 }
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
-function cluster(raw,W,H){
+function cluster(raw,W,H,cap=15){
  let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const out=[]
- while(z.length&&out.length<15){
+ while(z.length&&out.length<cap){
   const b=z[0]
   let x=0,y=0,w=0,h=0,t=0
   for(let e of z){
@@ -935,7 +977,7 @@ function recoverPeople(net,ctx,scans,weights,config){
 }
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.
-function cells(z,U,s,ox=0,oy=0,stretch=1) {
+function cells(z,U,s,ox=0,oy=0,stretch=1,maxWidth=1.35) {
  // Only decode boxes for the highest 60 scores. Insertion after ties preserves
  // raster order, which affects which box wins an equal-score clustering tie.
  const best=new Int32Array(60)
@@ -952,7 +994,7 @@ function cells(z,U,s,ox=0,oy=0,stretch=1) {
  for(let n=0;n<count;n++){
   const i=best[n],k=i/5
   const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,z[i+4]))/4)
-  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(1.35,z[i+3]))/2.25)*stretch
+  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(maxWidth,z[i+3]))/2.25)*stretch
   const x=s*(k%(U-8)+1.5+ox+z[i+1])*stretch
   const y=s*(Math.floor(k/(U-8))+5.5+oy+1.5*z[i+2])
   a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k,f:z.fm.slice(k*12,k*12+12)})
@@ -1072,16 +1114,16 @@ function headLikelihood(p,w,h,b,params){
  return best
 }
 // Collect a supplemental proposal for each distinct peak in a full-height scan.
-function scalePeaks(detector,p,w,h,raw,minW=5,minH=24){
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15){
  const out=[]
- for(const d of cluster(raw,w,h)){
+ for(const d of cluster(raw,w,h,cap)){
   const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
   const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
   if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})
  }
  return out
 }
-function peakVector(p,w,h,b,peak,pyramid,base){
+function peakVector(p,w,h,b,peak,pyramid,base,compact=false){
  const context=extraFeatures(b,3,[],[],[[],[]],base,p,w,h)
  const row=context.slice(2,24).concat(context.slice(32))
  const x=b.x+b.w/2,y=b.y+b.h/2
@@ -1097,33 +1139,38 @@ function peakVector(p,w,h,b,peak,pyramid,base){
   align+=sim*Math.exp(-30*dy*dy)
  }
  row.push(other,top,above,Math.log1p(near),close,Math.log1p(align),peak.q)
- return row.concat(peak.x,...patchDescriptor(p,w,h,b))
+ return compact?row.concat(peak.x):row.concat(peak.x,...patchDescriptor(p,w,h,b))
 }
-// The first 3 convolutions use the original grid weights. Only the
-// last 1536 three-bit codes, 16 scale/bias pairs and output head differ.
-function alternateGrid(bytes,tail){
+// Reconstruct two branches from the base detector and the packed deltas.
+function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
- raw.set(tail.subarray(0,576),1269)
- raw.set(tail.subarray(576,670),1941)
- return new GridNet(raw)
+ function grid(data,start,affine){
+  const a=raw.slice()
+  const pos=unpackCodes(data,a,start)
+  if(data.length-pos!==a.length-affine)throw Error('Invalid grid suffix')
+  a.set(data.subarray(pos),affine)
+  return new GridNet(a)
+ }
+ return [grid(deltas.subarray(0,312),1269,1941),grid(deltas.subarray(312),837,1909)]
 }
 
-// One pass on the original pixels. Scales are independent of the main
-// pass so an image with no accepted detection still gets a second look.
-function scanPyramid(grid,p,w,h,cfg){
- const f=integral(p,w,h),raw=[]
+// Both auxiliary classifiers use the same pixels and first two convolutions.
+function scanPyramid(grids,p,w,h,cfg){
+ const f=integral(p,w,h),raw=[[],[]]
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
   const g=layer(f,w,h,s,p)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(grid.run(g),g.U,s))
+  if(g.U<9||g.V<15)continue
+  const [a,b]=grids[0].pair(g,grids[1])
+  raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
+  raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
  }
  return raw
 }
 
-// Separate int8 scales for context, cluster statistics, gradients and color.
 function scaleScore(x,weights){
- const view=new DataView(weights.buffer,weights.byteOffset,733)
- let i=0,z=view.getFloat32(729,true)
- for(const [end,at] of [[45,713],[153,717],[601,721],[713,725]]){
+ const view=new DataView(weights.buffer,weights.byteOffset,165)
+ let i=0,z=view.getFloat32(161,true)
+ for(const [end,at] of [[45,153],[153,157]]){
   let sum=0
   for(;i<end;i++)sum+=x[i]*view.getInt8(i)
   z+=sum*view.getFloat32(at,true)
@@ -1142,24 +1189,25 @@ function mergeScale(base,candidates,overlap){
 }
 
 function scaleAdditions(model,p,w,h,boxes){
- const {config:c,person,second,rank,headWeights}=model
+ const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
- const raw=scanPyramid(second,p,w,h,c)
- const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13])
- const candidates=[]
- for(const peak of peaks){
-  const b=peak.b
-  if(base.some(a=>iou(a,b)>=overlap))continue
-  const x=peakVector(p,w,h,b,peak,peaks,base)
-  let z=scaleScore(x,rank)+c[4]/100
-  // A missing head never reduces a person's score. Skip the patch scan
-  // if even the largest possible bonus cannot change the decision.
-  if(z<-(c[5]/100)*c[7])continue
-  if(c[5]){
-   const head=headLikelihood(p,w,h,b,headWeights)
-   z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+ const streams=scanPyramid(grids,p,w,h,c),candidates=[]
+ for(const [i,raw] of streams.entries()){
+  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
+  const weights=rank.subarray(i*165,i*165+165)
+  for(const peak of peaks){
+   const b=peak.b
+   if(base.some(a=>iou(a,b)>=overlap))continue
+   const x=peakVector(p,w,h,b,peak,peaks,base,true)
+   let z=scaleScore(x,weights)+c[i?16:4]/100
+   // A hidden head never reduces the score.
+   if(z<-(c[5]/100)*c[7])continue
+   if(c[5]){
+    const head=headLikelihood(p,w,h,b,headWeights)
+    z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+   }
+   if(z>=0)candidates.push({...b,score:.7+z})
   }
-  if(z>=0)candidates.push({...b,score:.7+z})
  }
  return mergeScale(boxes,candidates,overlap)
 }

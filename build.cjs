@@ -22,19 +22,20 @@ const steps=[125,156,196,245,306,382]
 const config=Buffer.from([164,200,52,78,...steps.map(x=>x&255),...steps.map(x=>x>>8),220,7,25,46,48,160,32,55,120])
 if(score.length!==68||detail.length!==627||config.length!==25)throw Error('Unexpected classifier size')
 const v13=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,score,detail,config])
-// Reuse the first three convolutions. Include all learned scales and
+// Reuse the first 2 convolutions. Include all learned scales and
 // calibration settings in the size limit, including the video preset.
-const alternate=f('person/scale.bin'),rank=f('person/peaks.bin'),heads=f('person/head.bin')
+const alternate=f('person/deltas.bin'),rank=f('person/rank.bin'),heads=f('person/head.bin')
 // First cell, step, overlap, area cap, margin, head gain/floor/cap,
-// two video scales, vertical band and minimum visible width and height.
-const extra=Buffer.from([32,127,36,120,65,20,80,2,42,50,31,69,5,24])
+// two video scales, vertical band and minimum visible width and height,
+// proposal cap, width limit, second margin, first width limit (hundredths).
+const extra=Buffer.from([32,127,36,120,55,20,80,2,42,50,31,69,5,24,15,250,35,135])
 const model=Buffer.concat([v13,alternate,rank,heads,extra])
-if(model.length>5000||alternate.length!==670||rank.length!==733||heads.length!==372||
+if(model.length>5000||alternate.length!==1185||rank.length!==330||heads.length!==372||
    base.length!==2254||!v13.equals(f('release/vision-5k-v13.bin'))||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v14.js',code)
-fs.writeFileSync('release/vision-5k-v14.bin',model)
+fs.writeFileSync('release/tiny-vision-5k-v15.js',code)
+fs.writeFileSync('release/vision-5k-v15.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
 const pages=process.argv.includes('--pages')
@@ -56,8 +57,9 @@ if(pages){
 const data={pages,model:model.toString('base64'),scenes}
 const page=s('demo/index.html')
  .replaceAll('{{bytes}}',model.length.toLocaleString('en-US'))
+ .replace('<!--MODEL_BYTES-->',()=>require('./model-bytes.cjs').describe(model).html)
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v14.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v15.html',page)
 console.log('HTML',Buffer.byteLength(page))

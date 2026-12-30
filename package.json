@@ -1,13 +1,13 @@
 {
   "name": "tiny-vision-5k",
-  "version": "14.0.0",
+  "version": "15.0.0",
   "private": true,
   "description": "Browser pedestrian detection and tracking in up to 5,000 bytes",
-  "main": "./release/tiny-vision-5k-v14.js",
+  "main": "./release/tiny-vision-5k-v15.js",
   "scripts": {
     "pages": "node build.cjs --pages",
     "build": "node build.cjs --blank",
-    "test": "node eval/runtime.cjs && node eval/scale14.cjs && node eval/coverage.cjs && node eval/detail.cjs && node eval/motion.cjs && node eval/still.cjs && node --test track/test.cjs && node eval/release.cjs && node --test eval/test9.cjs && node eval/release9.cjs && node --test eval/test10.cjs && node eval/release10.cjs",
+    "test": "node eval/runtime.cjs && node eval/scale14.cjs && node eval/focus15.cjs && node eval/activation.cjs && node eval/bytes.cjs && node eval/coverage.cjs && node eval/detail.cjs && node eval/motion.cjs && node eval/still.cjs && node --test track/test.cjs && node eval/release.cjs && node --test eval/test9.cjs && node eval/release9.cjs && node --test eval/test10.cjs && node eval/release10.cjs",
     "detect": "node cli.cjs"
   },
   "dependencies": {

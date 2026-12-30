@@ -1,8 +1,8 @@
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
-function cluster(raw,W,H){
+function cluster(raw,W,H,cap=15){
  let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const out=[]
- while(z.length&&out.length<15){
+ while(z.length&&out.length<cap){
   const b=z[0]
   let x=0,y=0,w=0,h=0,t=0
   for(let e of z){

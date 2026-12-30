@@ -1,28 +1,33 @@
-// The first 3 convolutions use the original grid weights. Only the
-// last 1536 three-bit codes, 16 scale/bias pairs and output head differ.
-function alternateGrid(bytes,tail){
+// Reconstruct two branches from the base detector and the packed deltas.
+function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
- raw.set(tail.subarray(0,576),1269)
- raw.set(tail.subarray(576,670),1941)
- return new GridNet(raw)
+ function grid(data,start,affine){
+  const a=raw.slice()
+  const pos=unpackCodes(data,a,start)
+  if(data.length-pos!==a.length-affine)throw Error('Invalid grid suffix')
+  a.set(data.subarray(pos),affine)
+  return new GridNet(a)
+ }
+ return [grid(deltas.subarray(0,312),1269,1941),grid(deltas.subarray(312),837,1909)]
 }
 
-// One pass on the original pixels. Scales are independent of the main
-// pass so an image with no accepted detection still gets a second look.
-function scanPyramid(grid,p,w,h,cfg){
- const f=integral(p,w,h),raw=[]
+// Both auxiliary classifiers use the same pixels and first two convolutions.
+function scanPyramid(grids,p,w,h,cfg){
+ const f=integral(p,w,h),raw=[[],[]]
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
   const g=layer(f,w,h,s,p)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(grid.run(g),g.U,s))
+  if(g.U<9||g.V<15)continue
+  const [a,b]=grids[0].pair(g,grids[1])
+  raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
+  raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
  }
  return raw
 }
 
-// Separate int8 scales for context, cluster statistics, gradients and color.
 function scaleScore(x,weights){
- const view=new DataView(weights.buffer,weights.byteOffset,733)
- let i=0,z=view.getFloat32(729,true)
- for(const [end,at] of [[45,713],[153,717],[601,721],[713,725]]){
+ const view=new DataView(weights.buffer,weights.byteOffset,165)
+ let i=0,z=view.getFloat32(161,true)
+ for(const [end,at] of [[45,153],[153,157]]){
   let sum=0
   for(;i<end;i++)sum+=x[i]*view.getInt8(i)
   z+=sum*view.getFloat32(at,true)
@@ -41,24 +46,25 @@ function mergeScale(base,candidates,overlap){
 }
 
 function scaleAdditions(model,p,w,h,boxes){
- const {config:c,person,second,rank,headWeights}=model
+ const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
- const raw=scanPyramid(second,p,w,h,c)
- const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13])
- const candidates=[]
- for(const peak of peaks){
-  const b=peak.b
-  if(base.some(a=>iou(a,b)>=overlap))continue
-  const x=peakVector(p,w,h,b,peak,peaks,base)
-  let z=scaleScore(x,rank)+c[4]/100
-  // A missing head never reduces a person's score. Skip the patch scan
-  // if even the largest possible bonus cannot change the decision.
-  if(z<-(c[5]/100)*c[7])continue
-  if(c[5]){
-   const head=headLikelihood(p,w,h,b,headWeights)
-   z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+ const streams=scanPyramid(grids,p,w,h,c),candidates=[]
+ for(const [i,raw] of streams.entries()){
+  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
+  const weights=rank.subarray(i*165,i*165+165)
+  for(const peak of peaks){
+   const b=peak.b
+   if(base.some(a=>iou(a,b)>=overlap))continue
+   const x=peakVector(p,w,h,b,peak,peaks,base,true)
+   let z=scaleScore(x,weights)+c[i?16:4]/100
+   // A hidden head never reduces the score.
+   if(z<-(c[5]/100)*c[7])continue
+   if(c[5]){
+    const head=headLikelihood(p,w,h,b,headWeights)
+    z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+   }
+   if(z>=0)candidates.push({...b,score:.7+z})
   }
-  if(z>=0)candidates.push({...b,score:.7+z})
  }
  return mergeScale(boxes,candidates,overlap)
 }

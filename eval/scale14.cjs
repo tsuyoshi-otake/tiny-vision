@@ -13,7 +13,7 @@ return {TinyVision,scaleScore,headPatch,headLikelihood,mergeScale,tryScore(model
  headLikelihood=()=>head
  return scaleAdditions(model,null,0,0,base)
 }}`)()
-const model=load(),off=load('v14off'),strong=load('v14strong')
+const model=load('v14'),off=load('v14off'),strong=load('v14strong')
 assert.deepEqual(Buffer.concat([fs.readFileSync('release/vision-5k-v13.bin'),
  ...['scale','peaks','head'].map(k=>fs.readFileSync('person/'+k+'.bin')),model.config]),weights)
 assert.equal(weights.length,4834)

@@ -1,6 +1,6 @@
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.
-function cells(z,U,s,ox=0,oy=0,stretch=1) {
+function cells(z,U,s,ox=0,oy=0,stretch=1,maxWidth=1.35) {
  // Only decode boxes for the highest 60 scores. Insertion after ties preserves
  // raster order, which affects which box wins an equal-score clustering tie.
  const best=new Int32Array(60)
@@ -17,7 +17,7 @@ function cells(z,U,s,ox=0,oy=0,stretch=1) {
  for(let n=0;n<count;n++){
   const i=best[n],k=i/5
   const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,z[i+4]))/4)
-  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(1.35,z[i+3]))/2.25)*stretch
+  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(maxWidth,z[i+3]))/2.25)*stretch
   const x=s*(k%(U-8)+1.5+ox+z[i+1])*stretch
   const y=s*(Math.floor(k/(U-8))+5.5+oy+1.5*z[i+2])
   a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k,f:z.fm.slice(k*12,k*12+12)})
