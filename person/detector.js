@@ -294,18 +294,19 @@ function expandDetector(bytes){
  return {raw,length:p+190}
 }
 // Each Rice stream holds signed 8-bit coefficients, followed by the
-// original 12 bytes for two scales and the bias. Bit order is LSB first.
-function unpackRank(bytes,count){
+// original two or three scales and bias as float32 values. Bit order is LSB first.
+function unpackRank(bytes,count,tailBytes=12){
+ if(tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
  if(!(bytes instanceof Uint8Array)||!Number.isSafeInteger(count)||count<1)
   throw Error('Invalid rank input')
- const n=bytes.length-12
+ const n=bytes.length-tailBytes
  if(n<Math.ceil(6*count/8)||n>Math.ceil(13*count/8))throw Error('Invalid rank length')
- const tail=new DataView(bytes.buffer,bytes.byteOffset+n,12)
- for(let i=0;i<12;i+=4){
+ const tail=new DataView(bytes.buffer,bytes.byteOffset+n,tailBytes)
+ for(let i=0;i<tailBytes;i+=4){
   const v=tail.getFloat32(i,true)
-  if(!Number.isFinite(v)||(i<8&&v<=0))throw Error('Invalid classifier scale')
+  if(!Number.isFinite(v)||(i<tailBytes-4&&v<=0))throw Error('Invalid classifier scale')
  }
- const dst=new Uint8Array(count+12)
+ const dst=new Uint8Array(count+tailBytes)
  let bit=0
  function read(){
   if(bit>=8*n)throw Error('Truncated rank')
@@ -1222,14 +1223,18 @@ function voteSize(b,pyramids,w,h,overlap,code){
 // Reconstruct two branches from the base detector and the packed deltas.
 function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
- function grid(data,start,affine){
-  const a=raw.slice()
+ function grid(data,start,affine,ref){
+  const a=ref.slice()
   const pos=unpackCodes(data,a,start)
   if(data.length-pos!==a.length-affine)throw Error('Invalid grid suffix')
   a.set(data.subarray(pos),affine)
-  return new GridNet(a)
+  return a
  }
- return [grid(deltas.subarray(0,312),1269,1941),grid(deltas.subarray(312),837,1909)]
+ // The two learned suffixes are more similar to one another. Their
+ // affine parameters are still absolute values in each block.
+ const a=grid(deltas.subarray(0,312),1269,1941,raw)
+ const b=grid(deltas.subarray(312),837,1909,a)
+ return [new GridNet(a),new GridNet(b)]
 }
 
 // Both auxiliary classifiers use the same pixels and first two convolutions.

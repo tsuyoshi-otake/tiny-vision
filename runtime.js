@@ -1,10 +1,12 @@
-// v17 retains the v13 detector, then adds two grids and their classifiers.
+// v18 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==4951)throw Error('Invalid TinyVision weights')
-  this.coverage=bytes.subarray(2260,3045)
-  const c=this.coverage
+  if(!(bytes instanceof Uint8Array)||bytes.length!==4845)throw Error('Invalid TinyVision weights')
+  const c=this.coverage=new Uint8Array(785)
+  c.set(bytes.subarray(2260,2393))
+  c.set(unpackRank(bytes.subarray(2393,2943),611,16),133)
+  c.set(bytes.subarray(2943,2968),760)
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
   if(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41])throw Error('Invalid context settings')
   const learned=c.subarray(65)
@@ -20,17 +22,17 @@ class TinyVision{
      config.subarray(4,10).some((lo,i)=>lo+256*config[i+10]<80))
    throw Error('Invalid detail settings')
   this.person=new BodyDetector(bytes.subarray(0,2260))
-  this.grids=alternateGrids(bytes,bytes.subarray(3045,4230))
-  this.rank=[unpackRank(bytes.subarray(4230,4373),153),unpackRank(bytes.subarray(4373,4514),153)]
-  this.headWeights=unpackRank(bytes.subarray(4514,4867),360)
-  this.config=bytes.subarray(4867,4897)
+  this.grids=alternateGrids(bytes,bytes.subarray(2968,4124))
+  this.rank=[unpackRank(bytes.subarray(4124,4267),153),unpackRank(bytes.subarray(4267,4408),153)]
+  this.headWeights=unpackRank(bytes.subarray(4408,4761),360)
+  this.config=bytes.subarray(4761,4791)
   const v=this.config
   if(v[0]<25||v[1]<110||!v[2]||v[2]>100||!v[3]||v[3]>120||
      v[8]<25||v[9]<25||v[10]>=v[11]||v[11]>100||!v[12]||!v[13]||!v[14]||v[14]>64||v[15]<135||v[17]<135)
    throw Error('Invalid scale settings')
   if(!v[20]||!v[23]||v[19]>100)throw Error('Invalid distance settings')
   if(v[25]>64||!v[26]||!v[27]||v[27]>8)throw Error('Invalid group settings')
-  this.fine=new DataView(bytes.buffer,bytes.byteOffset+4897,54)
+  this.fine=new DataView(bytes.buffer,bytes.byteOffset+4791,54)
   const scale=this.fine.getFloat32(46,true)
   if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(this.fine.getFloat32(50,true)))
    throw Error('Invalid fine classifier scale')

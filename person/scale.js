@@ -1,14 +1,18 @@
 // Reconstruct two branches from the base detector and the packed deltas.
 function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
- function grid(data,start,affine){
-  const a=raw.slice()
+ function grid(data,start,affine,ref){
+  const a=ref.slice()
   const pos=unpackCodes(data,a,start)
   if(data.length-pos!==a.length-affine)throw Error('Invalid grid suffix')
   a.set(data.subarray(pos),affine)
-  return new GridNet(a)
+  return a
  }
- return [grid(deltas.subarray(0,312),1269,1941),grid(deltas.subarray(312),837,1909)]
+ // The two learned suffixes are more similar to one another. Their
+ // affine parameters are still absolute values in each block.
+ const a=grid(deltas.subarray(0,312),1269,1941,raw)
+ const b=grid(deltas.subarray(312),837,1909,a)
+ return [new GridNet(a),new GridNet(b)]
 }
 
 // Both auxiliary classifiers use the same pixels and first two convolutions.

@@ -1,15 +1,16 @@
 'use strict'
 // Zigzag int8, then Rice k=5. Each quotient is a run of zeros and one
 // stop bit. Store remainders least significant bit first and zero-pad.
-module.exports=function packRank(bytes){
- if(!(bytes instanceof Uint8Array)||bytes.length<=12)throw Error('Invalid rank bytes')
- const n=bytes.length-12,tail=new DataView(bytes.buffer,bytes.byteOffset+n,12)
- for(let i=0;i<12;i+=4){
+module.exports=function packRank(bytes,tailBytes=12){
+ if(tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
+ if(!(bytes instanceof Uint8Array)||bytes.length<=tailBytes)throw Error('Invalid rank bytes')
+ const n=bytes.length-tailBytes,tail=new DataView(bytes.buffer,bytes.byteOffset+n,tailBytes)
+ for(let i=0;i<tailBytes;i+=4){
   const v=tail.getFloat32(i,true)
-  if(!Number.isFinite(v)||(i<8&&v<=0))throw Error('Invalid classifier scale')
+  if(!Number.isFinite(v)||(i<tailBytes-4&&v<=0))throw Error('Invalid classifier scale')
  }
  const a=new Int8Array(bytes.buffer,bytes.byteOffset,n)
- const dst=Buffer.alloc(Math.ceil(13*n/8)+12)
+ const dst=Buffer.alloc(Math.ceil(13*n/8)+tailBytes)
  let bit=0
  function put(b){
   if(b)dst[Math.floor(bit/8)]|=1<<(bit%8)
@@ -23,5 +24,5 @@ module.exports=function packRank(bytes){
  }
  const length=Math.ceil(bit/8)
  dst.set(bytes.subarray(n),length)
- return dst.subarray(0,length+12)
+ return dst.subarray(0,length+tailBytes)
 }

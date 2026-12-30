@@ -5,14 +5,14 @@ const unpack=Function(fs.readFileSync('person/rice.js','utf8')+';return unpackRa
 const old=fs.readFileSync(process.argv[2]||'release/vision-5k-v15.bin')
 const tail=old.subarray(4383,4395)
 const stream=a=>Buffer.concat([Buffer.from(a),tail])
-function check(raw){
- const encoded=pack(raw),n=raw.length-12
+function check(raw,tailBytes=12){
+ const encoded=pack(raw,tailBytes),n=raw.length-tailBytes
  const framed=Buffer.concat([Buffer.of(5),encoded,Buffer.of(8)])
- const result=unpack(framed.subarray(1,-1),n)
+ const result=unpack(framed.subarray(1,-1),n,tailBytes)
  assert.equal(result.constructor,Uint8Array)
  assert.deepEqual(Buffer.from(result),raw)
- assert.deepEqual(encoded.subarray(-12),raw.subarray(-12))
- assert.deepEqual(pack(result),encoded)
+ assert.deepEqual(encoded.subarray(-tailBytes),raw.subarray(-tailBytes))
+ assert.deepEqual(pack(result,tailBytes),encoded)
  return encoded
 }
 const blocks=[old.subarray(4230,4395),old.subarray(4395,4560),old.subarray(4560,4932)]
@@ -32,3 +32,18 @@ assert.throws(()=>pack(tail))
 assert.throws(()=>pack([]))
 assert.throws(()=>unpack([],1))
 console.log('Lossless Rice k=5 for v15: 143 + 141 + 353 = 637 bytes')
+
+const detail=fs.readFileSync('person/detail.bin')
+const compact=check(detail,16)
+assert.equal(compact.length,550)
+for(const bad of [4,8,13,20]){
+ assert.throws(()=>pack(detail,bad),/parameter length/)
+ assert.throws(()=>unpack(compact,611,bad),/parameter length/)
+}
+for(const [i,v]of [[0,0],[4,-1],[8,0],[12,NaN]]){
+ const raw=Buffer.from(detail),encoded=Buffer.from(compact)
+ for(const b of [raw,encoded])b.writeFloatLE(v,b.length-16+i)
+ assert.throws(()=>pack(raw,16),/classifier scale/)
+ assert.throws(()=>unpack(encoded,611,16),/classifier scale/)
+}
+console.log('Lossless Rice k=5 for the 611 detail coefficients with a 16-byte tail.')

@@ -25,7 +25,7 @@ const v13=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,sc
 // Reuse the first 2 convolutions. Include all learned scales and
 // calibration settings in the size limit, including the video preset.
 const packRank=require('./pack-rank.cjs')
-const alternate=f('person/deltas.bin'),rank=f('person/rank.bin'),heads=f('person/head.bin')
+const alternate=f('person/deltas18.bin'),rank=f('person/rank.bin'),heads=f('person/head.bin')
 const packed=[packRank(rank.subarray(0,165)),packRank(rank.subarray(165)),packRank(heads)]
 // First cell, step, overlap, area cap, margin, head gain/floor/cap,
 // two video scales, vertical band and minimum visible width and height,
@@ -35,13 +35,14 @@ const extra=Buffer.from([32,127,36,120,55,20,80,2,42,50,31,69,5,24,15,250,35,135
 // Coordinate vote, minimum group size, number of fine levels, margin and feet alignment.
 const vote=f('person/vote17.bin'),fine=f('person/far17.bin')
 if(vote.length!==1||fine.length!==54)throw Error('Unexpected v17 components')
-const model=Buffer.concat([v13,alternate,...packed,extra,vote,Buffer.from([2,4,44,65]),fine])
-if(model.length>5000||alternate.length!==1185||rank.length!==330||heads.length!==372||
+const compact=Buffer.concat([v13.subarray(0,2393),packRank(detail,16),config])
+const model=Buffer.concat([compact,alternate,...packed,extra,vote,Buffer.from([2,4,44,65]),fine])
+if(model.length>5000||compact.length!==2968||alternate.length!==1156||rank.length!==330||heads.length!==372||
    base.length!==2254||!v13.equals(f('release/vision-5k-v13.bin'))||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v17.js',code)
-fs.writeFileSync('release/vision-5k-v17.bin',model)
+fs.writeFileSync('release/tiny-vision-5k-v18.js',code)
+fs.writeFileSync('release/vision-5k-v18.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
 const pages=process.argv.includes('--pages')
@@ -67,5 +68,5 @@ const page=s('demo/index.html')
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v17.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v18.html',page)
 console.log('HTML',Buffer.byteLength(page))

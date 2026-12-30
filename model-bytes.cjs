@@ -35,23 +35,24 @@ function layout(model){
  settings('拡大・画面端・隣接',42,'拡大14 B、端の補完15 B、複数の走査の照合13 B')
  add('画面端と隣り合う人の再判定',68,'8ビット係数48個で48 B、倍率と補正値で20 B')
  check('score')
- add('見逃し候補の再判定',627,'位置関係51 B、輪郭448 B、色112 B、倍率とバイアス16 B')
- check('detail')
+ const packRank=require('./pack-rank.cjs')
+ const detail=packRank(fs.readFileSync('person/detail.bin'),16)
+ add('見逃し候補の再判定',detail.length,'位置関係51個、輪郭448個、色112個の係数を534 Bに圧縮。倍率とバイアス16 B')
+ assert.deepEqual(model.subarray(pos-detail.length,pos),detail)
  settings('追加走査の設定',25,'画像の回転、6段階の縮尺、候補の統合など')
- assert.equal(pos,3045)
+ assert.equal(pos,2968)
  const deltaStart=pos
- for(const [name,shared,sizes] of [['追加検出A',3,[161,46]],['追加検出B',2,[315,329,92]]]){
+ for(const [name,shared,sizes] of [['追加検出A',3,[161,46]],['追加検出B',2,[314,308,85]]]){
   add(name+'の圧縮ヘッダー',11,'差分用のrANS頻度表7 Bと初期状態4 B','header')
   for(const [i,size] of sizes.entries()){
    const k=i+shared
-   add(name+' 第'+(k+1)+'層',size,'基本の第'+(k+1)+'層との重みの差分を圧縮。対象は'+fmt(layers[k])+'個')
+   add(name+' 第'+(k+1)+'層',size,(shared===3?'基本':'追加検出A')+'の第'+(k+1)+'層との重みの差分を圧縮。対象は'+fmt(layers[k])+'個')
   }
   add(name+'の倍率とバイアス',32*(5-shared),(5-shared)+'層 × 8組 × 4 B')
   add(name+'の出力層',30,'4ビット係数40個で20 B、倍率とバイアスで10 B')
  }
- assert.equal(pos-deltaStart,1185)
- check('deltas')
- const packRank=require('./pack-rank.cjs')
+ assert.equal(pos-deltaStart,1156)
+ check('deltas18')
  const rank=fs.readFileSync('person/rank.bin')
  const head=fs.readFileSync('person/head.bin')
  for(const [label,description,bytes] of [
@@ -80,32 +81,34 @@ function describe(model){
  const summary=groups.map(([k,label])=>label+' '+fmt(totals[k])+' B').join(' ＋ ')
  const notes=[
   '基本の5層はまとめて圧縮しています。表の各層の容量は、その層の復号時に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。',
-  '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。残りの層は基本の重みとの差分を圧縮して保存しています。',
-  '追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。再判定と頭部の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の2つの倍率とバイアスは32ビット浮動小数点です。',
+  '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。保存する差分の基準は、Aでは基本の重み、BではAの重みです。',
+  '追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。見逃し候補、追加検出A・B、頭部の再判定用の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の倍率とバイアスは32ビット浮動小数点です。',
   '追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。'
  ]
+ const range=r=>r.start+(r.size>1?'〜'+(r.start+r.size-1):'')
+ const position='位置はファイル先頭を0とし、両端のバイトを含みます。'
  const heading='重みと判定設定の内訳'
  const values=[...groups.map(([k,label])=>[label,totals[k]]),['空き',cap-total]]
  const html='<details id="model-size"><summary>'+heading+' <span>'+fmt(total)+' / 5,000 B</span></summary>'+
   '<p>ダウンロードできる重みファイルは <b id="detectorBytes">'+fmt(total)+'</b> B です。残りは <b>'+fmt(cap-total)+' B</b> です。</p>'+
   '<div class="usage" aria-hidden="true">'+values.map(([,n])=>'<i style="width:'+n/50+'%"></i>').join('')+'</div>'+
   '<ul class="allocation">'+values.map(([label,n])=>'<li>'+label+' <b>'+fmt(n)+' B</b></li>').join('')+'</ul>'+
-  '<table class="byte-table"><thead><tr><th scope="col">用途</th><th scope="col">容量</th><th scope="col">保存する内容</th></tr></thead><tbody>'+
-  rows.map(r=>'<tr data-start="'+r.start+'"><th scope="row">'+r.label+'</th><td>'+fmt(r.size)+' B</td><td>'+r.description+'</td></tr>').join('')+
+  '<p>'+position+'</p><table class="byte-table"><thead><tr><th scope="col">用途</th><th scope="col">容量</th><th scope="col">保存する内容</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr data-start="'+r.start+'"><th scope="row">'+r.label+'<small>位置 '+range(r)+'</small></th><td>'+fmt(r.size)+' B</td><td>'+r.description+'</td></tr>').join('')+
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v17.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-v18.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
-  '位置はファイル先頭を0とし、両端のバイトを含みます。','',
+  position,'',
   '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
-  ...rows.map(r=>'| '+r.start+(r.size>1?'〜'+(r.start+r.size-1):'')+' | '+r.label+' | '+fmt(r.size)+' B | '+r.description+' |'),
+  ...rows.map(r=>'| '+range(r)+' | '+r.label+' | '+fmt(r.size)+' B | '+r.description+' |'),
   '| | **合計** | **'+fmt(total)+' B** | |','',...notes.flatMap(s=>[s,'']),'<!-- /model-bytes -->'].join('\n')
  return {html,md}
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v17.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v18.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')

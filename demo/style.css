@@ -106,6 +106,7 @@ body.expanded{overflow:hidden}
 .byte-table thead,.byte-table tfoot{background:#eef8f0;color:#135d49;font-weight:600}
 .byte-table tr>:nth-child(2){text-align:right;white-space:nowrap}
 .byte-table tbody td:last-child{color:var(--muted)}
+.byte-table th small{display:block;color:var(--muted);font:400 12px/1.5 var(--mono);margin-top:2px}
 @media(max-width:720px){
  #byte-link{font-size:12px}
  #model-size{padding:14px}
