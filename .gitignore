@@ -29,3 +29,5 @@ node_modules/
 !/samples/rain.webp
 !/samples/crossing.webp
 !/samples/shibuya/init.mp4
+
+/results/eval10/*/checkpoints/

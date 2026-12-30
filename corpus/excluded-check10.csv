@@ -1,0 +1,8 @@
+split,rank_1based,image_id,reason,matched_id,sha256,rgb_sha256
+check10,1954,185334,fitseat,185334,,
+check10,1959,295399,fitseat,295399,,
+check10,1965,510806,fitseat,510806,,
+check10,1967,450649,fitseat,450649,,
+check10,1973,323478,evalsmall,323478,,
+check10,1994,520471,fitseat,520471,,
+check10,2033,238535,devsmall,238535,,
