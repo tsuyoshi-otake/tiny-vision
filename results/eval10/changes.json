@@ -1,0 +1,278 @@
+{
+  "check10": {
+    "targets": {
+      "both": 95,
+      "gained": 0,
+      "lost": 0,
+      "missed_by_both": 26
+    },
+    "changes": {
+      "absent_to_fp": 3,
+      "absent_to_ignored": 2
+    },
+    "affected": [
+      {
+        "id": 172690,
+        "changes": {
+          "absent_to_fp": 1,
+          "absent_to_ignored": 1
+        }
+      },
+      {
+        "id": 265938,
+        "changes": {
+          "absent_to_fp": 1
+        }
+      },
+      {
+        "id": 370945,
+        "changes": {
+          "absent_to_ignored": 1
+        }
+      },
+      {
+        "id": 508092,
+        "changes": {
+          "absent_to_fp": 1
+        }
+      }
+    ]
+  },
+  "bgtest10": {
+    "targets": {
+      "both": 0,
+      "gained": 0,
+      "lost": 0,
+      "missed_by_both": 0
+    },
+    "changes": {
+      "fp_to_absent": 3
+    },
+    "affected": [
+      {
+        "id": 127761,
+        "changes": {
+          "fp_to_absent": 1
+        }
+      },
+      {
+        "id": 355908,
+        "changes": {
+          "fp_to_absent": 1
+        }
+      },
+      {
+        "id": 348782,
+        "changes": {
+          "fp_to_absent": 1
+        }
+      }
+    ]
+  },
+  "supplement10": {
+    "targets": {
+      "both": 708,
+      "gained": 12,
+      "lost": 3,
+      "missed_by_both": 301
+    },
+    "changes": {
+      "absent_to_fp": 9,
+      "absent_to_ignored": 4,
+      "absent_to_tp": 12,
+      "fp_to_absent": 5,
+      "ignored_to_absent": 2,
+      "tp_to_absent": 3
+    },
+    "affected": [
+      {
+        "id": 238691,
+        "changes": {
+          "tp_to_absent": 1
+        }
+      },
+      {
+        "id": 355569,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 135336,
+        "changes": {
+          "absent_to_ignored": 1
+        }
+      },
+      {
+        "id": 399415,
+        "changes": {
+          "fp_to_absent": 1
+        }
+      },
+      {
+        "id": 332221,
+        "changes": {
+          "absent_to_fp": 1
+        }
+      },
+      {
+        "id": 389351,
+        "changes": {
+          "absent_to_fp": 2
+        }
+      },
+      {
+        "id": 103817,
+        "changes": {
+          "fp_to_absent": 1
+        }
+      },
+      {
+        "id": 290215,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 49338,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 51181,
+        "changes": {
+          "tp_to_absent": 1
+        }
+      },
+      {
+        "id": 284950,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 519387,
+        "changes": {
+          "absent_to_fp": 2
+        }
+      },
+      {
+        "id": 320566,
+        "changes": {
+          "absent_to_fp": 1
+        }
+      },
+      {
+        "id": 557586,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 434509,
+        "changes": {
+          "fp_to_absent": 1
+        }
+      },
+      {
+        "id": 518351,
+        "changes": {
+          "ignored_to_absent": 1
+        }
+      },
+      {
+        "id": 127296,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 173422,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 358534,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 511666,
+        "changes": {
+          "absent_to_fp": 1
+        }
+      },
+      {
+        "id": 295695,
+        "changes": {
+          "absent_to_ignored": 1,
+          "fp_to_absent": 1
+        }
+      },
+      {
+        "id": 454112,
+        "changes": {
+          "ignored_to_absent": 1
+        }
+      },
+      {
+        "id": 355342,
+        "changes": {
+          "tp_to_absent": 1
+        }
+      },
+      {
+        "id": 79260,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 89253,
+        "changes": {
+          "absent_to_ignored": 1
+        }
+      },
+      {
+        "id": 429233,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 172874,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 470832,
+        "changes": {
+          "absent_to_tp": 1
+        }
+      },
+      {
+        "id": 196723,
+        "changes": {
+          "absent_to_fp": 1
+        }
+      },
+      {
+        "id": 120247,
+        "changes": {
+          "fp_to_absent": 1
+        }
+      },
+      {
+        "id": 218889,
+        "changes": {
+          "absent_to_fp": 1,
+          "absent_to_ignored": 1
+        }
+      }
+    ]
+  }
+}

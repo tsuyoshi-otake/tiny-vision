@@ -33,6 +33,8 @@ v10 は v9 の検出器を使い、複数の人が似た高さに写る場面で
 
 学習・調整・過去の評価と重ならないように、写真 ID と画像のハッシュなどを照合しています。対象の残り 92 枚から、追加姿勢データと重複した 7 枚を除いた 85 枚をすべて使いました。この区分に新しい独立評価用の写真は残っていません。しきい値は 0.70、枠は IoU 0.50 以上で一対一に対応付けています。渋谷のデモ映像は採点に含めていません。
 
+[元の注釈から検算](eval/EVAL10.md#判定が変わった枠の検算)すると、主評価で両版が検出した 95 人は同じでした。補足評価では v10 だけが検出した人が 12 人、v9 だけが検出した人が 3 人でした。[未使用画像の全数確認](corpus/CHECK10.md#未使用画像の全数確認)も写真を取得せずに実行できます。
+
 - [オフライン版 HTML](release/tiny-vision-3k-v10.html) ・ [重み](release/vision-3k-v10.bin) ・ [JavaScript](release/tiny-vision-3k-v10.js)
 - [学習・検証手順](eval/EVAL10.md) ・ [データの選定](corpus/CHECK10.md) ・ [主評価](results/eval10/primary/summary.json) ・ [補足評価](results/eval10/supplementary/summary.json)
 - `npm run build:v10` でオフライン版、`npm run pages:v10` で公開用の 3 ページを作成します。`npm run detect -- --v10 --masks samples/qfront.webp` で画像を判定できます。

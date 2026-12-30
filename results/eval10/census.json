@@ -1,0 +1,20 @@
+{
+  "images": 118287,
+  "annotations": 262465,
+  "eligible_v4": 6833,
+  "accounted_for": {
+    "initial_pool_and_training": 3774,
+    "additional_development": 400,
+    "prior_evaluations": 2550,
+    "prefetch_excluded_by_v4": 16,
+    "duplicates": 1,
+    "pose_reservations": 7,
+    "frozen_v10": 85
+  },
+  "remaining_v4": 0,
+  "outside_v4_by_license_before_content_checks": {
+    "1": 4122,
+    "3": 7399,
+    "6": 1342
+  }
+}
