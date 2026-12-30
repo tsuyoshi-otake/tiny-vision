@@ -1,11 +1,9 @@
 // Evaluate independently of threshold selection. Unmatched detections overlapping ignored annotations are excluded on COCO.
 const s=require('fs'),sharp=require('sharp'),base=process.env.TEACH||'/tmp/teach'
 const tag=process.argv[2],mode=process.argv[3]||'all'
-const js=f=>s.readFileSync(f,'utf-8'),old=tag==='v7'
-const {BodyDetector,HumanMask,iou}=Function(js(old?'ref/detector.js':'person/detector.js')+'\n'+js('mask/mask.js')+';return {BodyDetector,HumanMask,iou}')()
-const weights=s.readFileSync(old?'ref/vision-3k-v7.bin':'release/vision-3k-v8.bin')
-const n=weights.length-772
-const mask=new HumanMask(weights.subarray(n,weights.length-276)),det=new BodyDetector(weights.subarray(0,n),mask)
+const js=f=>s.readFileSync(f,'utf-8')
+const iou=Function(js('person/grid.js')+';return iou')()
+const {mask,person:det,coverage}=require('./model.cjs')(tag)
 sharp.concurrency(1);sharp.cache(false)
 async function run(set){
  const reuse=tag==='strict'&&process.env.REUSE==='1'?JSON.parse(js('results/v8-'+set+'.json')).rows:null
@@ -16,7 +14,7 @@ async function run(set){
   const gt=s.readFileSync(base+'/eval/'+r.key+'.raw')
   if(gt.length!==h*w+2048*r.gt.length)throw Error(r.key)
   if(reuse&&reuse[res.length].key!==r.key)throw Error('inconsistent sample')
-  const boxes=reuse?reuse[res.length].boxes.filter(b=>b[4]>=1.2).map(([x,y,w,h,score])=>({x,y,w,h,score})):det.detect(p,w,h,tag==='strict'?1.2:.7,64)
+  const boxes=reuse?reuse[res.length].boxes.filter(b=>b[4]>=1.2).map(([x,y,w,h,score])=>({x,y,w,h,score})):det.detect(p,w,h,tag==='strict'?1.2:.7,64,tag==='v11fast',tag==='v11wide'?coverage:null)
   const m=new Uint8Array(w*h),seen=new Set()
   let fp=0,ignored=0,oracle=0
   for(let b of boxes){

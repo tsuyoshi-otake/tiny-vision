@@ -43,13 +43,12 @@ def verify_package():
     raw = decode(stage)
     require(len(raw) == 2035 and encode(raw) == stage, 'noncanonical rANS round trip')
 
-    # Recreate build.cjs concatenation without writing any generated files.
-    fragments = ('grid', 'simd', 'network', 'compress', 'post', 'patchrank', 'refine', 'rerank', 'vote', 'peer', 'fuse', 'detect')
-    detector = b''.join(read('person/' + name + '.js') for name in fragments)
-    require(detector == read('person/detector.js'), 'stale detector.js')
-    modules = ['mask/mask.js', 'car/car.js', 'portrait/portrait.js', 'track/track.js', 'runtime.js']
-    require(b'\n'.join([detector, *map(read, modules)]) == read('release/tiny-vision-3k-v8.js'),
-            'stale distribution JS')
+    # The current source tree builds v11. Validate the historical v8
+    # distribution against the original manifest before testing its decoder.
+    for line in read('results/frozen.sha256').decode().splitlines():
+        sha, name = line.split('  ')
+        if name.startswith('release/'):
+            require(hashlib.sha256(read(name)).hexdigest() == sha, 'modified v8 file '+name)
     return blob, raw, post
 
 

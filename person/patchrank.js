@@ -3,9 +3,14 @@ function patchDescriptor(p,W,H,b){
  const dims=5,U=10,V=16,w=U*dims,h=V*dims,n=U*V,g=new Float32Array(w*h*3)
  const x=b.x+b.w*.5,s=b.h/12,t=s/5
  const x0=x-5*s,y0=b.y-2*s
- for(let y=0,k=0;y<h;y++)for(let i=0;i<w;i++){
-  const j=4*(Math.min(H-1,Math.max(0,Math.floor(y0+t*(y+.5))))*W+Math.min(W-1,Math.max(0,Math.floor(x0+t*(i+.5)))))
-  g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+ const offsets=new Int32Array(w)
+ for(let i=0;i<w;i++)offsets[i]=4*Math.min(W-1,Math.max(0,Math.floor(x0+t*(i+.5))))
+ for(let y=0,k=0;y<h;y++){
+  const base=4*W*Math.min(H-1,Math.max(0,Math.floor(y0+t*(y+.5))))
+  for(let i=0;i<w;i++){
+   const j=base+offsets[i]
+   g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+  }
  }
  const hist=new Float32Array(n*8),spectra=new Float32Array(n*3)
  for(let y=2;y<h-3;y++)for(let i=2;i<w-3;i++){
@@ -21,7 +26,9 @@ function patchDescriptor(p,W,H,b){
    const j=(v+z1)*U+u+z2,q=(z1?py:1-py)*(z2?px:1-px)
    hist[j*8+(bin&7)]+=q*mag*(1-f)
    hist[j*8+((bin+1)&7)]+=q*mag*f
-   for(let c=0;c<3;c++)spectra[3*j+c]+=q*g[z+c]/25
+   spectra[3*j]+=q*g[z]/25
+   spectra[3*j+1]+=q*g[z+1]/25
+   spectra[3*j+2]+=q*g[z+2]/25
   }
  }
  const pow=new Float32Array(n),norm=new Float32Array(n)

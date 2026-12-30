@@ -8,18 +8,11 @@ function contourEvidence(mask,rgba,w,h,box) {
    const j=(y*w+x)*4
    p[i*4]=rgba[j];p[i*4+1]=rgba[j+1];p[i*4+2]=rgba[j+2]
  }
- const X=mask.features(p)
+ const X=mask.scoreFeatures(p,true)
  let count=0,sum=0
  for(let i=0;i<2048;i++){
    if(Math.abs(mask.P[i])>=1)continue
-   let s=0
-   for(let j=0;j<68;j++)s+=mask.W[j]*X[i*68+j]
-   if(mask.hidden)for(let k=0;k<12;k++){
-      let t=0
-      for(let j=0;j<68;j++)t+=mask.hidden[k*68+j]*X[i*68+j]
-      s+=mask.out[k]*Math.tanh(t)
-   }
-   count++;sum+=Math.abs(s)
+   count++;sum+=Math.abs(mask.logit(X,i))
  }
  return sum/count
 }

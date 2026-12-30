@@ -1,5 +1,4 @@
 // Use in the scope of cluster(), iou(), appearance() and contourEvidence().
-// v7 single() can call: return voteRank(this,raw,p,w,h,limit)
 // No weight changes. A slow and a fast option share the same geometry.
 function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
  const head=net.head,mask=net.mask,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)

@@ -29,16 +29,22 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
    g[y*W+x]=(f[n+v]-f[n+u]-f[m+v]+f[m+u])/((d-b)*(v-u))
   }
  }
- for(let y=2;y<H-3;y++)for(let x=2;x<W-3;x++){
-  const k=y*W+x,dx=g[k+1]-g[k-1],dy=g[k+W]-g[k-W]
-  const l=Math.sqrt(dx*dx+dy*dy)
-  if(l<1)continue
-  const angle=Math.atan2(dy,dx)*(8/Math.PI)+8
-  const b=angle|0,j0=b&7,j1=(b+1)&7,t=angle-b
-  const col=(x-2)/5,row=(y-2)/5,xx=col|0,yy=row|0,fx=col-xx,fy=row-yy
-  for(let m=0;m<2;m++)for(let n=0;n<2;n++){
-   const e=((yy+m)*U+xx+n)*8,c=l*(n?fx:1-fx)*(m?fy:1-fy)
-   a[e+j0]+=c*(1-t);a[e+j1]+=c*t
+ for(let y=2;y<H-3;y++){
+  const row=(y-2)/5,yy=row|0,fy=row-yy
+  for(let x=2;x<W-3;x++){
+   const k=y*W+x,dx=g[k+1]-g[k-1],dy=g[k+W]-g[k-W]
+   const l=Math.sqrt(dx*dx+dy*dy)
+   if(l<1)continue
+   const angle=Math.atan2(dy,dx)*(8/Math.PI)+8
+   const b=angle|0,j0=b&7,j1=(b+1)&7,t=angle-b
+   const col=(x-2)/5,xx=col|0,fx=col-xx
+   const e=(yy*U+xx)*8,q=e+U*8
+   const left=l*(1-fx),right=l*fx
+   const tl=left*(1-fy),tr=right*(1-fy),bl=left*fy,br=right*fy
+   a[e+j0]+=tl*(1-t);a[e+j1]+=tl*t
+   a[e+8+j0]+=tr*(1-t);a[e+8+j1]+=tr*t
+   a[q+j0]+=bl*(1-t);a[q+j1]+=bl*t
+   a[q+8+j0]+=br*(1-t);a[q+8+j1]+=br*t
   }
  }
  const norm=new Float32Array(U*V),blk=new Float32Array(U*V)
@@ -47,29 +53,38 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
   let i=y*U+x
   blk[i]=1/Math.sqrt(2000+norm[i]+norm[i+1]+norm[i+U]+norm[i+U+1])
  }
- const z=new Uint8Array(a.length)
- for(let i=U+1;i<U*(V-1)-1;i++)for(let k=i*8;k<i*8+8;k++){
-  const u=a[k]
-  z[k]=Math.round(127*(Math.min(.25,u*blk[i])+Math.min(.25,u*blk[i-1])+Math.min(.25,u*blk[i-U])+Math.min(.25,u*blk[i-U-1])))
+ const m=new Uint8Array(U*V*15)
+ for(let i=U+1;i<U*(V-1)-1;i++){
+  const b0=blk[i],b1=blk[i-1],b2=blk[i-U],b3=blk[i-U-1]
+  for(let j=0;j<8;j++){
+   const u=a[i*8+j]
+   m[i*15+j]=Math.round(127*(Math.min(.25,u*b0)+Math.min(.25,u*b1)+Math.min(.25,u*b2)+Math.min(.25,u*b3)))
+  }
  }
  // Additional channels preserve edges, luminance, chroma and image position.
- const m=new Uint8Array(U*V*15)
  const clip=x=>Math.min(255,Math.max(0,Math.round(x)))
- for(let y=0,i=0;y<V;y++)for(let x=0;x<U;x++,i++){
-  const k=i*15
-  for(let j=0;j<8;j++)m[k+j]=z[8*i+j]
-  m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
-  const px=(x-2.5+ox)*s,py=(y-1.5+oy)*s
-  const t=y*5*W+x*5+2*W+2
-  let l=0
-  for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
-  m[k+9]=clip(l/9)
-  const p0=4*(r(py,h)*w+r(px,w))
-  m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
-  m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
-  m[k+12]=clip(175+52*Math.log2(12*s/h))
-  m[k+13]=clip(64+128*py/h)
-  m[k+14]=clip(350*Math.abs(px/w-.5))
+ const scale=clip(175+52*Math.log2(12*s/h))
+ for(let x=0;x<U;x++){
+  const px=(x-2.5+ox)*s
+  X[2*x]=r(px,w)
+  X[2*x+1]=clip(350*Math.abs(px/w-.5))
+ }
+ for(let y=0,i=0;y<V;y++){
+  const py=(y-1.5+oy)*s,row=r(py,h)*w,pos=clip(64+128*py/h)
+  for(let x=0;x<U;x++,i++){
+   const k=i*15
+   m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
+   const t=y*5*W+x*5+2*W+2
+   let l=0
+   for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
+   m[k+9]=clip(l/9)
+   const p0=4*(row+X[2*x])
+   m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
+   m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
+   m[k+12]=scale
+   m[k+13]=pos
+   m[k+14]=X[2*x+1]
+  }
  }
  return {U,V,m,s}
 }
@@ -373,9 +388,14 @@ function patchDescriptor(p,W,H,b){
  const dims=5,U=10,V=16,w=U*dims,h=V*dims,n=U*V,g=new Float32Array(w*h*3)
  const x=b.x+b.w*.5,s=b.h/12,t=s/5
  const x0=x-5*s,y0=b.y-2*s
- for(let y=0,k=0;y<h;y++)for(let i=0;i<w;i++){
-  const j=4*(Math.min(H-1,Math.max(0,Math.floor(y0+t*(y+.5))))*W+Math.min(W-1,Math.max(0,Math.floor(x0+t*(i+.5)))))
-  g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+ const offsets=new Int32Array(w)
+ for(let i=0;i<w;i++)offsets[i]=4*Math.min(W-1,Math.max(0,Math.floor(x0+t*(i+.5))))
+ for(let y=0,k=0;y<h;y++){
+  const base=4*W*Math.min(H-1,Math.max(0,Math.floor(y0+t*(y+.5))))
+  for(let i=0;i<w;i++){
+   const j=base+offsets[i]
+   g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+  }
  }
  const hist=new Float32Array(n*8),spectra=new Float32Array(n*3)
  for(let y=2;y<h-3;y++)for(let i=2;i<w-3;i++){
@@ -391,7 +411,9 @@ function patchDescriptor(p,W,H,b){
    const j=(v+z1)*U+u+z2,q=(z1?py:1-py)*(z2?px:1-px)
    hist[j*8+(bin&7)]+=q*mag*(1-f)
    hist[j*8+((bin+1)&7)]+=q*mag*f
-   for(let c=0;c<3;c++)spectra[3*j+c]+=q*g[z+c]/25
+   spectra[3*j]+=q*g[z]/25
+   spectra[3*j+1]+=q*g[z+1]/25
+   spectra[3*j+2]+=q*g[z+2]/25
   }
  }
  const pow=new Float32Array(n),norm=new Float32Array(n)
@@ -495,18 +517,11 @@ function contourEvidence(mask,rgba,w,h,box) {
    const j=(y*w+x)*4
    p[i*4]=rgba[j];p[i*4+1]=rgba[j+1];p[i*4+2]=rgba[j+2]
  }
- const X=mask.features(p)
+ const X=mask.scoreFeatures(p,true)
  let count=0,sum=0
  for(let i=0;i<2048;i++){
    if(Math.abs(mask.P[i])>=1)continue
-   let s=0
-   for(let j=0;j<68;j++)s+=mask.W[j]*X[i*68+j]
-   if(mask.hidden)for(let k=0;k<12;k++){
-      let t=0
-      for(let j=0;j<68;j++)t+=mask.hidden[k*68+j]*X[i*68+j]
-      s+=mask.out[k]*Math.tanh(t)
-   }
-   count++;sum+=Math.abs(s)
+   count++;sum+=Math.abs(mask.logit(X,i))
  }
  return sum/count
 }
@@ -524,7 +539,6 @@ function contourRank(mask,rgba,w,h,candidates,limit=.7,strength=.8,raw){
  return out.sort((a,b)=>b.score-a.score)
 }
 // Use in the scope of cluster(), iou(), appearance() and contourEvidence().
-// v7 single() can call: return voteRank(this,raw,p,w,h,limit)
 // No weight changes. A slow and a fast option share the same geometry.
 function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
  const head=net.head,mask=net.mask,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
@@ -597,37 +611,132 @@ function fuse(views,overlap=.45,weight=.5,floor=-1.7){
  }
  return out.sort((a,b)=>b.score-a.score)
 }
+// Reuse the same CNN and patch head at a different aspect ratio. Replicate
+// the last row to allow anchors to extend below a cropped torso.
+function wideView(net,p,w,h,minH,fast,settings){
+ const [width,padding,minAnchor]=settings
+ const W=Math.round(w*(width/100)),H=Math.floor(h*(1+padding/100))
+ const start=Math.max(minAnchor/1.125,minH)
+ if(W<3||start*1.125/12>=H/9.6)return []
+ const a=new Uint8Array(4*W*H),xs=new Int32Array(W),frac=new Float64Array(W)
+ for(let x=0;x<W;x++){
+  const t=(x+.5)*w/W-.5
+  xs[x]=t|0;frac[x]=t-xs[x]
+ }
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<W;x++,i+=4){
+  const j=(y*w+xs[x])*4,u=frac[x]
+  for(let c=0;c<3;c++)a[i+c]=p[j+c]+(p[j+c+4]-p[j+c])*u+.5
+  a[i+3]=255
+ }
+ for(let y=h;y<H;y++)a.copyWithin(4*W*y,4*W*(h-1),4*W*h)
+ const raw=net.raw(a,W,H,start)
+ const candidates=net.combine([voteRank(net,raw,a,W,H,-1.7,fast)],H,-Infinity)
+ return candidates.map(e=>clipPerson(e,w,h,W/w)).filter(b=>b.h>0&&b.w>0)
+}
+
+function clipPerson(e,w,h,scale=1,pad=0){
+ const x=Math.max(0,(e.x-pad)/scale),y=Math.max(0,e.y)
+ return {...e,x,y,w:Math.min(w,(e.x+e.w+pad)/scale)-x,h:Math.min(h,e.y+e.h)-y}
+}
+
+// When a scene already has people, use a denser grid near the horizon.
+// Cap the work on large inputs and reuse the luminance integral.
+function farView(net,p,w,h,base,f,settings){
+ if(!base.length)return []
+ const [crop,areaLimit,areaRef,s1,s2,s3,maxScale,maxH,overlap,cut,center]=settings
+ const area=w*h,scales=area<=areaLimit*10000?[s1/10,s2/10]:[s3/10*Math.max(1,Math.sqrt(area/(areaRef*10000)))]
+ const raw=[]
+ for(const s of scales){
+  if(s>=maxScale/10)continue
+  const g=layer(f,w,h,s,p,0,0,0,Math.ceil(h*(crop/100)/s)+4)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
+ }
+ const small=voteRank(net,raw,p,w,h,-2,true)
+ const ranked=peers(small.map(d=>({...d,far:true})).concat(base),1,0)
+ const extra=[]
+ for(const {far,...d} of ranked){
+  if(!far||d.h>maxH||base.some(b=>iou(b,d)>=overlap/100))continue
+  d.score-=cut/100+Math.abs((d.y+d.h*.5)/h-center/100)
+  extra.push(d)
+ }
+ return extra
+}
+
+function coverage(net,p,w,h,normal,minH,fast,f,settings){
+ const wide=wideView(net,p,w,h,minH,fast,settings)
+ const [rel,overlap,weight,cut,boost,pivot,penalty,weakCut,pad]=settings.subarray(3)
+ // Use a fixed reference for cross-view support and suppression. Moving
+ // the display threshold should only remove or restore the same boxes.
+ const base=normal.filter(b=>b.score>=.7),extra=[]
+ function rescore(b,other,gain,bias,cost){
+  let support=-2
+  for(const e of other)if(iou(b,e)>overlap/100)support=Math.max(support,e.score)
+  return b.score+gain/100*support+boost/100*(b.h/h-pivot/100)+.7-bias/100-(base.length?0:cost/100)
+ }
+ for(const b of wide)if(b.h>=h*rel/100)
+  extra.push({...b,score:rescore(b,normal,weight,cut,penalty)})
+ for(const b of normal){
+  if(b.score>=.7)continue
+  const c=clipPerson(b,w,h)
+  if(c.h<h*rel/100||c.w<=0)continue
+  const score=rescore(c,wide,overlap,weakCut,penalty/2)
+  if(score>b.score)extra.push({...clipPerson(c,w,h,1,c.w*pad/100),score})
+ }
+ if(minH<=64)extra.push(...farView(net,p,w,h,base,f,settings.subarray(12)))
+ const kept=base.slice()
+ for(const b of extra.sort((a,b)=>b.score-a.score))
+  if(!kept.some(e=>iou(b,e)>overlap/100)&&!normal.some(e=>e.score>b.score&&iou(b,e)>overlap/100))kept.push(b)
+ // Retain original weak hypotheses at lower thresholds unless replaced.
+ const additions=kept.slice(base.length)
+ for(const b of normal)if(b.score<.7&&!additions.some(e=>e.score>=b.score&&iou(b,e)>overlap/100))kept.push(b)
+ return kept.sort((a,b)=>b.score-a.score)
+}
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.
 function cells(z,U,s,ox=0,oy=0,stretch=1) {
+ // Only decode boxes for the highest 60 scores. Insertion after ties preserves
+ // raster order, which affects which box wins an equal-score clustering tie.
+ const best=new Int32Array(60)
+ let count=0
+ for(let i=0;i<z.length;i+=5){
+  const score=z[i]
+  if(count===60&&score<=z[best[59]])continue
+  let j=Math.min(count,59)
+  while(j>0&&score>z[best[j-1]]){best[j]=best[j-1];j--}
+  best[j]=i
+  if(count<60)count++
+ }
  const a=[]
- for(let i=0,k=0;i<z.length;i+=5,k++){
+ for(let n=0;n<count;n++){
+  const i=best[n],k=i/5
   const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,z[i+4]))/4)
   const w=h*.37*Math.exp(Math.max(-1.35,Math.min(1.35,z[i+3]))/2.25)*stretch
   const x=s*(k%(U-8)+1.5+ox+z[i+1])*stretch
   const y=s*(Math.floor(k/(U-8))+5.5+oy+1.5*z[i+2])
-  a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k})
+  a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k,f:z.fm.slice(k*12,k*12+12)})
  }
- const selected=a.sort((a,b)=>b.score-a.score).slice(0,60)
- for(let b of selected)b.f=z.fm.slice(b.k*12,b.k*12+12)
- return selected
+ return a
 }
 class BodyDetector{
  constructor(bytes,mask){
   const {raw,length}=expandDetector(bytes)
-  if(bytes.length>2298)throw Error('Model exceeds size limit')
+  if(bytes.length>2570)throw Error('Model exceeds size limit')
   this.net=new GridNet(raw)
   const post=bytes.subarray(length)
-  if(post.length===247||post.length===367){
-   this.mix=post.subarray(-7)
+  if(post.length===373){
+   this.calibration=post.subarray(-6)
+   if(!this.calibration[1])throw Error('Invalid size reference')
+  }
+  if(this.calibration||post.length===247||post.length===367){
+   this.mix=post.subarray(this.calibration?-13:-7,this.calibration?-6:undefined)
    if(this.mix[0]<2||this.mix[0]>4||this.mix[1]<1||this.mix[1]>100)throw Error('Invalid grid parameters')
   }
-  this.head=new PatchHead(this.mix?post.subarray(0,-7):post)
+  this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
   this.mask=mask
   this.strength=this.head.strength
  }
- raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0]){
-  const f=integral(p,w,h),raw=[]
+ raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
+  const raw=[]
   for(let s=minH*1.125/12*factor;s<h/9.6;s*=step){
     const g=layer(f,w,h,s,p,ox,oy)
     if(g.U<9||g.V<15)continue
@@ -635,14 +744,31 @@ class BodyDetector{
   }
   return raw
  }
- detect(p,w,h,limit=.7,minH=64){
+ detect(p,w,h,limit=.7,minH=64,fast=false,settings=null){
   if(!this.mix)return this.single(p,w,h,limit,minH)
-  const [n,overlap,weight,floor,cut,gain,scale]=this.mix
-  const views=phases.slice(0,n).map(phase=>this.single(p,w,h,-1.7,minH,phase))
-  return peers(fuse(views,overlap/100,weight/100,-floor/100),gain/100,(scale-128)/100).map(b=>({...b,score:b.score-(cut-100)/100+.7})).filter(b=>b.score>=limit)
+  const count=fast&&this.calibration?1:this.mix[0]
+  const f=integral(p,w,h)
+  const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
+  if(!settings||minH>h)return this.combine(views,h,limit)
+  const normal=this.combine(views,h,-Infinity)
+  return coverage(this,p,w,h,normal,minH,fast,f,settings).filter(b=>b.score>=limit)
  }
- single(p,w,h,limit,minH,phase){
-  const raw=this.raw(p,w,h,minH,1.18,true,phase)
+ combine(views,h,limit=.7){
+  const [,overlap,weight,floor,cut,gain,scale]=this.mix
+  const [boost=0,reference=45,fastCut,fastGain,fastScale,fastBoost]=this.calibration||[]
+  const single=views.length===1
+  const boxes=single?views[0]:fuse(views,overlap/100,weight/100,-floor/100)
+  const ranked=peers(boxes,(single?fastGain:gain)/100,((single?fastScale:scale)-128)/100)
+  // Partially offset the size penalty on distant pedestrians. Cap the
+  // adjustment to avoid promoting arbitrarily small background details.
+  const pivot=h*reference/100,shift=((single?fastCut:cut)-100)/100
+  return ranked.map(b=>{
+   const small=Math.max(0,Math.min(1,Math.log(pivot/b.h)))
+   return {...b,score:b.score+(single?fastBoost:boost)/100*small-shift+.7}
+  }).filter(b=>b.score>=limit).sort((a,b)=>b.score-a.score)
+ }
+ single(p,w,h,limit,minH,phase,f){
+  const raw=this.raw(p,w,h,minH,1.18,true,phase,f)
   return voteRank(this,raw,p,w,h,limit)
  }
 }

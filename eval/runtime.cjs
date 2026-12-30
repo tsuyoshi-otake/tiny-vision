@@ -1,22 +1,22 @@
-// Run directly with Node. Only the shipped v8 module, binary components and
+// Run directly with Node. Only the shipped v11 module, binary components and
 // small synthetic RGBA buffers are needed. This script never writes a file.
 'use strict'
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const read=name=>fs.readFileSync(path.join(root,name))
-const bundle='release/tiny-vision-3k-v8.js'
+const bundle='release/tiny-vision-3k-v11.js'
 const code=read(bundle).toString()
 const TinyVision=require(path.join(root,bundle))
-const model=read('release/vision-3k-v8.bin')
-const [stage,packed,mask,car,portrait]=['person/stage','person/post','mask/mask','car/car','portrait/portrait'].map(k=>read(k+'.bin'))
-const post=packed.length%60===7?packed.subarray(0,-7):packed
-const tail=Buffer.concat([mask,car,portrait])
-assert.ok([240,360].includes(post.length),'unrecognized v8 post head')
-assert.deepEqual([mask.length,car.length,portrait.length],[496,200,76])
-assert.equal(model.length,stage.length+packed.length+772)
+const model=read('release/vision-3k-v11.bin')
+const [stage,packed,mask]=['person/stage','person/post','mask/mask'].map(k=>read(k+'.bin'))
+const post=packed.subarray(0,-7),tail=model.subarray(-500)
+assert.equal(post.length,360)
+assert.equal(model.length,2783)
 assert.ok(model.length<=3070)
 assert.deepEqual(Buffer.concat([stage,packed]),read('person/detector.bin'))
-assert.deepEqual(model,Buffer.concat([stage,packed,tail]))
+assert.deepEqual(model.subarray(0,2247),Buffer.concat([stage,post]))
+assert.deepEqual(tail.subarray(0,496),mask)
+assert.doesNotMatch(code,/CarDetector|Portrait|\bcars\b/)
 
 // Evaluate the browser branch once without WebAssembly to exercise fallback.
 const expose=Function('module','WebAssembly',code+'\n;return {TinyVision,expandDetector,readWeights}')
@@ -37,7 +37,7 @@ for(const n of [0,1,119,120,239,241,359,361]){
 }
 for(const x of [model.subarray(0,-1),Buffer.concat([model,Buffer.alloc(1)])])
  assert.throws(()=>new TinyVision(x),/Bad patch weights|Invalid TinyVision weights|exceeds size limit/)
-for(const [ix,value,pattern] of [[0,0,/Invalid rANS table/],[model.length-76,0,/Invalid portrait model/]]){
+for(const [ix,value,pattern] of [[0,0,/Invalid rANS table/],[model.length-4,0,/Invalid mask crop/],[2255,0,/Invalid size reference/],[2247,1,/Invalid grid parameters/],[2275,0,/Invalid coverage settings/]]){
  const bad=Buffer.from(model)
  bad[ix]=value
  assert.throws(()=>new TinyVision(bad),pattern)
@@ -49,38 +49,24 @@ changed[length+post.length-2]^=1
 const tuned=new TinyVision(changed)
 assert.equal(tuned.person.head.threshold,(changed[length+post.length-2]-128)/100)
 
-// Exercise both supported post layouts in memory. Only the extra hidden units
-// differ. Keep the patch head and all three trailing components byte-identical.
+// Unaligned slices must decode identically in a browser and in Node.
 const a=new TinyVision(model),b=new Fallback(model)
 assert.equal(b.person.net.wasm,undefined)
 const offset=new Uint8Array(model.length+11).subarray(7,7+model.length)
 offset.set(model)
 const unaligned=new TinyVision(offset)
-for(const n of [240,360]){
- const extra=n===360?post.subarray(0,120):Buffer.alloc(0)
- const other=Buffer.concat([stage,post.subarray(0,120),extra,post.subarray(-120),tail])
- if(other.length>3070){
-  assert.throws(()=>new TinyVision(other),/Invalid TinyVision weights/)
-  continue
- }
- const alt=new TinyVision(other)
- assert.equal(alt.person.head.units.length,(n-120)/60)
- for(const k of ['w','scale','gain','intercept','threshold','strength'])
-  assert.deepEqual(alt.person.head[k],a.person.head[k],k)
- for(const k of ['mask','car','portrait'])assert.deepEqual(alt[k],a[k],k)
- assert.deepEqual(alt.person.net.head,a.person.net.head)
- assert.equal(alt.person.mask,alt.mask)
-}
-if(packed.length!==post.length)assert.deepEqual([...a.person.mix],[...packed.subarray(-7)])
+assert.deepEqual([...a.person.mix],[...model.subarray(2247,2254)])
+assert.deepEqual([...a.person.calibration],[...model.subarray(2254,2260)])
+assert.deepEqual(a.mask,new a.mask.constructor(tail))
+assert.deepEqual(a.mask,unaligned.mask)
+assert.equal(a.person.mask,a.mask)
+assert.ok(!('car' in a)&&!('portrait' in a))
+assert.throws(()=>new TinyVision(read('release/vision-3k-v8.bin')),/Invalid TinyVision weights/)
 assert.equal(a.person.head.units.length,(post.length-120)/60)
 assert.equal(a.person.head.threshold,(post.at(-2)-128)/100)
 assert.equal(a.person.strength,post.at(-1)/100)
 assert.equal(a.person.head.strength,a.person.strength)
 assert.deepEqual(unaligned.person.head,a.person.head)
-for(const [part,bytes] of [['mask',mask],['car',car],['portrait',portrait]]){
- assert.deepEqual(a[part],new a[part].constructor(bytes),part+' boundary')
- assert.deepEqual(unaligned[part],a[part])
-}
 assert.deepEqual(a.person.net.conv,unaligned.person.net.conv)
 assert.deepEqual(a.person.net.head,unaligned.person.net.head)
 
@@ -89,10 +75,8 @@ for(const args of [[px,0,1],[px,-1,-1],[new Uint8Array(3),1,1],[new Uint8Array(5
                    [px,1,1,{minHeight:23}],[px,1,1,{minHeight:NaN}]]){
  assert.throws(()=>a.run(...args),/Invalid input/)
 }
-assert.throws(()=>a.portrait.predict(px,2,1),/Invalid RGBA/)
 assert.deepEqual(a.run(px,1,1),[])
 assert.deepEqual(a.run(px,1,1,{cars:true,minHeight:24}),[])
-assert.equal(a.portrait.predict(px,1,1),a.portrait.bias)
 
 let seed=565
 const w=83,h=101
@@ -131,14 +115,19 @@ for(const d of people){
 }
 assert.deepEqual(a.run(image,w,h,{people:false}),[])
 assert.deepEqual(a.run(image,w,h,{minHeight:2*h}),[])
-const cars=a.car.detect(image,w,h)
-assert.deepEqual(a.run(image,w,h,{people:false,cars:true}),cars)
-const lowCars=a.car.detect(image,w,h,-1e6)
-assert.ok(lowCars.length&&lowCars.every(d=>valid(d,'car')))
-assert.deepEqual(a.run(image,w,h,{threshold,cars:true}),[...people,...cars])
-const portraitScore=a.portrait.predict(image,w,h)
-assert.ok(Number.isFinite(portraitScore))
-assert.equal(portraitScore,b.portrait.predict(image,w,h))
+assert.deepEqual(a.run(image,w,h,{threshold,cars:true}),people)
+const fastOptions={fast:true,threshold:-20,masks:false}
+const fast=a.run(image,w,h,fastOptions)
+assert.ok(fast.length>0&&fast.length<=15)
+assert.deepEqual(fast,a.person.combine([a.person.single(image,w,h,-1.7,64)],h,-20))
+assert.deepEqual(a.run(image,w,h,fastOptions),fast)
+assert.deepEqual(a.run(image,w,h,{threshold}),people,'scratch reuse must not change masks')
+// Force more than 60 tied maxima to check stable raster ordering.
+const cells=Function(code+';return cells')()
+const z=new Float32Array(5*100)
+z.fm=new Float32Array(12*100)
+z[99*5]=1
+assert.deepEqual(cells(z,18,6).map(b=>b.k),[99,...Array.from({length:59},(_,i)=>i)])
 assert.deepEqual(image,saved,'run must not mutate its RGBA input')
 
 // Check runtime wiring, then use known trajectories for assignment and expiry.
@@ -161,5 +150,5 @@ assert.equal(last.id,1)
 assert.equal(last.trail.length,20)
 a.reset()
 assert.deepEqual(a.tracker.a,[])
-console.log('OK v8',model.length,'bytes, stage',length,'post',post.length,
-            a.person.net.wasm?'WASM + JS':'JS fallback','people, masks, cars, portraits, tracking')
+console.log('OK v11',model.length,'bytes, stage',length,'post',post.length,
+            a.person.net.wasm?'WASM + JS':'JS fallback','people, masks, fast mode, tracking')

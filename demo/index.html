@@ -2,82 +2,52 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 3K v8 | 3,026 B</title>
+<title>tiny-vision 3K v11 | {{bytes}} B</title>
 <style>/*CSS*/</style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="v2">3K v8</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">3,026 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">3K v11</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">{{bytes}} B <span>↓</span></button></div></header>
 <main class="wrap">
-<div class="heading"><div class="tabs"><button id="street" aria-pressed="true">検出・追跡</button><button id="learn" aria-pressed="false">評価・比較</button><button id="portrait" aria-pressed="false">顔画像の分類</button></div><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
-<input type="file" id="pick" hidden accept="image/*,video/*"><input type="file" id="facepick" hidden accept="image/*">
+<div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
+<input type="file" id="pick" hidden accept="image/*,video/*">
 <section id="screen">
 <div class="panel">
 <div id="media" class="viewer">
-<div class="viewbar"><span id="caption">SHIBUYA</span><span id="size"></span></div>
+<div class="viewbar"><span id="caption"></span><span id="size"></span></div>
 <div id="stage"><canvas id="photo"></canvas><canvas id="marked"></canvas><div id="splash" hidden>ここに画像・動画をドロップ</div></div>
 <div id="player" hidden><button id="pause">再生</button><input id="seek" aria-label="動画の再生位置" type="range" min="0" max="1000" value="0"><span id="seconds"></span><button id="restart" hidden>冒頭</button><button id="skip" hidden>別方向</button></div>
-<div class="foot"><div><span class="dot"></span>人物 <strong id="people">–</strong></div><div><span class="dot blue"></span>車 <strong id="cars">–</strong></div><span id="hits"></span><span id="speed"></span><button id="expand" aria-label="映像を拡大" aria-pressed="false">拡大</button></div>
+<div class="foot"><div><span class="dot"></span>人物 <strong id="people">–</strong></div><span id="speed"></span><button id="expand" aria-label="映像を拡大" aria-pressed="false">拡大</button></div>
 </div>
 <aside>
 <h2>表示する結果</h2>
-<div id="which" class="seg"><button id="before">前回 v7</button><button id="after" aria-pressed="true">今回 v8</button><button id="overlay" hidden>YOLO11</button><button id="teacher">参照輪郭</button></div>
-<p id="explanation"></p>
 <div class="tog"><label>人物検出<input id="person" type="checkbox" checked></label>
 <label>人物マスク<input id="mask" type="checkbox" checked></label>
-<label>車の検出 <small>側面</small><input id="car" type="checkbox"></label>
-<label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label></div>
-<div class="range"><label for="threshold">人物検出のしきい値</label><output id="num">0.70</output></div>
+<label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label>
+<div class="coverage">
+<label>座った人や近く・遠くの人も探す<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
+<div id="coverageInfo">
+<p id="coverageHint">写真や一時停止中の映像を、幅や倍率を変えてもう一度調べます。</p>
+<p id="playingHint" hidden>再生中はオフです。一時停止すると使えます。</p>
+<p id="farHint">遠くの人を追加で探すのは、標準の検出で人が見つかったときだけです。</p>
+</div>
+</div></div>
+<div class="range"><label for="threshold">人物検出のしきい値</label><output id="num" for="threshold">0.70</output></div>
 <input type="range" id="threshold" min="-0.4" max="2.5" step=".05" value=".7">
-<div class="rowhint"><button id="restore">標準 0.70</button><button id="strict">誤検出を抑える 1.20</button></div><p id="hint">誤検出が多い場面ではしきい値を上げてください。</p>
+<div class="rowhint"><button id="restore">標準 0.70</button><button id="strict">誤検出を抑える 1.20</button></div><p id="hint">しきい値を下げると見逃しが減り、上げると誤検出が減る傾向があります。</p>
 </aside></div>
 <div id="credit" hidden></div>
-<div id="selection"><div class="section-title"><h2>渋谷の8場面</h2><span>最後の2枚は学習に使っていない写真です</span></div>
+<div id="selection"><div class="section-title"><h2>渋谷スクランブル交差点</h2><span>サンプルを切り替える</span></div>
 <div id="gallery"></div></div>
-<div class="explain"><div><h3>枠とマスクを比較する</h3><p>v7とv8を切り替えて、検出枠とマスクを比べられます。<span id="overlayHelp" hidden>渋谷の写真では、YOLO11n-segで事前に計算した結果も表示できます。動画の枠が遅れるときは、一時停止するとそのフレームを再判定します。混雑時や遠くの人は見逃す場合があります。</span><span id="teacherHelp">参照輪郭はAIが付けた概算です。重なりが50%以上の枠を一対一で数え、遠景の一部は省いています。</span></p></div><div><h3>画面に重ねた数字の意味</h3><p>写真では検出した順の番号、動画では移動を追うための一時IDです。遮蔽が続くとIDが変わることがあります。人物マスクは検出枠ごとに32×64点で推定します。</p></div></div>
-</section>
-<section id="research" hidden>
-<div class="evidence"><div class="eyebrow">V7　/　V8　　 3,026 B</div>
-<h1>v7とv8の人物検出を比較</h1>
-<div id="findings" class="findings"></div>
-<p id="lead"></p>
-<p>{{paired}}</p>
-<div id="metrics"></div>
-<p class="note">各版の標準設定での比較です。正解枠と検出枠のIoUが50%以上の組を1対1で数えました。正解枠内のマスクIoUは見逃しや誤検出の影響を含みません。渋谷の輪郭はAIによる概算です。画面いっぱいに上半身だけ写る場面で人を見逃し、看板のイラストを拾う場合があります。</p>
+<div class="explain">
+<div><h3>緑の枠とマスク</h3><p>検出した人を枠で囲み、枠内を32×64点に分けて推定した人物の輪郭を重ねます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。</p></div>
+<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠とマスクの位置を補正します。一時停止すると、その場面を再検出します。</p></div>
 </div>
-<div class="evidence"><div class="eyebrow">BENCHMARK　/　COCO VAL2017</div>
-<h2>YOLO11n-segとの比較</h2>
-<p>上の独立評価とは別に、同じ200枚に写る立位に近い344人を両モデルで探しました。人物の枠を照合し、全員のマスクを重ねた領域でIoUを測っています。</p>
-<table><thead><tr><th>指標</th><th>v8</th><th>YOLO11n-seg</th></tr></thead><tbody id="yolo"></tbody></table>
-<p class="note">検出スコアの下限はv8が0.70、YOLO11n-segが0.25です。公式のCOCO mAPとは異なります。v8の容量は4モデルの重みと設定、YOLOはONNX内の初期化テンソルの合計です。処理時間はCPUで全画面マスクを作成した30枚の中央値です。YOLOのモデル本体は含めていません。</p></div>
-<div class="evidence"><div class="eyebrow">THRESHOLDS　/　V8</div><h2>見逃しと誤検出のバランス</h2>
-<p id="background"></p>
-<table><thead><tr><th>300枚での結果</th><th>標準 0.70</th><th>抑制 1.20</th></tr></thead><tbody id="compare"></tbody></table>
-<p class="note">抑制設定ではしきい値を上げています。誤検出とともに、正しく検出できる人数も減る場合があります。F1の目標は80%です。しきい値は確率ではありません。</p></div>
-<div class="evidence"><div class="eyebrow">METHOD　/　3 BIT CNN</div>
-<h2>人物を探す仕組み</h2>
-<p><b>1　画像を小さな区画に分ける</b>　輪郭の向き、明るさ、色、位置を15個の数値に変えます。写真を拡大・縮小しながら、同じ処理を繰り返します。</p>
-<p><b>2　人物の位置と大きさを同時に予測する</b>　5層の畳み込みで全体を調べ、人物らしさと、中心のずれ、幅と高さの補正量を出します。フィルターを左右反転して再利用し、保存する係数を半分にしています。</p>
-<p><b>3　倍率を変えても一致する枠を優先する</b>　近い枠の位置を平均して、複数の倍率で同じ人が見つかると評価を上げます。</p>
-<p><b>4　背景との違いを調べる</b>　枠の周りの108個の特徴と、枠内の224個の特徴を組み合わせて採点します。枠を少し上下させて確かめ、マスクの輪郭も使います。最後に画像の区切り方を2通り試した結果をまとめ、近くに同じくらいの高さの人物がいれば評価を上げます。</p>
-</div>
-<div class="evidence"><div class="eyebrow">PROTOCOL　/　COCO TRAIN2017</div>
-<h2>80%の目標と評価条件</h2>
-<p>対象は身長75画素以上で肩・腰・足首などが確認できる立位に近い人物です。写真ごとに人数や難しさが違うため、両版を同じ300枚で実行し、評価対象外の人物とだけ重なる検出枠はIoUが50%以上なら除きました。評価対象の全員を合算しています。COCO公式の指標とは異なります。</p>
-<p>過去の画像と追加学習の写真を除き、あらかじめ決めた順序で人物写真300枚を選びました。人物注釈がない写真も別に150枚使いました。v7から使っている学習用の2,400枚は COCO のライセンス表記が CC BY-NC 2.0 の写真です。今回のモデルは非商用の研究用です。</p></div>
-</section>
-<section id="classify" hidden><div class="facebox"><div class="dropface" id="fdrop"><canvas id="face" width="256" height="256" hidden></canvas><div id="fhelp"><svg width="64" height="64" viewBox="0 0 64 64" stroke="currentColor" stroke-width="2" fill="none"><circle cx="32" cy="23" r="11"/><path d="M12 54q1-17 20-17t20 17M4 19V8h14m28 0h14v14M4 45v14h14m28 0h14V75"/></svg><p>正面から撮った顔画像をドロップ</p></div></div>
-<div><div class="kicker">PORTRAIT　/　76 B</div><h1>顔画像の2クラス分類</h1>
-<p>中央に顔が1つ写った成人の画像を選んでください。画像の中央を正方形で切り出し、公開データの「女性」「男性」のどちらのラベルに近いかを予測します。</p>
-<button class="big" id="faceopen">顔画像を選ぶ</button>
-<div class="guess" id="guess">未入力</div>
-<p>本人の性別や性自認を確認する機能ではありません。顔の有無を自動で判別しないため、対象外の画像にもラベルが出ます。街頭の写真・動画には自動適用しません。</p>
-<small>FairFace の成人画像を使用。学習に使わなかった168枚中128枚でデータのラベルと一致しました。</small></div></div>
 </section>
 <div id="error" role="alert"></div>
-<details><summary>重みの内訳</summary>
-<div class="stack"><span>人物検出 2,254 B</span><span>マスク 496 B</span><span>車検出 200 B</span><span>分類 76 B</span></div>
-<p>人物検出は圧縮した畳み込み係数1,697 B、倍率とバイアス160 B、出力層30 B、候補の再評価358 B、設定9 Bです。追跡には移動予測と割り当てを使うため、学習済みの重みはありません。</p>
-<p>3,026 Bは採用版4モデルの合計です。推論コード、実行時メモリ、画像、教師データ、比較用の前回版の人物検出とマスクの重み2,628 Bは別です。</p>
-<p>人物はCOCOとPenn-Fudanなど、車はUIUC Car、顔画像はFairFace（Kärkkäinen &amp; Joo, WACV 2021, CC BY 4.0）の一部から学習しています。評価に使った渋谷の提供写真と公開デモの映像は別の資料です。</p></details>
+<details><summary>v11の重みの内訳</summary>
+<div class="stack"><span>人物検出 <b id="detectorBytes"></b> B</span><span>マスク 500 B</span></div>
+<p>人物検出とマスクの重み・判定設定を合わせて{{bytes}} Bです。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
+<p>推論コード、実行時メモリ、画像や動画は容量に含めていません。</p>
+<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
 </main>
 <script id="engineCode">/*ENGINE*/</script>

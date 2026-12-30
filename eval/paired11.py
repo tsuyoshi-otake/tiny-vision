@@ -1,0 +1,59 @@
+"""Paired differences for the 500 people photos, resampling images within split."""
+import csv
+import json
+
+import numpy as np
+
+from pose11 import GROUPS, TRUTH, match, validate
+from report11 import ROOT, read
+
+
+def pairs(truth, split, reference, model):
+    old, new = (read(name+'-'+split)['rows'] for name in (reference, model))
+    counts = []
+    for a, b, r in zip(old, new, truth[split], strict=True):
+        assert a['key'] == b['key'] == f"{split}{r['id']:012d}"
+        gt = r['gt']
+        (before, ig1), (after, ig2) = [match(p['boxes'], gt, r['ignore']) for p in (a,b)]
+        row = [len(gt), len(before), len(a['boxes'])-ig1, len(after), len(b['boxes'])-ig2]
+        for i in range(len(GROUPS)):
+            members = {j for j, g in enumerate(gt) if g[4] & (1 << i)}
+            row.extend([len(members), len(members & (after-before)), len(members & (before-after))])
+        counts.append(row)
+    return np.array(counts)
+
+
+def delta(counts):
+    n, a, total_a, b, total_b, *groups = counts.T
+    metrics = [2*b/(n+total_b) - 2*a/(n+total_a)]
+    for i in range(0,len(groups),3):
+        size, gained, lost = groups[i:i+3]
+        metrics.append((gained-lost)/size)
+    return 100*np.array(metrics)
+
+
+def report():
+    truth = json.loads(TRUTH.read_text())
+    validate(truth)
+    with (ROOT/'pose11-intervals.csv').open('w') as f:
+        writer = csv.writer(f, lineterminator='\n')
+        writer.writerow('model reference metric gained lost delta_pp p025 p975'.split())
+        for reference in ['v8','v11']:
+            model = 'v11wide'
+            rng = np.random.default_rng(9)
+            combined = draws = 0
+            for split in ['val8','check8']:
+                rows = pairs(truth, split, reference, model)
+                combined += rows.sum(axis=0)
+                indices = rng.integers(len(rows),size=(5000,len(rows)))
+                draws += rows[indices].sum(axis=1)
+            point = delta(combined)
+            lo, hi = np.percentile(delta(draws), [2.5,97.5], axis=1)
+            for i, key in enumerate(['F1', *(g+'_recall' for g in GROUPS)]):
+                changed = combined[3*i+3:3*i+5] if i else ['', '']
+                writer.writerow([model, reference, key, *changed, *np.round([point[i], lo[i], hi[i]], 4)])
+    print((ROOT/'pose11-intervals.csv').read_text())
+
+
+if __name__ == '__main__':
+    report()

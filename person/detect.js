@@ -1,34 +1,49 @@
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.
 function cells(z,U,s,ox=0,oy=0,stretch=1) {
+ // Only decode boxes for the highest 60 scores. Insertion after ties preserves
+ // raster order, which affects which box wins an equal-score clustering tie.
+ const best=new Int32Array(60)
+ let count=0
+ for(let i=0;i<z.length;i+=5){
+  const score=z[i]
+  if(count===60&&score<=z[best[59]])continue
+  let j=Math.min(count,59)
+  while(j>0&&score>z[best[j-1]]){best[j]=best[j-1];j--}
+  best[j]=i
+  if(count<60)count++
+ }
  const a=[]
- for(let i=0,k=0;i<z.length;i+=5,k++){
+ for(let n=0;n<count;n++){
+  const i=best[n],k=i/5
   const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,z[i+4]))/4)
   const w=h*.37*Math.exp(Math.max(-1.35,Math.min(1.35,z[i+3]))/2.25)*stretch
   const x=s*(k%(U-8)+1.5+ox+z[i+1])*stretch
   const y=s*(Math.floor(k/(U-8))+5.5+oy+1.5*z[i+2])
-  a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k})
+  a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k,f:z.fm.slice(k*12,k*12+12)})
  }
- const selected=a.sort((a,b)=>b.score-a.score).slice(0,60)
- for(let b of selected)b.f=z.fm.slice(b.k*12,b.k*12+12)
- return selected
+ return a
 }
 class BodyDetector{
  constructor(bytes,mask){
   const {raw,length}=expandDetector(bytes)
-  if(bytes.length>2298)throw Error('Model exceeds size limit')
+  if(bytes.length>2570)throw Error('Model exceeds size limit')
   this.net=new GridNet(raw)
   const post=bytes.subarray(length)
-  if(post.length===247||post.length===367){
-   this.mix=post.subarray(-7)
+  if(post.length===373){
+   this.calibration=post.subarray(-6)
+   if(!this.calibration[1])throw Error('Invalid size reference')
+  }
+  if(this.calibration||post.length===247||post.length===367){
+   this.mix=post.subarray(this.calibration?-13:-7,this.calibration?-6:undefined)
    if(this.mix[0]<2||this.mix[0]>4||this.mix[1]<1||this.mix[1]>100)throw Error('Invalid grid parameters')
   }
-  this.head=new PatchHead(this.mix?post.subarray(0,-7):post)
+  this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
   this.mask=mask
   this.strength=this.head.strength
  }
- raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0]){
-  const f=integral(p,w,h),raw=[]
+ raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
+  const raw=[]
   for(let s=minH*1.125/12*factor;s<h/9.6;s*=step){
     const g=layer(f,w,h,s,p,ox,oy)
     if(g.U<9||g.V<15)continue
@@ -36,14 +51,31 @@ class BodyDetector{
   }
   return raw
  }
- detect(p,w,h,limit=.7,minH=64){
+ detect(p,w,h,limit=.7,minH=64,fast=false,settings=null){
   if(!this.mix)return this.single(p,w,h,limit,minH)
-  const [n,overlap,weight,floor,cut,gain,scale]=this.mix
-  const views=phases.slice(0,n).map(phase=>this.single(p,w,h,-1.7,minH,phase))
-  return peers(fuse(views,overlap/100,weight/100,-floor/100),gain/100,(scale-128)/100).map(b=>({...b,score:b.score-(cut-100)/100+.7})).filter(b=>b.score>=limit)
+  const count=fast&&this.calibration?1:this.mix[0]
+  const f=integral(p,w,h)
+  const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
+  if(!settings||minH>h)return this.combine(views,h,limit)
+  const normal=this.combine(views,h,-Infinity)
+  return coverage(this,p,w,h,normal,minH,fast,f,settings).filter(b=>b.score>=limit)
  }
- single(p,w,h,limit,minH,phase){
-  const raw=this.raw(p,w,h,minH,1.18,true,phase)
+ combine(views,h,limit=.7){
+  const [,overlap,weight,floor,cut,gain,scale]=this.mix
+  const [boost=0,reference=45,fastCut,fastGain,fastScale,fastBoost]=this.calibration||[]
+  const single=views.length===1
+  const boxes=single?views[0]:fuse(views,overlap/100,weight/100,-floor/100)
+  const ranked=peers(boxes,(single?fastGain:gain)/100,((single?fastScale:scale)-128)/100)
+  // Partially offset the size penalty on distant pedestrians. Cap the
+  // adjustment to avoid promoting arbitrarily small background details.
+  const pivot=h*reference/100,shift=((single?fastCut:cut)-100)/100
+  return ranked.map(b=>{
+   const small=Math.max(0,Math.min(1,Math.log(pivot/b.h)))
+   return {...b,score:b.score+(single?fastBoost:boost)/100*small-shift+.7}
+  }).filter(b=>b.score>=limit).sort((a,b)=>b.score-a.score)
+ }
+ single(p,w,h,limit,minH,phase,f){
+  const raw=this.raw(p,w,h,minH,1.18,true,phase,f)
   return voteRank(this,raw,p,w,h,limit)
  }
 }

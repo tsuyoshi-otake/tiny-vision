@@ -1,63 +1,90 @@
 ;(()=>{
 const $=id=>document.getElementById(id),unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
-const engine=new TinyVision(unpack(bundle.model)),regular=engine.person,regMask=engine.mask,base=new V1.BodyDetector(unpack(bundle.before).subarray(0,2132),new V1.HumanMask(unpack(bundle.before).subarray(2132))),baseMask=new V1.HumanMask(unpack(bundle.before).subarray(2132))
+const model=unpack(bundle.model),engine=new TinyVision(model)
+$('detectorBytes').textContent=(model.length-500).toLocaleString('en-US')
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true}),over=$('marked'),pen=over.getContext('2d')
-const fg='#bdff69',blue='#56dfff',gold='#ffd05c'
-let mode='after',sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[],faceMode=false
-// Decode video on the display surface at the source resolution. Keep at
-// most one frame in the detector, so a slow device never accumulates a queue.
-let worker=null,busy=false,workerFailed=false,epoch=0
+const fg='#bdff69'
+// Remember the photo / paused preference while playback uses the fast path.
+let extended=$('extended').checked
+let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[]
+// Only one inference may be in flight. A generation change (seek, pause,
+// source change or another user request) invalidates stale worker replies.
+let worker=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
+const overlay=new PlaybackOverlay(),probe=document.createElement('canvas'),mini=document.createElement('canvas')
+const probeCtx=probe.getContext('2d',{willReadFrequently:true}),miniCtx=mini.getContext('2d',{willReadFrequently:true})
+let scanSize=512,average=0,lastStamp=null,clockText=''
 function cancelInference(){
+ clearTimeout(debounce)
  epoch++
- if(worker){worker.terminate();worker=null}
+ if(worker)worker.terminate()
+ worker=null;busy=false
+}
+function finish({boxes,time,ms,width,height}){
  busy=false
+ if(video?.seeking)return
+ if(playing){
+  // Aim for timely measurements even on slower devices. Track and draw
+  // in the original overlay coordinates across changes in inference size.
+  average=average ? .75*average+.25*ms : ms
+  if(average>260&&scanSize>384){scanSize-=64;average=0}
+  else if(average<110&&scanSize<640){scanSize+=64;average=0}
+  // Controls may have changed while the worker was running.
+  const threshold=+$('threshold').value
+  boxes=boxes.filter(b=>b.score>=threshold)
+  const sx=canvas.width/width,sy=canvas.height/height
+  for(const b of boxes){b.x*=sx;b.y*=sy;b.w*=sx;b.h*=sy}
+ }
+ last=time===null?boxes:engine.tracker.update(boxes,time)
+ if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height)
+ else render(last)
+ $('speed').textContent=Math.round(ms)+' ms / 検出'
 }
 function processFrame(data,opts){
  if(!worker){
   const logic=`
-   const tv=new TinyVision(new Uint8Array(${JSON.stringify([...unpack(bundle.model)])}))
-   const prev=new Uint8Array(${JSON.stringify([...unpack(bundle.before)])})
-   const mask=new V1.HumanMask(prev.subarray(2132))
-   const prior=new V1.BodyDetector(prev.subarray(0,2132),mask)
-   const current=tv.person,currentMask=tv.mask
-   self.onmessage=({data:{frame,opts,old}})=>{
-    tv.person=old?prior:current;tv.mask=old?mask:currentMask
-    const t=performance.now()
-    const boxes=tv.run(frame.data,frame.width,frame.height,opts)
-    self.postMessage({boxes,ms:performance.now()-t})
+   const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
+   self.onmessage=({data:{frame,opts}})=>{
+    const t=performance.now(),{width,height}=frame
+    const boxes=tv.run(frame.data,width,height,{...opts,time:null})
+    self.postMessage({boxes,time:opts.time,ms:performance.now()-t,width,height})
    }`
   const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
   try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
   const id=epoch
-  worker.onmessage=({data})=>{
+  worker.onmessage=({data})=>{if(id===epoch)finish(data)}
+  worker.onerror=e=>{
    if(id!==epoch)return
-   busy=false
-   if(!playing||video?.seeking)return
-   last=data.boxes;render(last)
-   $('speed').textContent=Math.round(data.ms)+' ms / frame'
+   e.preventDefault()
+   cancelInference();workerFailed=true
+   if(!playing)predict()
   }
-  worker.onerror=()=>{if(id===epoch){cancelInference();workerFailed=true}}
  }
  busy=true
- worker.postMessage({frame:data,opts,old:mode==='before'})
+ // Playing frames are single-use. The paused frame remains available to
+ // the controls, so keep its pixel buffer in the main thread.
+ worker.postMessage({frame:data,opts},playing?[data.data.buffer]:[])
+}
+function infer(data,time){
+ const opts={fast:playing,extended:extended&&!playing,masks:$('mask').checked,threshold:+$('threshold').value,time}
+ if(!workerFailed){
+  try{processFrame(data,opts);return}catch{cancelInference();workerFailed=true}
+ }
+ const t=performance.now(),{width,height}=data
+ const boxes=engine.run(data.data,width,height,{...opts,time:null})
+ finish({boxes,time,ms:performance.now()-t,width,height})
 }
 function press(id,f){$(id).setAttribute('aria-pressed',String(f))}
 function error(t=''){$('error').textContent=t}
 function controls(){
- const gt=mode==='teacher',cached=mode==='overlay'
- for(let n of ['before','after','overlay','teacher'])press(n,n===mode)
- $('teacher').disabled=!sample?.gt
- $('teacher').hidden=!bundle.scenes.some(r=>r.gt)
- $('teacherHelp').hidden=$('teacher').hidden
  $('skip').hidden=$('restart').hidden=!video||!sample?.video
- $('overlay').hidden=!bundle.gallery
- $('overlay').disabled=!bundle.gallery?.[sample?.key]
- $('overlayHelp').hidden=!bundle.gallery
- $('which').classList.toggle('four',!!bundle.gallery&&!bundle.pages)
- $('hint').textContent=cached?'YOLO11n-segのスコア下限は0.25です。':'誤検出が多い場面ではしきい値を上げてください。'
- for(let k of ['person','mask','car','trail','threshold','restore','strict'])$(k).disabled=gt||(cached&&k!=='mask')||(k==='trail'&&!video)||(['mask','threshold','restore','strict'].includes(k)&&!$('person').checked)
- $('explanation').textContent=cached?'YOLO11n-segで事前計算した人物の枠とマスクです。サンプル写真で比較できます。':gt?'AIが付けた概算の輪郭です。モデルの予測は非表示です。':mode==='before'?'前回の2,904バイト版です。同じ写真で今回の結果と比べられます。':'人物の候補を見つけた後に、周囲の色や輪郭を調べて誤検出を減らします。'
- $('num').textContent=cached?'0.25':(+$('threshold').value).toFixed(2)
+ const people=$('person').checked
+ $('trail').disabled=!people||!video
+ $('extended').disabled=!people||playing
+ $('extended').checked=extended&&!playing
+ $('coverageHint').hidden=playing
+ $('playingHint').hidden=!playing
+ for(let k of ['mask','threshold','restore','strict'])$(k).disabled=!people
+ $('num').textContent=(+$('threshold').value).toFixed(2)
  $('pause').textContent=playing?'一時停止':'再生'
  $('caption').textContent=info
  $('player').hidden=!video
@@ -65,146 +92,161 @@ function controls(){
  $('cam').textContent=live?'カメラ停止':'カメラ'
  Array.from($('gallery').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(sample===bundle.scenes[i])))
 }
-function badge(x,y,col,str){
+function badge(x,y,str){
  pen.font='bold 12px monospace'
  const w=pen.measureText(str).width+8
  x=Math.min(Math.max(x,0),canvas.width-w);y=Math.max(0,y-16)
- pen.fillStyle=col;pen.fillRect(x,y,w,16);pen.fillStyle='#101c1d';pen.fillText(str,x+4,y+12)
+ pen.fillStyle=fg;pen.fillRect(x,y,w,16);pen.fillStyle='#101c1d';pen.fillText(str,x+4,y+12)
 }
-const maskCanvas=document.createElement('canvas');maskCanvas.width=32;maskCanvas.height=64
-const maskctx=maskCanvas.getContext('2d'),cells=maskctx.createImageData(32,64)
-function drawCachedMask(cache){
- const {width:w,height:h}=cache
- if(canvas.width!==w||canvas.height!==h)throw Error('Image size changed')
- const bitmap=pen.createImageData(w,h)
- let start=0,len=0,shift=0,fgRun=false,pixels=0
- for(const byte of unpack(cache.mask)){
-   len|=(byte&127)<<shift
-   if(byte&128){shift+=7;continue}
-   if(fgRun){
-     pixels+=len
-     for(let j=start;j<start+len;j++){
-       const i=j*4
-       bitmap.data[i]=177;bitmap.data[i+1]=255;bitmap.data[i+2]=86;bitmap.data[i+3]=86
-     }
-   }
-   start+=len;len=0;shift=0;fgRun=!fgRun
+// Cache each immutable 32x64 prediction. Moving a mask costs one drawImage
+// call per refresh, with no pixel uploads until a new prediction arrives.
+const masks=new WeakMap()
+function maskSurface(mask){
+ if(!masks.has(mask)){
+  const image=document.createElement('canvas')
+  image.width=32;image.height=64
+  const c=image.getContext('2d'),cells=c.createImageData(32,64)
+  for(let j=0;j<2048;j++)if(mask[j]){
+   const p=4*j;cells.data[p]=177;cells.data[p+1]=255;cells.data[p+2]=86;cells.data[p+3]=86
+  }
+  c.putImageData(cells,0,0)
+  masks.set(mask,image)
  }
- if(start!==w*h||pixels!==cache.pixels)throw Error('Damaged comparison mask')
- pen.putImageData(bitmap,0,0)
+ return masks.get(mask)
 }
-function render(res,gt=false,cache=null){
+function render(res){
  pen.clearRect(0,0,canvas.width,canvas.height)
- if(gt){
-   res.forEach((d,i)=>{
-    pen.beginPath();for(let [x,y] of d.poly)pen.lineTo(x,y);pen.closePath()
-    pen.fillStyle='rgba(254,196,51,.28)';pen.strokeStyle=gold;pen.lineWidth=1.35;pen.fill();pen.stroke()
-    badge(d.x,d.y,gold,'T'+(i+1))
-   })
- }else{
-  if(cache&&$('mask').checked)drawCachedMask(cache)
-  for(let d of res)if(d.mask){
-    for(let j=0;j<2048;j++){const p=4*j;cells.data[p]=177;cells.data[p+1]=255;cells.data[p+2]=86;cells.data[p+3]=d.mask[j]?86:0}
-    maskctx.putImageData(cells,0,0)
-    pen.drawImage(maskCanvas,d.x,d.y,d.w,d.h)
+ if($('mask').checked)for(let d of res)if(d.mask)pen.drawImage(maskSurface(d.mask),d.x,d.y,d.w,d.h)
+ const trail=$('trail').checked
+ for(let [i,d] of res.entries()){
+  pen.strokeStyle=fg;pen.lineWidth=1.35
+  pen.strokeRect(d.x,d.y,d.w,d.h)
+  if(trail&&d.trail?.length>1){
+   pen.beginPath()
+   for(let [a,b] of d.trail)pen.lineTo(a,b)
+   if(playing)pen.lineTo(d.x+d.w/2,d.y+d.h/2)
+   pen.lineWidth=2.5;pen.stroke()
   }
-  for(let [i,d] of res.entries()){
-   const color=d.label==='car'?blue:fg
-   pen.strokeStyle=color;pen.lineWidth=1.35
-   pen.strokeRect(d.x,d.y,d.w,d.h)
-   if($('trail').checked&&d.trail?.length>1){
-    pen.beginPath();for(let [a,b] of d.trail)pen.lineTo(a,b);pen.lineWidth=2.5;pen.stroke()
-   }
-   badge(d.x,d.y,color,(d.label==='car'?'C':'P')+String(d.id||i+1).padStart(2,'0'))
-  }
+  badge(d.x,d.y,'P'+String(d.id||i+1).padStart(2,'0'))
  }
- $('hits').textContent=''
- if(sample?.gt&&!gt&&(cache||$('person').checked)){
-   const used=new Set()
-   for(const d of res)if(d.label==='person'){
-    let found=-1,high=.5
-    sample.gt.forEach((b,i)=>{const j=iou(b,d);if(!used.has(i)&&j>=high){high=j;found=i}})
-    if(found!==-1)used.add(found)
-   }
-   $('hits').textContent='参照枠と一致　'+used.size+' / '+sample.gt.length
- }
- $('people').textContent=gt?res.length:(cache||$('person').checked)?res.filter(d=>d.label==='person').length:'–'
- $('cars').textContent=!gt&&!cache&&$('car').checked?res.filter(d=>d.label==='car').length:'–'
+ const n=$('person').checked?String(res.length):'–'
+ if($('people').textContent!==n)$('people').textContent=n
 }
-function predict(asyncFrame=false){
+function videoTime(){return live?performance.now()/1000:video.currentTime}
+function predict(delay=0){
  controls()
- if(!frame)return
- if(mode==='overlay'&&sample&&bundle.gallery?.[sample.key]){
-   const cache=bundle.gallery[sample.key]
-   render(cache.boxes.map(([x,y,w,h,score])=>({x,y,w,h,score,label:'person'})),false,cache)
-   $('speed').textContent='事前計算'
-   return
+ // Changing playback settings must not starve the detector. Finish the
+ // current job, then sample the newest frame with the newest settings.
+ if(playing&&$('person').checked)return
+ if(busy)cancelInference()
+ clearTimeout(debounce)
+ if(!$('person').checked){
+  overlay.reset();last=[];render(last);$('speed').textContent=''
+  return
  }
- if(mode==='teacher'&&sample){render(sample.gt,true);$('speed').textContent='参照輪郭';return}
- const t=performance.now()
- engine.person=mode==='before'?base:regular
- engine.mask=mode==='before'?baseMask:regMask
- const time=video?(live?t/1000:video.currentTime):null
- const opts={people:$('person').checked,cars:$('car').checked,masks:$('mask').checked,threshold:+$('threshold').value,time}
- if(asyncFrame&&playing&&video&&!workerFailed){
-  try{processFrame(frame,opts);return}catch{cancelInference();workerFailed=true}
- }
- cancelInference()
- last=engine.run(frame.data,frame.width,frame.height,opts)
- $('speed').textContent=Math.round(performance.now()-t)+' ms / frame'
- render(last)
+ if(playing||!frame)return
+ $('speed').textContent='検出中…'
+ const run=()=>infer(frame,video?videoTime():null)
+ if(delay)debounce=setTimeout(run,delay)
+ else run()
 }
-function take(obj,asyncFrame=false){
- let w=obj.videoWidth||obj.width,h=obj.videoHeight||obj.height
- if(!w||!h)return
- $('size').textContent=w+' × '+h
- const k=Math.min(1,(video?640:1080)/Math.max(w,h))
+function updateClock(){
+ if(!live&&video.duration)$('seek').value=1000*video.currentTime/video.duration
+ const s=live?'LIVE':video.currentTime.toFixed(1)+(Number.isFinite(video.duration)?' / '+Math.round(video.duration):'')+' s'
+ if(clockText!==s){$('seconds').textContent=s;clockText=s}
+}
+function fit(surface,w,h,max){
+ const k=Math.min(1,max/Math.max(w,h))
  w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))
- if(canvas.width!==w||canvas.height!==h||over.width!==w){
-  canvas.width=over.width=w;canvas.height=over.height=h
- }
- if(obj===video&&video.videoWidth){
+ if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
+}
+function layout(obj){
+ const w=obj.videoWidth||obj.width,h=obj.videoHeight||obj.height
+ if(!w||!h)return false
+ $('size').textContent=w+' × '+h
+ fit(canvas,w,h,video?640:1080)
+ fit(over,w,h,video?640:1080)
+ if(obj===video){
   canvas.hidden=true;video.hidden=false
-  const poster=$('preview')
-  // The first decoded video surface may still be black on loadeddata.
-  if(poster&&video.currentTime<=.02)obj=poster
-  else poster?.remove()
+  if(video.currentTime>.02)$('preview')?.remove()
+  fit(probe,w,h,256)
  }
- ctx.drawImage(obj,0,0,w,h);frame=ctx.getImageData(0,0,w,h)
- if(video){
-  if(!live)$('seek').value=video.duration?1000*video.currentTime/video.duration:0
-  $('seconds').textContent=live?'LIVE':video.currentTime.toFixed(1)+(Number.isFinite(video.duration)?' / '+Math.round(video.duration):'')+' s'
- }
- predict(asyncFrame)
+ return true
+}
+function take(obj){
+ if(!layout(obj))return
+ if(obj===video&&$('preview'))obj=$('preview')
+ const {width:w,height:h}=canvas
+ ctx.drawImage(obj,0,0,w,h)
+ frame=ctx.getImageData(0,0,w,h)
+ if(video)updateClock()
+ predict()
+}
+function endPlayback(){
+ cancelAnimationFrame(raf)
+ if(videoCallback)video?.cancelVideoFrameCallback?.(videoCallback)
+ videoCallback=0;playing=false;clock=null;lastStamp=null
+ cancelInference();overlay.reset()
+}
+function clearTracks(){
+ engine.reset();overlay.reset();last=[];render(last)
 }
 function stop(){
  $('preview')?.remove()
  sourceAbort?.abort();sourceAbort=null
- cancelInference()
- gen++;playing=false;cancelAnimationFrame(raf);clock=null
+ endPlayback();gen++
  if(live)live.getTracks().forEach(t=>t.stop())
  if(video){video.pause();video.srcObject=null;video.replaceChildren();video.removeAttribute('src');video.load();video.remove();canvas.hidden=false}
  if(url)URL.revokeObjectURL(url)
- url=null;live=null;video=null;engine.reset();error();controls()
+ url=null;live=null;video=null;frame=null;scanSize=512;average=0
+ clearTracks();error();controls()
+}
+function sampleVideo(){
+ if(!video||video.seeking||video.readyState<2||!playing)return
+ const time=videoTime()
+ if(lastStamp===null||$('preview'))layout(video)
+ if(!$('person').checked)return
+ // Bound readbacks under load. Reuse the detector surface if this frame
+ // also needs inference, so the video is sampled only once per frame.
+ const detect=!busy&&(clock===null||time<clock||time-clock>=1/20)
+ if(!detect&&lastStamp!==null&&time>=lastStamp&&time-lastStamp<(scanSize<=448?1/16:1/32))return
+ lastStamp=time
+ const {width:w,height:h}=probe
+ if(detect){
+  fit(mini,video.videoWidth,video.videoHeight,workerFailed?320:scanSize)
+  miniCtx.drawImage(video,0,0,mini.width,mini.height)
+ }
+ probeCtx.drawImage(detect?mini:video,0,0,w,h)
+ if(overlay.motion.push(probeCtx.getImageData(0,0,w,h).data,w,h,time)){
+  cancelInference();clearTracks();clock=null
+ }
+ if(detect){
+  clock=time
+  infer(miniCtx.getImageData(0,0,mini.width,mini.height),time)
+ }
 }
 function tick(){
  if(!video||!playing)return
- if(!busy&&video.readyState>=2&&!video.seeking&&(clock===null||clock>video.currentTime||video.currentTime-clock>=1/16)){
-  clock=video.currentTime;take(video,true)
+ if(!video.seeking){
+  if(!video.requestVideoFrameCallback&&(lastStamp===null||videoTime()-lastStamp>=1/30))sampleVideo()
+  updateClock()
+  if($('person').checked)render(overlay.frame(videoTime()))
  }
  raf=requestAnimationFrame(tick)
 }
-function select(m){
- mode=m;engine.reset();predict()
-}
-function switchTab(cls){
- if(faceMode===cls&&$('research').hidden)return
- $('research').hidden=true;press('learn',false)
- stop();faceMode=cls;press('portrait',cls);press('street',!cls)
- $('screen').hidden=cls;$('classify').hidden=!cls
- document.querySelector('.actions').hidden=cls
- if(!cls&&sample?.video){openMedia(sample,true,false,true);return}
- if(!cls&&!sample&&frame){info='停止中';select('after')}
+function startPlayback(){
+ cancelInference()
+ playing=true;clock=null;lastStamp=null;frame=null
+ overlay.reset();controls()
+ if(layout(video)&&last.length)overlay.observe(last,videoTime(),probe.width/canvas.width,probe.height/canvas.height)
+ const v=video
+ function onFrame(){
+  if(!playing||v!==video)return
+  sampleVideo()
+  videoCallback=v.requestVideoFrameCallback(onFrame)
+ }
+ if(v.requestVideoFrameCallback)onFrame()
+ tick()
 }
 function credit(row){
  const c=$('credit');c.hidden=!row?.author
@@ -261,7 +303,7 @@ async function loadSample(v,current){
       if(current!==gen)return
       buf.appendBuffer(bytes);init=true
      }catch(e){
-      if(gen===current){v.pause();playing=false;controls();error('動画の読み込みに失敗しました。横断歩道を選び直してください。')}
+      if(gen===current){v.pause();endPlayback();controls();error('動画の読み込みに失敗しました。横断歩道を選び直してください。')}
      }finally{fetching=false}
     }
     buf.addEventListener('updateend',pump)
@@ -279,15 +321,14 @@ async function loadSample(v,current){
  }
 }
 async function openMedia(input,isSample=false,camera=false,initial=false){
- switchTab(false);stop()
+ stop()
  const current=gen
  sample=isSample?input:null
- if((mode==='teacher'&&!sample?.gt)||(mode==='overlay'&&!bundle.gallery?.[sample?.key]))mode='after'
  credit(sample)
- frame=null;render([])
+ frame=null;last=[];render(last);$('speed').textContent=''
  $('splash').hidden=!isSample
  if(isSample)$('splash').textContent='読み込み中…'
- info=isSample?'渋谷　/　'+input.name+'　'+(bundle.pages?(input.video?'動画':'写真'):(input.train?'学習用':'評価用')):camera?'カメラ':input.name.slice(0,32)
+ info=isSample?'渋谷　/　'+input.name+'　'+(input.video?'動画':'写真'):camera?'カメラ':input.name.slice(0,32)
  try{
   if(camera||sample?.video||(!isSample&&input.type.startsWith('video/'))){
    if(camera){
@@ -297,13 +338,13 @@ async function openMedia(input,isSample=false,camera=false,initial=false){
    }
    const v=video=document.createElement('video');v.muted=true;v.playsInline=true
    v.hidden=true;v.disablePictureInPicture=true;canvas.after(v)
-   v.onended=()=>{if(gen===current){playing=false;cancelInference();take(v);controls()}}
-   v.onseeking=()=>{if(gen===current){cancelInference();pen.clearRect(0,0,over.width,over.height)}}
-   v.onseeked=()=>{if(current===gen){engine.reset();clock=v.currentTime;take(v)}}
+   v.onended=()=>{if(gen===current){endPlayback();take(v);controls()}}
+   v.onseeking=()=>{if(gen===current){cancelInference();clearTracks();frame=null;clock=null;lastStamp=null}}
+   v.onseeked=()=>{if(current===gen){if(playing)sampleVideo();else take(v)}}
    if(camera)v.srcObject=live
    else if(sample?.video){
     v.loop=true
-    v.onerror=()=>{if(current===gen){playing=false;controls();error('動画を再生できません。下の写真もお試しください。')}}
+    v.onerror=()=>{if(current===gen){endPlayback();controls();error('動画を再生できません。下の写真もお試しください。')}}
     // Start with a real prediction on the poster, also when autoplay is restricted.
     const poster=new Image();poster.src=input.img
     await poster.decode()
@@ -325,7 +366,7 @@ async function openMedia(input,isSample=false,camera=false,initial=false){
      throw e
    }
    if(gen!==current)return
-   $('splash').hidden=true;playing=true;controls();tick()
+   $('splash').hidden=true;startPlayback()
   }else{
    const blob=isSample?(bundle.pages?await (await fetch(input.img)).blob():new Blob([unpack(input.img.split(',')[1])],{type:'image/webp'})):input
    const image=await createImageBitmap(blob)
@@ -339,7 +380,7 @@ $('skip').onclick=()=>{if(video&&sample?.video)video.currentTime=32.05}
 $('pause').onclick=async()=>{
  if(!video)return
  if(playing){
-  video.pause();playing=false;cancelAnimationFrame(raf);cancelInference()
+  video.pause();endPlayback()
   if(video.readyState>=2&&!video.seeking)take(video)
  }
  else{
@@ -347,45 +388,37 @@ $('pause').onclick=async()=>{
   if(v.ended){v.currentTime=0;engine.reset()}
   try{await v.play()}catch(e){if(id===gen&&e.name!=='AbortError')error('再生できませんでした。');return}
   if(id!==gen||v.paused||playing)return
-  playing=true;tick()
+  startPlayback()
  }
  controls()
 }
 $('seek').oninput=()=>{if(video&&Number.isFinite(video.duration))video.currentTime=+$('seek').value*video.duration/1000}
 $('cam').onclick=()=>{if(live){stop();info='カメラ停止中';controls()}else openMedia(null,false,true)}
-for(let n of ['before','after','overlay','teacher'])$(n).onclick=()=>select(n)
-for(let n of ['person','car','mask','threshold','trail'])$(n).oninput=()=>{if(n==='person'||n==='car')engine.reset();predict()}
+for(let n of ['person','mask','threshold'])$(n).oninput=()=>{if(n==='person')clearTracks();predict(n==='threshold'?90:0)}
+$('extended').oninput=()=>{
+ extended=$('extended').checked
+ engine.reset()
+ predict()
+}
+$('trail').oninput=()=>{if(!playing)render(last)}
 $('restore').onclick=()=>{$('threshold').value=.7;predict()}
 $('strict').onclick=()=>{$('threshold').value=1.2;predict()}
-$('learn').onclick=()=>{
- stop();press('portrait',false);press('street',false);press('learn',true)
- $('screen').hidden=true;$('classify').hidden=true;$('research').hidden=false
- document.querySelector('.actions').hidden=true
-}
-$('street').onclick=()=>switchTab(false);$('portrait').onclick=()=>switchTab(true)
-async function faceFile(f){
- error()
- try{
-  const bitmap=await createImageBitmap(f),s=Math.min(bitmap.width,bitmap.height)
-  const context=$('face').getContext('2d',{willReadFrequently:true})
-  context.drawImage(bitmap,(bitmap.width-s)/2,(bitmap.height-s)/2,s,s,0,0,256,256);bitmap.close()
-  $('fhelp').hidden=true;$('face').hidden=false
-  const score=engine.portrait.predict(context.getImageData(0,0,256,256).data,256,256)
-  $('guess').textContent='予測ラベル　'+(score>0?'女性':'男性')
- }catch(e){$('face').hidden=true;$('fhelp').hidden=false;$('guess').textContent='未入力';error('顔画像のファイルを確認してください。')}
-}
-for(let [id,pick,fn] of [['load','pick',openMedia],['faceopen','facepick',faceFile]]){
- $(id).onclick=()=>$(pick).click();$(pick).onchange=()=>{const f=$(pick).files[0];if(f)fn(f);$(pick).value=''}
+$('load').onclick=()=>$('pick').click()
+$('pick').onchange=()=>{
+ const file=$('pick').files[0]
+ if(file)openMedia(file)
+ $('pick').value=''
 }
 for(let n of ['dragover','dragleave','drop'])window.addEventListener(n,e=>{
- e.preventDefault();if(!$('research').hidden)return;$(faceMode?'fdrop':'stage').classList.toggle('over',n==='dragover')
- if(n==='drop'&&e.dataTransfer.files.length)(faceMode?faceFile:openMedia)(e.dataTransfer.files[0])
+ e.preventDefault()
+ $('stage').classList.toggle('over',n==='dragover')
+ if(n==='drop'&&e.dataTransfer.files.length)openMedia(e.dataTransfer.files[0])
 })
 window.addEventListener('pagehide',stop)
-window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video&&!$('screen').hidden)openMedia(sample,true,false,true)})
+window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([unpack(bundle.model)],{type:'application/octet-stream'}));a.download='vision-3k-v8.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-3k-v11.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
 function enlarge(on){
@@ -400,36 +433,21 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')enlarge(false)})
 if(bundle.pages){
  bundle.scenes[0].img+='?street=2'
  $('selection').classList.add('examples-public')
- $('selection').querySelector('h2').textContent='渋谷スクランブル交差点'
  $('selection').querySelector('span').textContent='動画と写真を切り替える'
- $('teacherHelp').hidden=true
 }
 for(let row of bundle.scenes){
  const n=document.createElement('button')
+ const img=document.createElement('img'),label=document.createElement('div')
+ img.alt='';img.src=row.img
+ label.textContent=row.name
  if(bundle.pages){
-   const img=document.createElement('img'),label=document.createElement('div'),chip=document.createElement('small')
-   img.alt='';img.src=row.img
-   label.textContent=row.name;chip.textContent=row.video?'▶ 1:06':'写真'
-   label.append(chip);n.append(img,label)
- }else n.innerHTML='<img alt="" src="'+row.img+'"><div>'+row.name+' <small class="'+(row.train?'':'held')+'">'+(row.train?'学習':'評価')+'</small></div>'
+   const chip=document.createElement('small')
+   chip.textContent=row.video?'▶ 1:06':'写真'
+   label.append(chip)
+ }
+ n.append(img,label)
  n.onclick=()=>openMedia(row,true);$('gallery').append(n)
 }
-if(bundle.scenes.length)openMedia(bundle.scenes[bundle.pages?0:7],true,false,true)
+if(bundle.scenes.length)openMedia(bundle.scenes[0],true,false,true)
 else{$('selection').hidden=true;$('splash').hidden=false;controls()}
-const [v7,v8]=bundle.metrics.check8
-const [prev,now,strict]=bundle.bg
-$('background').textContent='人物の注釈がない150枚で、1人以上を検出した写真は前回の'+prev.positive+'枚から今回の'+now.positive+'枚になりました。抑制設定では'+strict.positive+'枚です。未注釈の人物が写る可能性もあるため、参考値です。'
-const pct=x=>(x*100).toFixed(2)+'%'
-$('findings').innerHTML=[['人物検出 F1','F1'],['正しく検出した枠','tp'],['誤検出','fp']].map(([title,k])=>'<div>'+title+'<strong>'+[v7,v8].map(x=>k==='F1'?pct(x[k]):x[k]).join(' → ')+'</strong></div>').join('')
-$('lead').textContent='学習や調整に使っていない300枚に、評価対象の人物が'+v8.n+'人写っています。見逃しは'+v7.fn+'人から'+v8.fn+'人になりました。'+(v8.F1<.8?'目標の80%まであと'+(80-100*v8.F1).toFixed(2)+'ポイントです。':'目標の80%に到達しました。')
-for(let [name,title] of [['check8','COCO　独立評価300枚・'+v8.n+'例'],['val8','COCO val2017　200枚・344例'],['penn','Penn-Fudan　33枚・85例'],['shibuya','渋谷　2枚・概算18例']]){
- const m=bundle.metrics[name]
- const rows=[['一致した人物枠',d=>d.tp+' / '+d.n],['誤検出',d=>d.fp+' 件'],['適合率',d=>(d.precision*100).toFixed(2)+'%'],['再現率',d=>(d.recall*100).toFixed(2)+'%'],['検出F1',d=>(d.F1*100).toFixed(2)+'%'],['マスクIoU・全画面',d=>(d.IoU*100).toFixed(2)+'%'],['マスクIoU・正解枠内',d=>(d.oracle*100).toFixed(2)+'%']]
- $('metrics').insertAdjacentHTML('beforeend','<h3>'+title+'</h3><table><thead><tr><th>指標</th><th>前回 v7</th><th>今回 v8</th></tr></thead><tbody>'+rows.map(([label,get])=>'<tr><td>'+label+'</td>'+m.map(item=>'<td>'+get(item)+'</td>').join('')+'</tr>').join('')+'</tbody></table>')
-}
-
-
-const models=[bundle.metrics.val8[1],bundle.other]
-$('yolo').innerHTML=[['正検出',d=>d.tp+'人'],['見逃し',d=>d.fn+'人'],['誤検出',d=>d.fp+'件'],['適合率',d=>pct(d.precision)],['再現率',d=>pct(d.recall)],['検出F1',d=>pct(d.F1)],['マスクIoU',d=>pct(d.IoU)],['CPU中央値',(_,i)=>bundle.timing[i].toFixed(1)+' ms'],['重み・定数',(_,i)=>i?'11,600,904 B':'3,026 B']].map(([t,fmt])=>'<tr><td>'+t+'</td>'+models.map((d,i)=>'<td>'+fmt(d,i)+'</td>').join('')+'</tr>').join('')
-$('compare').innerHTML=[['適合率','precision'],['再現率','recall'],['検出F1','F1'],['全画面のマスクIoU','IoU']].map(([t,k])=>'<tr><td>'+t+'</td><td>'+pct(v8[k])+'</td><td>'+pct(bundle.strict[k])+'</td></tr>').join('')
 })()

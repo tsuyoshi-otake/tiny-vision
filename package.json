@@ -1,17 +1,13 @@
 {
   "name": "tiny-vision-3k",
-  "version": "8.0.0",
+  "version": "11.0.0",
   "private": true,
-  "description": "Small browser vision experiment with 3,026 bytes of model weights and settings",
-  "main": "./release/tiny-vision-3k-v8.js",
+  "description": "Browser pedestrian detection, masks and tracking in under 3 KiB",
+  "main": "./release/tiny-vision-3k-v11.js",
   "scripts": {
     "pages": "node build.cjs --pages",
     "build": "node build.cjs --blank",
-    "build:v9": "node build.cjs --v9 --blank",
-    "pages:v9": "node build.cjs --v9 --pages",
-    "build:v10": "node build.cjs --v10 --blank",
-    "pages:v10": "node build.cjs --v10 --pages",
-    "test": "node eval/runtime.cjs && node --test track/test.cjs && node eval/release.cjs && node --test eval/test9.cjs && node eval/release9.cjs && node --test eval/test10.cjs && node eval/release10.cjs",
+    "test": "node eval/runtime.cjs && node eval/coverage.cjs && node eval/motion.cjs && node --test track/test.cjs && node eval/release.cjs && node --test eval/test9.cjs && node eval/release9.cjs && node --test eval/test10.cjs && node eval/release10.cjs",
     "detect": "node cli.cjs"
   },
   "dependencies": {

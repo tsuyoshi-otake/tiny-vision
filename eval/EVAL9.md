@@ -1,5 +1,7 @@
 # v9 の人物検出を v8 と同じ写真で検証する
 
+> この文書は実験版v9の記録です。過去のビルドと比較デモの再現には [当時のソース](https://github.com/tsuyoshi-otake/tiny-vision/tree/5f67c3c5753d9d3565ecb79364dfa98779979d1f) を使用します。人物専用版は [v11の検証手順](../REPLAY11.md) を参照してください。
+
 ## 手順
 
 Node.js 24 とプロジェクト指定の sharp を使います。コマンドはリポジトリのルートから Bash で実行します。画像の準備と重複検査の詳細は [CHECK9.md](../corpus/CHECK9.md) を参照してください。両版の JS と重みは `release/` に置いています。

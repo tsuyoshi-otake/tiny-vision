@@ -3,14 +3,12 @@ const fs = require('node:fs'), assert = require('node:assert/strict')
 const dat = process.env.RGBA || '/tmp/t8/rgba'
 const text = file => fs.readFileSync(file, 'utf8')
 const records = JSON.parse(text((process.env.TEACH || '/tmp/teach') + '/eval/val8.json'))
-for (const tag of ['v7','v8']) {
+const tags=process.argv.slice(2)
+for (const tag of tags.length?tags:['v7','v8']) {
   const sample = JSON.parse(text('results/' + tag + '-val8.json')).rows
-  const load = code => Function(code + '\nreturn TinyVision')()
-  const T = tag === 'v8' ? require('../release/tiny-vision-3k-v8.js') :
-    load(['ref/detector.js','mask/mask.js','car/car.js','portrait/portrait.js','track/track.js','runtime.js'].map(text).join('\n'))
-  const net = new T(fs.readFileSync((tag === 'v7' ? 'ref/' : 'release/')+'vision-3k-'+tag+'.bin'))
+  const net = require('../eval/model.cjs')(tag)
   function infer(p,w,h) {
-    const boxes = net.run(p,w,h,{masks:true}), mask = new Uint8Array(w*h)
+    const boxes = net.run(p,w,h,{masks:true,extended:tag==='v11wide',fast:tag==='v11fast'}), mask = new Uint8Array(w*h)
     for(const b of boxes) {
       const y1 = Math.max(0,Math.ceil(b.y-.5)), x1 = Math.max(0,Math.ceil(b.x-.5))
       for(let y=y1; y<Math.min(h,b.y+b.h-.5); y++) {
@@ -41,6 +39,7 @@ for (const tag of ['v7','v8']) {
   const times=rows.map(x=>x.ms).sort((a,b)=>a-b)
   const pct=q=>{const z=(times.length-1)*q,i=Math.floor(z);return times[i]+(times[i+1]-times[i])*(z-i)}
   const metrics={tag,images:rows.length,warmup:3,median_ms:pct(.5),p95_ms:pct(.95),node:process.version,simd:!!net.person.net.wasm}
-  fs.writeFileSync('results/'+tag+'-full.json',JSON.stringify({metrics,rows}))
+  const suffix=tags.length?'-full-v11.json':'-full.json'
+  fs.writeFileSync('results/'+tag+suffix,JSON.stringify({metrics,rows}))
   console.log(metrics)
 }

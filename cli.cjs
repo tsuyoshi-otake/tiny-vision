@@ -1,7 +1,8 @@
-// node cli.cjs [--v9 | --v10] [--cars] [--masks] frame.jpg [frame2.jpg ...]
+// node cli.cjs [--v9 | --v10] [--masks] frame.jpg [frame2.jpg ...]
 // Each subsequent file advances a fixed 100ms (10fps). Reset between independent clips.
 const fs=require('fs'),path=require('path'),sharp=require('sharp')
-const version=process.argv.includes('--v10')?'v10':process.argv.includes('--v9')?'v9':'v8'
+// Keep the experimental v9 CLI flag for reproducibility.
+const version=process.argv.includes('--v10')?'v10':process.argv.includes('--v9')?'v9':'v11'
 const T=require('./release/tiny-vision-3k-'+version+'.js')
 const net=new T(fs.readFileSync(path.join(__dirname,'release','vision-3k-'+version+'.bin')))
 async function input(){
@@ -9,7 +10,7 @@ async function input(){
  if(!files.length)throw Error('Pass one image or a 10 fps sequence of images')
  for(const [i,f] of files.entries()){
   const {data,info:{width:w,height:h}}=await sharp(f).rotate().resize({width:1080,height:1080,fit:'inside',withoutEnlargement:true}).toColourspace('srgb').ensureAlpha().raw().toBuffer({resolveWithObject:true})
-  const out=net.run(data,w,h,{time:i*.1,cars:args.includes('--cars'),masks:args.includes('--masks')})
+  const out=net.run(data,w,h,{time:i*.1,masks:args.includes('--masks')})
   console.log(JSON.stringify({file:f,width:w,height:h,objects:out.map(({mask,...d})=>({...d,mask32x64:mask&&Buffer.from(mask).toString('base64')}))}))
  }
 }
