@@ -4,10 +4,13 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const read=name=>fs.readFileSync(path.join(root,name))
-const bundle='release/tiny-vision-5k-v20.js'
+const bundle='release/tiny-vision-5k-v21.js'
 const code=read(bundle).toString()
 const TinyVision=require(path.join(root,bundle))
-const model=read('release/vision-5k-v20.bin')
+const model=read('release/vision-5k-v21.bin')
+const pack21=require('../pack21.cjs')
+const expanded=Buffer.from(pack21.expand21(model.subarray(0,-3)))
+const repack=buf=>Buffer.concat([pack21(buf),model.subarray(-3)])
 const [stage,packed,score,detail]=['stage','post','score','detail'].map(k=>read('person/'+k+'.bin'))
 const post=packed.subarray(0,-7)
 const previous=read('release/vision-5k-v13.bin')
@@ -17,20 +20,20 @@ const v13=new Previous(previous)
 assert.equal(post.length,360)
 assert.equal(previous.length,3045)
 assert.ok(model.length>previous.length&&model.length<=5000)
-assert.deepEqual(model.subarray(0,2393),previous.subarray(0,2393))
+assert.deepEqual(expanded.subarray(0,2393),previous.subarray(0,2393))
 assert.deepEqual(Buffer.concat([stage,packed]),read('person/detector.bin'))
-assert.deepEqual(model.subarray(0,2247),Buffer.concat([stage,post]))
+assert.deepEqual(expanded.subarray(0,2247),Buffer.concat([stage,post]))
 assert.equal(legacy.length,3545)
-assert.deepEqual(model.subarray(0,2393),legacy.subarray(0,2393))
-assert.deepEqual(model.subarray(2325,2393),score)
-assert.deepEqual(model.subarray(2393,2943),require('../pack-rank.cjs')(detail,16))
+assert.deepEqual(expanded.subarray(0,2393),legacy.subarray(0,2393))
+assert.deepEqual(expanded.subarray(2325,2393),score)
+assert.deepEqual(expanded.subarray(2393,2943),require('../pack-rank.cjs')(detail,16))
 assert.deepEqual(previous.subarray(3020),legacy.subarray(3020,-500))
 assert.doesNotMatch(code,/CarDetector|Portrait|\bcars\b|HumanMask|contourEvidence|contourRank|\.strength\b/)
 
 // Evaluate the browser branch once without WebAssembly to exercise fallback.
 const expose=Function('module','WebAssembly',code+'\n;return {TinyVision,expandDetector,readWeights}')
 const {TinyVision:Fallback,expandDetector,readWeights}=expose(undefined,undefined)
-const {raw,length}=expandDetector(model)
+const {raw,length}=expandDetector(expanded)
 assert.equal(length,stage.length)
 assert.equal(raw.length,2035)
 assert.deepEqual(expandDetector(stage),{raw,length})
@@ -41,21 +44,28 @@ for(const x of [null,{},new ArrayBuffer(model.length),new Uint16Array(model.leng
                  new Uint8Array(999),new Uint8Array(5001)])
  assert.throws(()=>new TinyVision(x),/Invalid TinyVision weights/)
 for(const n of [0,1,119,120,239,241,359,361]){
- const bad=Buffer.concat([stage,Buffer.alloc(n),model.subarray(2247)])
+ const bad=Buffer.concat([stage,Buffer.alloc(n),expanded.subarray(2247)])
  assert.throws(()=>new TinyVision(bad),/Bad patch weights|Invalid TinyVision weights|exceeds size limit/)
 }
 for(const x of [model.subarray(0,-1),Buffer.concat([model,Buffer.alloc(1)])])
  assert.throws(()=>new TinyVision(x),/Bad patch weights|Invalid TinyVision weights|exceeds size limit/)
-for(const [ix,value,pattern] of [[0,0,/Invalid rANS table/],[2255,0,/Invalid size reference/],[2247,1,/Invalid grid parameters/],[2275,0,/Invalid coverage settings/],[2283,0,/Invalid context settings/],[2284,0,/Invalid context settings/]]){
- const bad=Buffer.from(model)
+const broken=Buffer.from(model)
+broken[4]^=1
+assert.throws(()=>new TinyVision(broken),/Invalid compact checksum/)
+for(const [ix,value,pattern] of [[2255,0,/Invalid size reference/],[2247,1,/Invalid grid parameters/],[2275,0,/Invalid coverage settings/],[2283,0,/Invalid context settings/],[2284,0,/Invalid context settings/]]){
+ const bad=Buffer.from(expanded)
  bad[ix]=value
- assert.throws(()=>new TinyVision(bad),pattern)
+ const rebuilt=repack(bad)
+ // Changing a field may change the encoded size. Test the expanded
+ // validation in all cases using the same runtime constructor.
+ const Inspect=Function('module',code.replace('input.length!==4724','input.length!=='+rebuilt.length)+';return TinyVision')()
+ assert.throws(()=>new Inspect(rebuilt),pattern)
 }
 // Header/length validation does not authenticate arbitrary learned values.
 // A valid threshold byte is accepted and affects only the corresponding field.
-const changed=Buffer.from(model)
+const changed=Buffer.from(expanded)
 changed[length+post.length-2]^=1
-const tuned=new TinyVision(changed)
+const tuned=new TinyVision(repack(changed))
 assert.equal(tuned.person.head.threshold,(changed[length+post.length-2]-128)/100)
 
 // Unaligned slices must decode identically in a browser and in Node.
@@ -64,8 +74,8 @@ assert.equal(b.person.net.wasm,undefined)
 const offset=new Uint8Array(model.length+11).subarray(7,7+model.length)
 offset.set(model)
 const unaligned=new TinyVision(offset)
-assert.deepEqual([...a.person.mix],[...model.subarray(2247,2254)])
-assert.deepEqual([...a.person.calibration],[...model.subarray(2254,2260)])
+assert.deepEqual([...a.person.mix],[...expanded.subarray(2247,2254)])
+assert.deepEqual([...a.person.calibration],[...expanded.subarray(2254,2260)])
 assert.deepEqual([...a.coverage.subarray(0,v13.coverage.length)],[...previous.subarray(2260)])
 for(const net of [a,b,unaligned]){
  for(const obj of [net,net.person,net.person.head]){
@@ -80,9 +90,9 @@ assert.throws(()=>new TinyVision(read('release/vision-3k-v8.bin')),/Invalid Tiny
 assert.equal(a.person.head.units.length,(post.length-120)/60)
 assert.equal(a.person.head.threshold,(post.at(-2)-128)/100)
 // The final patch-head byte is reserved.
-const reserved=Buffer.from(model)
+const reserved=Buffer.from(expanded)
 reserved[length+post.length-1]^=255
-const altered=new TinyVision(reserved)
+const altered=new TinyVision(repack(reserved))
 assert.deepEqual(altered.person.head,a.person.head)
 assert.deepEqual(unaligned.person.head,a.person.head)
 assert.deepEqual(a.person.net.conv,unaligned.person.net.conv)
@@ -181,5 +191,5 @@ assert.equal(last.id,1)
 assert.equal(last.trail.length,20)
 a.reset()
 assert.deepEqual(a.tracker.a,[])
-console.log('OK v20',model.length,'bytes, stage',length,'post',post.length,
+console.log('OK v21',model.length,'bytes, stage',length,'post',post.length,
             a.person.net.wasm?'WASM + JS':'JS fallback','people, fast mode, tracking')

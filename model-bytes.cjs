@@ -4,6 +4,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const fmt=n=>n.toLocaleString('en-US')
 const cap=5000
 function layout(model){
+ // Positions below refer to stored bytes. Compare the components only
+ // after restoring the fixed layout of the original v20 detector.
+ const fixed=Buffer.from(require('./pack21.cjs').expand21(model.subarray(0,-3)))
  const rows=[],totals={weights:0,settings:0,header:0,reserved:0}
  let pos=0
  const add=(label,size,description,kind='weights')=>{
@@ -13,48 +16,48 @@ function layout(model){
   pos+=size
  }
  const settings=(label,size,description)=>add(label,size,description,'settings')
- const check=name=>{
+ const check=(name,end)=>{
   const bytes=fs.readFileSync('person/'+name+'.bin')
-  assert.deepEqual(model.subarray(pos-bytes.length,pos),bytes,name)
+  assert.deepEqual(fixed.subarray(end-bytes.length,end),bytes,name)
  }
- add('圧縮ヘッダー',11,'rANSの頻度表7 Bと初期状態4 B','header')
+ add('圧縮ヘッダー',8,'適応型rANSの初期状態4 B、展開したデータの破損を検出するCRC-32が4 B','header')
  const layers=[1080,1152,1152,1152,384]
- const compressed=[348,405,407,395,131]
+ const compressed=[345,402,391,384,130]
  for(let i=0;i<5;i++){
   add('基本の畳み込み 第'+(i+1)+'層',compressed[i],fmt(layers[i])+'個の3ビット係数。圧縮前は'+layers[i]*3/8+' B')
  }
- add('基本の各層の倍率とバイアス',160,'5層 × 8組 × 4 B。各値は16ビット浮動小数点')
+ add('基本の各層の倍率とバイアス',139,'圧縮前は5層 × 8組 × 4 Bで160 B。各値は16ビット浮動小数点')
  add('基本の出力層',30,'人物スコアと枠の位置・大きさ。4ビット係数40個で20 B、倍率とバイアスで10 B')
- check('stage')
- add('候補の採点',240,'4組 × 60 B。各組は4ビット係数108個と倍率・バイアス・出力係数')
- add('輪郭と色の採点',118,'4ビット係数224個で112 B、倍率などで6 B')
+ check('stage',1887)
+ add('候補の採点',207,'圧縮前は4組 × 60 Bで240 B。各組は4ビット係数108個と倍率・バイアス・出力係数')
+ add('輪郭と色の採点',107,'圧縮前は4ビット係数224個で112 B、倍率などで6 B')
  settings('判定しきい値',1,'基本の検出スコアの下限を調整')
  add('予約領域',1,'未使用の1 Bもファイル容量に算入','reserved')
- settings('候補の統合と補正',13,'統合の設定7 Bとサイズ・高速処理の補正6 B')
- settings('横幅の広い姿勢と遠景',23,'横方向の縮小と下端の補正12 B、遠景の探索11 B')
- settings('拡大・画面端・隣接',42,'拡大14 B、端の補完15 B、複数の走査の照合13 B')
+ settings('候補の統合と補正',12,'圧縮前は統合の設定7 Bとサイズ・高速処理の補正6 B')
+ settings('横幅の広い姿勢と遠景',18,'圧縮前は横方向の縮小と下端の補正12 B、遠景の探索11 B')
+ settings('拡大・画面端・隣接',35,'圧縮前は拡大14 B、端の補完15 B、複数の走査の照合13 B')
  add('画面端と隣り合う人の再判定',68,'8ビット係数48個で48 B、倍率と補正値で20 B')
- check('score')
+ check('score',2393)
  const packRank=require('./pack-rank.cjs')
  const detail=packRank(fs.readFileSync('person/detail.bin'),16)
  add('見逃し候補の再判定',detail.length,'位置関係51個、輪郭448個、色112個の係数を534 Bに圧縮。倍率とバイアス16 B')
- assert.deepEqual(model.subarray(pos-detail.length,pos),detail)
- settings('追加走査の設定',25,'画像の回転、6段階の縮尺、候補の統合など')
- assert.equal(pos,2968)
+ assert.deepEqual(fixed.subarray(2393,2943),detail)
+ settings('追加走査の設定',24,'画像の回転、6段階の縮尺、候補の統合など。圧縮前は25 B')
+ assert.equal(pos,2852)
  const deltaStart=pos
- for(const [name,shared,sizes] of [['追加検出A',3,[161,46]],['追加検出B',2,[314,308,85]]]){
-  add(name+'の圧縮ヘッダー',11,'差分用のrANS頻度表7 Bと初期状態4 B','header')
+ for(const [name,shared,sizes,affine] of [['追加検出A',3,[162,45],41],['追加検出B',2,[305,291,82],65]]){
   for(const [i,size] of sizes.entries()){
    const k=i+shared
-   add(name+' 第'+(k+1)+'層',size,(shared===3?'基本':'追加検出A')+'の第'+(k+1)+'層との重みの差分を圧縮。対象は'+fmt(layers[k])+'個')
+   add(name+' 第'+(k+1)+'層',size,(shared===3?'基本':'追加検出A')+'の第'+(k+1)+'層との重みの差分を圧縮。対象は'+fmt(layers[k])+'個。圧縮前は'+layers[k]*3/8+' B')
   }
-  add(name+'の倍率とバイアス',32*(5-shared),(5-shared)+'層 × 8組 × 4 B')
-  add(name+'の出力層',30,'4ビット係数40個で20 B、倍率とバイアスで10 B')
+  add(name+'の倍率とバイアス',affine,'圧縮前は'+(5-shared)+'層 × 8組 × 4 Bで'+32*(5-shared)+' B')
+  add(name+'の出力層',15,'圧縮前は4ビット係数40個で20 B、倍率とバイアスで10 B')
  }
- assert.equal(pos-deltaStart,1156)
- check('deltas18')
+ assert.equal(pos-deltaStart,1021)
+ check('deltas18',4124)
  const rank=fs.readFileSync('person/rank.bin')
  const head=fs.readFileSync('person/head.bin')
+ let rankOffset=4124
  for(const [label,description,bytes] of [
   ['追加検出Aの再判定','153個の係数',rank.subarray(0,165)],
   ['追加検出Bの再判定','153個の係数',rank.subarray(165)],
@@ -62,20 +65,22 @@ function layout(model){
  ]){
   const data=packRank(bytes)
   add(label,data.length,description+'を'+(data.length-12)+' Bに圧縮。倍率とバイアス12 B')
-  assert.deepEqual(model.subarray(pos-data.length,pos),data,label)
+  assert.deepEqual(fixed.subarray(rankOffset,rankOffset+data.length),data,label)
+  rankOffset+=data.length
  }
- settings('写真と動画の判定設定',18,'探索と統合6 B、頭部の加点3 B、動画の縮尺と範囲4 B、候補の制限5 B')
- settings('近景の頭部と遠景の補正',7,'頭部加点の強さ・開始位置・傾きで3 B、遠景の加点と大きさ・人数の基準で4 B')
+ settings('写真と動画の判定設定',17,'圧縮前は探索と統合6 B、頭部の加点3 B、動画の縮尺と範囲4 B、候補の制限5 B')
+ settings('近景の頭部と遠景の補正',4,'圧縮前は頭部加点の強さ・開始位置・傾きで3 B、遠景の加点と大きさ・人数の基準で4 B')
  add('基本枠の大きさの補正',1,'追加検出A・Bの幅と高さを反映する共通係数')
- check('vote17')
+ check('vote17',4787)
  settings('人が多い写真の遠景探索',4,'人数と縮尺の条件2 B、採用基準と足元の並びへの加点2 B')
  add('遠景候補の再判定',54,'周囲と見た目の45項目と頭部の計46係数で46 B、倍率とバイアスで8 B')
- check('far17')
+ check('far17',4845)
  settings('混雑時の追加検出B',2,'基本検出が3人以上で候補を最大32件に増やす設定です。人数と上限が各1 B')
- settings('追加検出Aの重なり対策',2,'最高得点の枠を残す重なりの基準（IoU 0.47）と、追加時の減点（0.40）が各1 B')
+ settings('追加検出Aの重なり対策',1,'圧縮前は最高得点の枠を残す重なりの基準（IoU 0.47）と、追加時の減点（0.40）が各1 B')
  add('基本枠の再確認用の係数',116,'外見や位置関係55項目、4系統の枠との一致度32項目、A・Bの特徴の平均と差48項目をRice符号で圧縮')
  add('再確認用の倍率とバイアス',8,'32ビット浮動小数点2個で、各4 B')
- settings('再確認の条件',4,'近景の高さ60%、採用基準20%、画面端までの余白2%、保護するスコア1.70を各1 Bで保存')
+ assert.equal(pos,4717)
+ settings('再確認の条件',7,'近景の高さ60%、標準の採用基準20%、画面端までの余白2%、保護するスコア1.70、小さい枠を残す設定の高さ75画素、位置の一致度を加味した平均点の基準−1.00、採用基準30%を各1 Bで保存')
  assert.equal(pos,model.length,'unaccounted or overlapping model bytes')
  assert.ok(pos<=cap)
  return {rows,totals,total:pos}
@@ -85,7 +90,8 @@ function describe(model){
  const groups=[['weights','重み・係数'],['settings','判定設定'],['header','圧縮ヘッダー'],['reserved','予約領域']]
  const summary=groups.map(([k,label])=>label+' '+fmt(totals[k])+' B').join(' ＋ ')
  const notes=[
-  '基本の5層はまとめて圧縮しています。表の各層の容量は、その層の復号時に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。',
+  '先頭4,717 Bは、位置0〜3の初期状態、4〜7のCRC-32、8〜4716の符号列です。展開後の4,973 BをCRC-32で検査します。末尾の位置4717〜4723は、圧縮と検査の対象から外した再確認の設定7 Bです。',
+  '適応型rANSの頻度表は、復号済みの値から逐次更新します。表の容量は各項目の復号時に実際に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。',
   '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。保存する差分の基準は、Aでは基本の重み、BではAの重みです。',
   '追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。見逃し候補、追加検出A・B、頭部と基本枠の再判定用の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の倍率とバイアスは32ビット浮動小数点です。',
   '追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。'
@@ -103,7 +109,7 @@ function describe(model){
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v20.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-v21.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
   position,'',
   '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
@@ -113,7 +119,7 @@ function describe(model){
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v20.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v21.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')

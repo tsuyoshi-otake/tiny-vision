@@ -4,7 +4,7 @@ body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino S
 button, input{font:inherit;cursor:pointer;accent-color:var(--green)}
 button{border-radius:7px;background:transparent;border:1px solid var(--line);padding:9px 16px;font-weight:600;color:inherit}
 button:hover:not(:disabled){border-color:var(--green)}button:disabled{opacity:.36;cursor:default}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dda81f}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dda81f}
 .wrap{max-width:1260px;margin:auto;width:93%}
 header{border-bottom:1px solid var(--line);background:white}
 .bar,.heading,.brand,.actions,.foot,.viewbar,.range,.rowhint,.section-title,.tog label,#player{display:flex;align-items:center;gap:12px}
@@ -27,6 +27,8 @@ h2,h3,p,h1{margin:0}h2{font-size:16px}
 .tog input{appearance:none;margin-left:auto;background:#cad3cf;position:relative;width:36px;height:21px;border-radius:15px}.tog input:checked{background:var(--green)}.tog input:before{content:'';display:block;width:15px;height:15px;position:absolute;left:3px;top:3px;background:white;border-radius:50%}.tog input:checked:before{left:18px}.tog input:disabled{opacity:.5}
 .coverage{grid-column:1/-1;margin-top:6px;padding:6px 0 3px;border-top:1px solid var(--line)}
 .coverage label{font-size:13px}.coverage input{flex-shrink:0}
+#verify{font:inherit;max-width:65%;margin-left:auto;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--green);cursor:pointer}
+#verify:disabled{color:var(--muted);background:#f5f7f4;cursor:default}
 .coverage label:has(:disabled){color:var(--muted);cursor:default}
 .coverage p{font-size:12px;line-height:1.5;color:var(--muted)}
 #playingHint{color:var(--green);font-weight:600}#farHint{margin-top:4px}

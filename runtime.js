@@ -1,8 +1,9 @@
-// v20 retains the v13 detector, then adds two grids and their classifiers.
+// v21 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
- constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==4977)throw Error('Invalid TinyVision weights')
+ constructor(input){
+  if(!(input instanceof Uint8Array)||input.length!==4724)throw Error('Invalid TinyVision weights')
+  const bytes=expand21(input.subarray(0,-3))
   const c=this.coverage=new Uint8Array(785)
   c.set(bytes.subarray(2260,2393))
   c.set(unpackRank(bytes.subarray(2393,2943),611,16),133)
@@ -41,8 +42,8 @@ class TinyVision{
    throw Error('Invalid peak settings')
   const classifier=unpackRank(bytes.subarray(4849,4973),135,8)
   this.verifier=new DataView(classifier.buffer,classifier.byteOffset,143)
-  const guard=this.guard=bytes.subarray(4973,4977)
-  if(!guard[0]||guard[0]>100||!guard[1]||guard[1]>=100||guard[2]>100||guard[3]<70)
+  const guard=this.guard=input.subarray(-7)
+  if(!guard[0]||guard[0]>100||!guard[1]||guard[1]>=100||guard[2]>100||guard[3]<70||guard[4]<24||!guard[5]||!guard[6]||guard[6]>=100)
    throw Error('Invalid verification settings')
   this.tracker=new Tracker()
  }

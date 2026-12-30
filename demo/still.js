@@ -12,8 +12,8 @@ function frameDetector(model){
    cache=new Map()
    lastFrame=revision
   }
-  // Fast playback bypasses this cache. There are only three photo modes.
-  const key=!opts.extended?'basic':opts.verify===false?'extended':'verified'
+  // Fast playback bypasses this cache. Keep each photo mode separate.
+  const key=!opts.extended?'basic':opts.verify===false?'extended':opts.verify==='support'?'support':'verified'
   const limit=Math.min(floor,opts.threshold)
   let saved=cache.get(key)
   const reused=!!saved&&saved.limit<=limit

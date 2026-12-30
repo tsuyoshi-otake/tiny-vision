@@ -121,7 +121,7 @@ function scaleAdditions(model,p,w,h,boxes,verify=true){
  if(!verify)return merged
  const evidence=[...pyramids,local,finePeaks]
  return merged.filter(b=>
-  !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence))
+  !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence,verify==='support'))
 }
 
 // Spend the saved patch shifts on two finer scales in the middle band.

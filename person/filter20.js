@@ -31,12 +31,15 @@ function baseEvidence(model,p,w,h,b,base,pyramids){
  for(let j=0;j<24;j++)x.push(Math.abs(a[j]-c[j]))
  return x
 }
-function keepBase(model,p,w,h,b,base,pyramids){
- const [large,cutoff,edge,score]=model.guard
- // Limit verification to weak interior detections on photos and paused video.
- if(b.score>=score/100||b.h>=large/100*h||
+function keepBase(model,p,w,h,b,base,pyramids,support=false){
+ const [large,standard,edge,score,small,margin,protectedCutoff]=model.guard
+ const cutoff=support?protectedCutoff:standard
+ if((support&&b.h<small)||b.score>=score/100||b.h>=large/100*h||
     Math.min(b.x,w-b.x-b.w)<edge/100*b.w||Math.min(b.y,h-b.y-b.h)<edge/100*b.h)return true
- const x=baseEvidence(model,p,w,h,b,base,pyramids),view=model.verifier
+ const x=baseEvidence(model,p,w,h,b,base,pyramids)
+ // Preserve detections supported by the head or by B and local A.
+ if(support&&(x[0]>=model.config[6]/100||(x[64]+x[72])/2>=-margin/100))return true
+ const view=model.verifier
  let sum=0
  for(let i=0;i<135;i++)sum+=view.getInt8(i)*x[i]
  return sum*view.getFloat32(135,true)+view.getFloat32(139,true)>=Math.log(cutoff/(100-cutoff))

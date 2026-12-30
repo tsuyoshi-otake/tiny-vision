@@ -2,10 +2,10 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v20 | {{bytes}} B</title>
+<title>tiny-vision 5K v21 | {{bytes}} B</title>
 <style>/*CSS*/</style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v20</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">{{bytes}} B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v21</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">{{bytes}} B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -28,8 +28,13 @@
 <p id="playingHint" hidden>再生中はオフです。一時停止すると使えます。</p>
 <p id="farHint">近くの人は頭と肩の輪郭も重視します。人が多い場面では小さな人を拾いやすくします。</p>
 </div>
-<label>誤検出を減らす再確認<input id="verify" type="checkbox" checked aria-describedby="verifyHint"></label>
-<p id="verifyHint">追加検出時に使えます。遠くの人や重なった人を見逃すときはオフにしてください。</p>
+<label for="verify">枠の再確認
+<select id="verify" aria-describedby="verifyHint">
+<option value="standard">標準</option>
+<option value="support">小さい枠を残す</option>
+<option value="off">再確認しない</option>
+</select></label>
+<p id="verifyHint">遠くの人を見逃すときは「小さい枠を残す」を試してください。誤検出が増えることがあります。</p>
 </div></div>
 <div class="range"><label for="threshold">人物検出のしきい値</label><output id="num" for="threshold">0.70</output></div>
 <input type="range" id="threshold" min="-0.4" max="2.5" step=".05" value=".7">

@@ -1,5 +1,5 @@
 const fs=require('fs'),f=p=>fs.readFileSync(p),s=p=>f(p).toString(),b=p=>f(p).toString('base64')
-const detector=['grid','simd','network','compress','rice','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','scale'].map(n=>s('person/'+n+'.js')).join('')
+const detector=['grid','simd','network','compress','compact21','rice','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','scale'].map(n=>s('person/'+n+'.js')).join('')
 fs.writeFileSync('person/detector.js',detector)
 const code=['person/detector.js','track/track.js','runtime.js'].map(s).join('\n')
 // Keep v8's learned parameters. Replace its seven fusion settings and pack
@@ -40,13 +40,16 @@ const compact=Buffer.concat([v13.subarray(0,2393),packRank(detail,16),config])
 const peaks=Buffer.from([3,32,47,40])
 const filter=f('person/filter20.bin')
 if(filter.length!==147)throw Error('Unexpected verification classifier size')
-const model=Buffer.concat([compact,alternate,...packed,extra,vote,Buffer.from([2,4,44,65]),fine,peaks,packRank(filter.subarray(0,143),8),filter.subarray(143)])
-if(model.length>5000||compact.length!==2968||alternate.length!==1156||rank.length!==330||heads.length!==372||
+const expanded=Buffer.concat([compact,alternate,...packed,extra,vote,Buffer.from([2,4,44,65]),fine,peaks,packRank(filter.subarray(0,143),8),filter.subarray(143)])
+// Keep detections with strong head or cross-grid support. Protect small
+// boxes below 75 px. The mean support threshold is -100/100. Use a 30% cutoff in support mode.
+const model=Buffer.concat([require('./pack21.cjs')(expanded),Buffer.from([75,100,30])])
+if(model.length!==4724||model.length>5000||compact.length!==2968||alternate.length!==1156||rank.length!==330||heads.length!==372||
    base.length!==2254||!v13.equals(f('release/vision-5k-v13.bin'))||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v20.js',code)
-fs.writeFileSync('release/vision-5k-v20.bin',model)
+fs.writeFileSync('release/tiny-vision-5k-v21.js',code)
+fs.writeFileSync('release/vision-5k-v21.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
 const pages=process.argv.includes('--pages')
@@ -72,5 +75,5 @@ const page=s('demo/index.html')
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v20.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v21.html',page)
 console.log('HTML',Buffer.byteLength(page))
