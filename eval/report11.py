@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1] / 'results'
+MODELS = ('v8', 'v11', 'v11wide', 'v11plus', 'v11fast', 'v12')
 
 
 def read(name):
@@ -50,6 +51,7 @@ def compare(split, images, models, summary, intervals):
     small = sum(g[3] < r['height']/4 for r in truth for g in r['gt'])
     sample = np.random.default_rng(9).integers(0, images, size=(5000,images))
     labels = ['precision', 'recall', 'F1', 'IoU']
+    baselines = {}
     for name in models:
         result = read(name+'-'+split)
         rows = result['rows']
@@ -63,13 +65,15 @@ def compare(split, images, models, summary, intervals):
         np.testing.assert_allclose(values, [m[k]*100 for k in labels])
         summary.writerow([split,name,images,n,tp,fp,n-tp,small,hits,*values.round(4)])
         draws = metrics(counts[sample].sum(1))
+        baselines[name] = values, draws
         if name == 'v8':
-            reference, baseline = values, draws
-        else:
+            continue
+        for base in (('v8', 'v11plus') if name == 'v12' else ('v8',)):
+            reference, baseline = baselines[base]
             lo, hi = np.percentile(draws-baseline, [2.5,97.5], axis=0)
             for i,label in enumerate(labels):
                 diff = [values[i]-reference[i], lo[i], hi[i]]
-                intervals.writerow([split,name,'v8',label,*np.round(diff,4)])
+                intervals.writerow([split,name,base,label,*np.round(diff,4)])
 
 
 if __name__ == '__main__':
@@ -77,10 +81,10 @@ if __name__ == '__main__':
         summary, intervals = (csv.writer(f,lineterminator='\n') for f in (a,b))
         summary.writerow('split model images n TP FP FN small small_TP precision recall F1 IoU'.split())
         intervals.writerow('split model reference metric delta_pp p025 p975'.split())
-        compare('val8',200,['v8','v11','v11wide','v11plus','v11fast','yolo11'],summary,intervals)
-        compare('check8',300,['v8','v11','v11wide','v11plus','v11fast'],summary,intervals)
+        compare('val8',200,(*MODELS,'yolo11'),summary,intervals)
+        compare('check8',300,MODELS,summary,intervals)
     ids = [r['id'] for r in read('v8-bgtest8')['rows']]
-    for name in ('v8','v11','v11wide','v11plus','v11fast'):
+    for name in MODELS:
         result = read(name+'-bgtest8')
         rows, m = result['rows'], result['metrics']
         assert len(rows) == m['images'] == 150 and [r['id'] for r in rows] == ids

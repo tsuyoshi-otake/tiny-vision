@@ -1,8 +1,8 @@
 const fs = require('node:fs')
 const sharp = require('sharp')
-const TinyVision = require('./release/tiny-vision-3k-v11.js')
+const TinyVision = require('./release/tiny-vision-5k-v12.js')
 
-const model = new TinyVision(fs.readFileSync('release/vision-3k-v11.bin'))
+const model = new TinyVision(fs.readFileSync('release/vision-5k-v12.bin'))
 
 async function main() {
   const { data, info } = await sharp(process.argv[2])

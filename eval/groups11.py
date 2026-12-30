@@ -146,7 +146,7 @@ def main():
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument('--extract', type=Path, metavar='DIR', help='write labels only')
     mode.add_argument('--check', action='store_true', help='verify the existing summary')
-    mode.add_argument('--baseline-only', action='store_true', help='print without v11plus, leave files unchanged')
+    mode.add_argument('--baseline-only', action='store_true', help='print v8 and v11wide only alongside YOLO, leave files unchanged')
     if not __debug__:
         cli.error('Run without -O so all checks execute')
     args = cli.parse_args()
@@ -159,7 +159,7 @@ def main():
         return
     models = ['v8', 'v11wide']
     if not args.baseline_only:
-        models.append('v11plus')
+        models.extend(['v11plus', 'v12'])
     text = summary(truth, labels, models)
     if args.check:
         if SUMMARY.read_text() != text:

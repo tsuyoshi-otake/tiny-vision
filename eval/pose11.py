@@ -16,7 +16,7 @@ from pathlib import Path
 from report11 import ROOT, overlap, read, verify
 
 SIZES = {'val8': 200, 'check8': 300, 'bgtest8': 150}
-MODELS = ('v8', 'v11', 'v11fast', 'v11wide', 'v11wide1.2', 'v11plus', 'v11plus1.2')
+MODELS = ('v8', 'v11', 'v11fast', 'v11wide', 'v11wide1.2', 'v11plus', 'v11plus1.2', 'v12', 'v121.2')
 GROUPS = ('small', 'near', 'seated', 'standing')
 TRUTH = ROOT / 'pose11-boxes.json'
 SUMMARY = ROOT / 'pose11-summary.csv'

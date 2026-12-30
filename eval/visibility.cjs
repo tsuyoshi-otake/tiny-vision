@@ -3,15 +3,20 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads')
 const rows=JSON.parse(fs.readFileSync('results/val8-boxes.json')).slice(0,64)
-const versions=['v11wide','v11plus'],cases=['crop','bar']
+// --v11 replays the original v11.0 vs v11.1 comparison.
+const versions=isMainThread
+ ? (process.argv.includes('--v11')?['v11wide','v11plus']:['v11plus','v12'])
+ : workerData.versions
+const cases=['crop','bar']
 assert.equal(rows.length,64)
 assert.ok(process.env.RGBA,'Set RGBA to the folder of decoded val8 photos')
 
 if(isMainThread){
  const start=performance.now(),results=[]
- const jobs=Math.max(1,Math.min(3,Math.trunc(Number(process.argv[2]))||1))
+ const parallel=process.argv.slice(2).find(arg=>arg!=='--v11')
+ const jobs=Math.max(1,Math.min(3,Math.trunc(Number(parallel))||1))
  for(let j=0;j<jobs;j++){
-  const worker=new Worker(__filename,{workerData:{j,jobs}})
+  const worker=new Worker(__filename,{workerData:{j,jobs,versions}})
   worker.on('message',row=>{
    results.push(row)
    if(results.length%8===0)console.error(results.length,'of',rows.length,'photos',Math.round((performance.now()-start)/1000),'s')
@@ -24,7 +29,7 @@ if(isMainThread){
   for(const k of cases){
    const hits=results.map(row=>row[k].map(u=>u>=.5))
    const count=f=>hits.filter(f).length
-   summary[k]={v11wide:count(([a])=>a),v11plus:count(([,b])=>b),
+   summary[k]={[versions[0]]:count(([a])=>a),[versions[1]]:count(([,b])=>b),
     gained:count(([a,b])=>!a&&b),lost:count(([a,b])=>a&&!b)}
   }
   results.sort((a,b)=>a.index-b.index)

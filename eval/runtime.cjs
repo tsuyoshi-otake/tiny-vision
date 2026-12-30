@@ -1,18 +1,18 @@
-// Run directly with Node. Only the shipped v11 module, binary components and
+// Run directly with Node. Only the shipped v12 module, binary components and
 // small synthetic RGBA buffers are needed. This script never writes a file.
 'use strict'
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const read=name=>fs.readFileSync(path.join(root,name))
-const bundle='release/tiny-vision-3k-v11.js'
+const bundle='release/tiny-vision-5k-v12.js'
 const code=read(bundle).toString()
 const TinyVision=require(path.join(root,bundle))
-const model=read('release/vision-3k-v11.bin')
+const model=read('release/vision-5k-v12.bin')
 const [stage,packed,mask]=['person/stage','person/post','mask/mask'].map(k=>read(k+'.bin'))
 const post=packed.subarray(0,-7),tail=model.subarray(-500)
 assert.equal(post.length,360)
-assert.equal(model.length,2825)
-assert.ok(model.length<=3070)
+assert.equal(model.length,3545)
+assert.ok(model.length<=5000)
 assert.deepEqual(Buffer.concat([stage,packed]),read('person/detector.bin'))
 assert.deepEqual(model.subarray(0,2247),Buffer.concat([stage,post]))
 assert.deepEqual(tail.subarray(0,496),mask)
@@ -29,7 +29,7 @@ assert.throws(()=>readWeights(raw.subarray(1)),/2035/)
 assert.throws(()=>expandDetector(stage.subarray(0,11)),/Truncated detector/)
 assert.throws(()=>expandDetector(stage.subarray(0,-1)),/Truncated weights/)
 for(const x of [null,{},new ArrayBuffer(model.length),new Uint16Array(model.length),
-                 new Uint8Array(999),new Uint8Array(3071)])
+                 new Uint8Array(999),new Uint8Array(5001)])
  assert.throws(()=>new TinyVision(x),/Invalid TinyVision weights/)
 for(const n of [0,1,119,120,239,241,359,361]){
  const bad=Buffer.concat([stage,Buffer.alloc(n),tail])
@@ -150,5 +150,5 @@ assert.equal(last.id,1)
 assert.equal(last.trail.length,20)
 a.reset()
 assert.deepEqual(a.tracker.a,[])
-console.log('OK v11',model.length,'bytes, stage',length,'post',post.length,
+console.log('OK v12',model.length,'bytes, stage',length,'post',post.length,
             a.person.net.wasm?'WASM + JS':'JS fallback','people, masks, fast mode, tracking')

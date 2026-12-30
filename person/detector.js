@@ -721,10 +721,11 @@ function localSupport(box,others,overlap,floor){
  return best
 }
 
-function zoomPeople(net,p,w,h,normal,base,cfg){
+function zoomPeople(net,p,w,h,normal,base,cfg,scans){
  const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
  if(base.length<minimum||w*h>area*10000)return []
  const candidates=zoomView(net,p,w,h,cfg)
+ if(scans)scans.zoom=candidates
  const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
  const add=[]
  for(const {index,...b} of ranked){
@@ -767,10 +768,12 @@ function borderView(net,p,w,h,cfg){
  }))
 }
 
-function borderPeople(net,p,w,h,normal,wide,base,cfg){
+function borderPeople(net,p,w,h,normal,wide,base,cfg,scans){
  const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
  const add=[]
- for(const full of borderView(net,p,w,h,cfg)){
+ const boxes=borderView(net,p,w,h,cfg)
+ if(scans)scans.border=boxes
+ for(const full of boxes){
   const b=clipPerson(full,w,h)
   if(b.h<minH||b.w<minW||b.h<full.h*visibleH/100||b.w<full.w*visibleW/100)continue
   if(Math.min(b.x,b.y,w-b.x-b.w,h-b.y-b.h)>margin||base.some(o=>iou(o,b)>dup/100))continue
@@ -808,15 +811,170 @@ function companions(normal,wide,views,base,w,h,cfg){
 
 function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
  const base=kept.filter(b=>b.score>=.7)
- const extra=zoomPeople(net,p,w,h,normal,base,cfg)
- extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14)))
+ const scans={zoom:[],border:[]}
+ const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
+ const border=extra.length
+ extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
+ const pair=extra.length
  extra.push(...companions(normal,wide,views,base,w,h,cfg.subarray(29)))
+ const learned=cfg.subarray(42)
+ if(learned.length)rankContext(extra,border,pair,normal,wide,views,base,p,w,h,learned.subarray(0,68))
  const accepted=[]
  for(const b of extra.sort((a,b)=>b.score-a.score)){
   if(b.score<.7||accepted.some(a=>iou(a,b)>cfg[8]/100))continue
   accepted.push(b)
  }
+ if(learned.length){
+  const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
+  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695)))
+ }
  return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
+}
+// Joint geometry and cross-view evidence for additional context boxes.
+function extraFeatures(b,kind,normal,wide,views,base,p,W,H){
+ const x=b.x+b.w/2,y=b.y+b.h/2,r=b.w/b.h
+ const edge=Math.min(b.x,W-b.x-b.w)/b.w,hor=Math.min(b.y,H-b.y-b.h)/b.h
+ const out=[+(kind===0),+(kind===1),b.score,Math.min(0,b.score-.7),
+   Math.log(b.h/H),Math.log(b.h/128),Math.log(r/.37),Math.abs(Math.log(r/.37)),
+   Math.abs(x/W-.5),y/H,Math.abs(y/H-.45),Math.min(.4,edge),Math.min(.4,hor),
+   +(edge<.02),+(hor<.02),Math.log1p(base.length)]
+ let cov=0,overlap=0,near=0,feet=0,heads=0,smaller=0,strong=0,contact=0
+ for(const e of base){
+  const z=Math.max(b.h,e.h),dx=Math.abs(x-e.x-e.w/2)/z
+  const dy=(y-e.y-e.h/2)/z,dh=(b.h-e.h)/z
+  const u=iou(b,e),inter=u*(b.w*b.h+e.w*e.h)/(1+u)
+  cov=Math.max(cov,inter/(b.w*b.h));overlap=Math.max(overlap,u)
+  const a=Math.exp(-.5*dx*dx-4*dh*dh)
+  near=Math.max(near,a*Math.exp(-12*dy*dy))
+  feet=Math.max(feet,a*Math.exp(-40*(dy+.5*dh)**2))
+  heads=Math.max(heads,a*Math.exp(-40*(dy-.5*dh)**2))
+  smaller+=e.h<=b.h*1.5
+  if(u>.03)contact=Math.max(contact,e.score)
+  strong=Math.max(strong,e.score)
+ }
+ out.push(cov,overlap,near,feet,heads,Math.log1p(smaller),Math.min(5,strong),Math.min(5,contact))
+ const support=boxes=>{
+  let best=0,score=-2
+  for(const e of boxes){
+   const u=iou(b,e)
+   if(u>best){best=u;score=e.score}
+  }
+  return [best,score*best]
+ }
+ const [a,s]=support(views[0]),[c,t]=support(views[1])
+ out.push(...support(normal),...support(wide),Math.min(a,c),Math.max(a,c),Math.min(s,t),Math.max(s,t))
+ // Small local luminance/gradient measurements divided by the patch contrast.
+ const D=new Float32Array(14*20)
+ for(let j=0,k=0;j<20;j++)for(let i=0;i<14;i++){
+  const u=Math.max(0,Math.min(W-1,Math.floor(x+(i-6.5)*b.w/10)))
+  const v=Math.max(0,Math.min(H-1,Math.floor(y+(j-9.5)*b.h/16)))
+  const l=4*(v*W+u)
+  D[k++]=(p[l]+p[l+1]*2+p[l+2])*.25
+ }
+ const dist=(i,j)=>Math.abs(D[i]-D[j])
+ for(let k=0;k<4;k++){
+  let edge=0,inner=0,sym=0,vert=0
+  for(let j=2+4*k;j<6+4*k;j++){
+   const q=j*14
+   for(let i=2;i<=6;i++){
+    sym+=dist(q+i,q+13-i)
+    inner+=dist(q+i,q+i+1)+dist(q+13-i,q+12-i)
+    vert+=dist(q+i,q+i+14)+dist(q+13-i,q+27-i)
+   }
+   edge+=dist(q+1,q+5)+dist(q+8,q+12)
+  }
+  const norm=200+inner+vert
+  out.push(edge/norm,sym/norm,vert/norm,Math.log(norm/1000))
+ }
+ return out
+}
+// 48 signed int8 coefficients, scale, 3 intercepts, and blending factor.
+function contextScore(features,kind,bytes){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ let sum=0
+ for(let i=0;i<48;i++)sum+=d.getInt8(i)*features[i]
+ const z=sum*d.getFloat32(48,true)+d.getFloat32(52+4*kind,true)
+ return features[2]+d.getFloat32(64,true)*(.7+z-features[2])
+}
+
+function rankContext(extra,border,pair,normal,wide,views,base,p,w,h,bytes){
+ for(let i=border;i<extra.length;i++){
+  const b=extra[i],kind=i<pair?1:2
+  b.score=contextScore(extraFeatures(b,kind,normal,wide,views,base,p,w,h),kind,bytes)
+ }
+}
+// Rotate an anisotropic enlarged crop, then map box centres back to the
+// original frame. Only the photo/paused path pays for this extra pass.
+function detailView(net,p,w,h,config){
+ const sx=config[0]/100,sy=config[1]/100,angle=config[2]/1000
+ const W=Math.floor(w*sx),H=Math.floor(h*sy*(config[3]/100)),sn=Math.sin(angle),cs=Math.cos(angle)
+ const a=new Uint8Array(4*W*H)
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){
+  const u=(x+.5-W/2)/sx,v=(y+.5-H/2)/sy
+  const px=Math.max(0,Math.min(w-1,w/2+cs*u+sn*v-.5)),py=Math.max(0,Math.min(h-1,H/(2*sy)-sn*u+cs*v-.5))
+  const l=px|0,t=py|0,r=Math.min(w-1,l+1),d=Math.min(h-1,t+1)
+  const fx=px-l,fy=py-t
+  for(let c=0;c<3;c++){
+   const v=(1-fy)*((1-fx)*p[4*(t*w+l)+c]+fx*p[4*(t*w+r)+c])+fy*((1-fx)*p[4*(d*w+l)+c]+fx*p[4*(d*w+r)+c])
+   a[i+c]=Math.round(v)
+  }
+  a[i+3]=255
+ }
+ const raw=[],f=integral(a,W,H)
+ for(let i=0;i<6;i++){
+  const s=(config[4+i]+256*config[10+i])/20
+  const g=layer(f,W,H,s,a,0,0)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
+ }
+ return voteRank(net,raw,a,W,H,-config[16]/100,true).map(b=>{
+  const u=(b.x+b.w/2-W/2)/sx,v=(b.y+b.h/2-H/2)/sy
+  return {x:w/2+cs*u+sn*v-b.w/(2*sx),y:H/(2*sy)-sn*u+cs*v-b.h/(2*sy),w:b.w/sx,h:b.h/sy,score:b.score,label:'person'}
+ })
+}
+
+function detailFeatures(p,w,h,b,kind,context){
+ const {normal,wide,views,base}=context
+ const x=extraFeatures(b,kind,normal,wide,views,base,p,w,h)
+ x.push(+(kind===2),+(kind===3),+(kind===4))
+ return x.concat(...patchDescriptor(p,w,h,b))
+}
+
+// Signed 8-bit weights. Geometry, orientations and colour contrasts have
+// different ranges, so each block has its own floating-point scale.
+function detailScore(X,weights){
+ const d=new DataView(weights.buffer,weights.byteOffset,weights.byteLength)
+ let z=d.getFloat32(623,true),i=0
+ for(const [end,at] of [[51,611],[499,615],[611,619]]){
+  let dot=0
+  for(;i<end;i++)dot+=d.getInt8(i)*X[i]
+  z+=dot*d.getFloat32(at,true)
+ }
+ return z
+}
+
+function detailSamples(ctx,scans,config,visit){
+ const {p,w,h,normal,wide,base}=ctx
+ const sources=[scans.detail,normal,wide,scans.border,scans.zoom]
+ for(let k=0;k<sources.length;k++)for(const box of sources[k]){
+  const b=clipPerson(box,w,h)
+  if(b.w<config[17]||b.h<config[18]||b.h<box.h*(config[19]/100)||b.w<box.w*(config[20]/100))continue
+  if((k>0&&box.score< -config[21]/100)||base.some(e=>iou(b,e)>config[22]/100))continue
+  visit(b,detailFeatures(p,w,h,b,k,ctx))
+ }
+}
+
+function recoverPeople(net,ctx,scans,weights,config){
+ const {p,w,h,base}=ctx
+ if(!base.length||w*h>config[24]*10000)return []
+ scans.detail=detailView(net,p,w,h,config)
+ const candidates=[],found=[]
+ detailSamples(ctx,scans,config,(b,X)=>{
+  const z=detailScore(X,weights)+config[23]/100
+  if(z>=0)candidates.push({...b,score:.7+z})
+ })
+ for(const b of candidates.sort((a,b)=>b.score-a.score))
+  if(!found.some(e=>iou(e,b)>config[22]/100))found.push(b)
+ return found
 }
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.

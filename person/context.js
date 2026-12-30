@@ -27,10 +27,11 @@ function localSupport(box,others,overlap,floor){
  return best
 }
 
-function zoomPeople(net,p,w,h,normal,base,cfg){
+function zoomPeople(net,p,w,h,normal,base,cfg,scans){
  const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
  if(base.length<minimum||w*h>area*10000)return []
  const candidates=zoomView(net,p,w,h,cfg)
+ if(scans)scans.zoom=candidates
  const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
  const add=[]
  for(const {index,...b} of ranked){
@@ -73,10 +74,12 @@ function borderView(net,p,w,h,cfg){
  }))
 }
 
-function borderPeople(net,p,w,h,normal,wide,base,cfg){
+function borderPeople(net,p,w,h,normal,wide,base,cfg,scans){
  const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
  const add=[]
- for(const full of borderView(net,p,w,h,cfg)){
+ const boxes=borderView(net,p,w,h,cfg)
+ if(scans)scans.border=boxes
+ for(const full of boxes){
   const b=clipPerson(full,w,h)
   if(b.h<minH||b.w<minW||b.h<full.h*visibleH/100||b.w<full.w*visibleW/100)continue
   if(Math.min(b.x,b.y,w-b.x-b.w,h-b.y-b.h)>margin||base.some(o=>iou(o,b)>dup/100))continue
@@ -114,13 +117,22 @@ function companions(normal,wide,views,base,w,h,cfg){
 
 function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
  const base=kept.filter(b=>b.score>=.7)
- const extra=zoomPeople(net,p,w,h,normal,base,cfg)
- extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14)))
+ const scans={zoom:[],border:[]}
+ const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
+ const border=extra.length
+ extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
+ const pair=extra.length
  extra.push(...companions(normal,wide,views,base,w,h,cfg.subarray(29)))
+ const learned=cfg.subarray(42)
+ if(learned.length)rankContext(extra,border,pair,normal,wide,views,base,p,w,h,learned.subarray(0,68))
  const accepted=[]
  for(const b of extra.sort((a,b)=>b.score-a.score)){
   if(b.score<.7||accepted.some(a=>iou(a,b)>cfg[8]/100))continue
   accepted.push(b)
+ }
+ if(learned.length){
+  const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
+  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695)))
  }
  return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
 }

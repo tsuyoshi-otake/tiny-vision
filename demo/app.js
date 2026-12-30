@@ -5,6 +5,8 @@ $('detectorBytes').textContent=(model.length-500).toLocaleString('en-US')
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true}),over=$('marked'),pen=over.getContext('2d')
 const fg='#bdff69'
 // Remember the photo / paused preference while playback uses the fast path.
+let revision=0,localDetect=null
+const floor=+$('threshold').min
 let extended=$('extended').checked
 let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[]
 // Only one inference may be in flight. A generation change (seek, pause,
@@ -17,9 +19,9 @@ function cancelInference(){
  clearTimeout(debounce)
  epoch++
  if(worker)worker.terminate()
- worker=null;busy=false
+ worker=null;busy=false;localDetect=null
 }
-function finish({boxes,time,ms,width,height}){
+function finish({boxes,time,ms,width,height,reused}){
  busy=false
  if(video?.seeking)return
  if(playing){
@@ -37,16 +39,17 @@ function finish({boxes,time,ms,width,height}){
  last=time===null?boxes:engine.tracker.update(boxes,time)
  if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height,videoTime())
  else render(last)
- $('speed').textContent=Math.round(ms)+' ms / 検出'
+ $('speed').textContent=Math.round(ms)+(reused?' ms / 再表示':' ms / 検出')
 }
 function processFrame(data,opts){
  if(!worker){
   const logic=`
    const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
-   self.onmessage=({data:{frame,opts}})=>{
+   const detect=(${frameDetector.toString()})(tv)
+   self.onmessage=({data:{frame,opts,revision,floor}})=>{
     const t=performance.now(),{width,height}=frame
-    const boxes=tv.run(frame.data,width,height,{...opts,time:null})
-    self.postMessage({boxes,time:opts.time,ms:performance.now()-t,width,height})
+    const result=detect(frame,opts,revision,floor)
+    self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
    }`
   const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
   try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
@@ -62,7 +65,7 @@ function processFrame(data,opts){
  busy=true
  // Playing frames are single-use. The paused frame remains available to
  // the controls, so keep its pixel buffer in the main thread.
- worker.postMessage({frame:data,opts},playing?[data.data.buffer]:[])
+ worker.postMessage({frame:data,opts,revision,floor},playing?[data.data.buffer]:[])
 }
 function infer(data,time){
  const opts={fast:playing,extended:extended&&!playing,masks:$('mask').checked,threshold:+$('threshold').value,time}
@@ -70,8 +73,9 @@ function infer(data,time){
   try{processFrame(data,opts);return}catch{cancelInference();workerFailed=true}
  }
  const t=performance.now(),{width,height}=data
- const boxes=engine.run(data.data,width,height,{...opts,time:null})
- finish({boxes,time,ms:performance.now()-t,width,height})
+ localDetect??=frameDetector(engine)
+ const result=localDetect(data,opts,revision,floor)
+ finish({...result,time,ms:performance.now()-t,width,height})
 }
 function press(id,f){$(id).setAttribute('aria-pressed',String(f))}
 function error(t=''){$('error').textContent=t}
@@ -189,6 +193,7 @@ function take(obj){
  const {width:w,height:h}=canvas
  ctx.drawImage(obj,0,0,w,h)
  frame=ctx.getImageData(0,0,w,h)
+ revision++
  if(video)updateClock()
  predict()
 }
@@ -440,7 +445,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-3k-v11.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v12.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
 function enlarge(on){

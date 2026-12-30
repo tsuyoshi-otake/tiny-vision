@@ -1,12 +1,13 @@
 // Evaluate independently of threshold selection. Unmatched detections overlapping ignored annotations are excluded on COCO.
 const s=require('fs'),sharp=require('sharp'),base=process.env.TEACH||'/tmp/teach'
-const tag=process.argv[2],mode=process.argv[3]||'all'
+const tag=process.argv[2]||'v12',mode=process.argv[3]
 const js=f=>s.readFileSync(f,'utf-8')
 const iou=Function(js('person/grid.js')+';return iou')()
-const {mask,person:det,coverage}=require('./model.cjs')(tag)
+const load=require('./model.cjs'),net=load(tag),{mask}=net
+const {source,options}=load.preset(tag)
 sharp.concurrency(1);sharp.cache(false)
 async function run(set){
- const reuse=tag==='strict'&&process.env.REUSE==='1'?JSON.parse(js('results/v8-'+set+'.json')).rows:null
+ const reuse=tag!==source&&process.env.REUSE==='1'?JSON.parse(js('results/'+source+'-'+set+'.json')).rows:null
  let rows=JSON.parse(js(base+'/eval/'+set+'.json')),res=[]
  for(const r of rows){
   if(res.length%100===0)console.log(tag,set,res.length)
@@ -14,7 +15,7 @@ async function run(set){
   const gt=s.readFileSync(base+'/eval/'+r.key+'.raw')
   if(gt.length!==h*w+2048*r.gt.length)throw Error(r.key)
   if(reuse&&reuse[res.length].key!==r.key)throw Error('inconsistent sample')
-  const boxes=reuse?reuse[res.length].boxes.filter(b=>b[4]>=1.2).map(([x,y,w,h,score])=>({x,y,w,h,score})):det.detect(p,w,h,tag==='strict'?1.2:.7,64,tag==='v11fast',['v11wide','v11plus'].includes(tag)?coverage:null)
+  const boxes=reuse?reuse[res.length].boxes.filter(b=>b[4]>=options.threshold).map(([x,y,w,h,score])=>({x,y,w,h,score})):net.run(p,w,h,{...options,masks:false})
   const m=new Uint8Array(w*h),seen=new Set()
   let fp=0,ignored=0,oracle=0
   for(let b of boxes){
@@ -44,4 +45,8 @@ async function run(set){
  console.log(metrics)
  s.writeFileSync('results/'+tag+'-'+set+'.json',JSON.stringify({metrics,rows:res}))
 }
-;(async()=>{for(let name of (mode==='all'?['check8','val8','penn','shibuya']:[mode]))await run(name)})()
+// The photo replay prepares just these two splits. The optional historical
+// corpora are still available through the explicit 'all' mode.
+const photos=['check8','val8']
+const sets=mode==='all'||(!mode&&source!=='v12')?[...photos,'penn','shibuya']:mode?[mode]:photos
+;(async()=>{for(const name of sets)await run(name)})()
