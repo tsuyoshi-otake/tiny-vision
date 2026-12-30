@@ -21,7 +21,8 @@ class PlaybackOverlay {
    const prior=this.tracks.get(b.id)
    const probe={x:b.x*scaleX,y:b.y*scaleY,w:b.w*scaleX,h:b.h*scaleY}
    const shown=prior?.shown||{x:b.x,y:b.y,w:b.w,h:b.h}
-   next.set(b.id,{box:b,probe,shown,scaleX,scaleY,time,first:!prior,confirmed:b.trail?.length>=2})
+   const target=prior?.target||{...shown}
+   next.set(b.id,{box:b,probe,shown,target,scaleX,scaleY,time,first:!prior,confirmed:b.trail?.length>=2})
   }
   // Allow a single missed reply. Measure from its arrival in media time,
   // not the older frame timestamp used to look up optical flow.
@@ -42,14 +43,25 @@ class PlaybackOverlay {
     continue
    }
    const [dx,dy]=this.motion.offset(t.probe,t.time)
-   const x=box.x+dx/t.scaleX,y=box.y+dy/t.scaleY
+   // Two 30 ms stages lag steady motion by 60 ms. Lead by the measured
+   // optical flow over that interval, at most half the observed offset.
+   const tau=.030
+   const lead=t.first?1:1+2*tau/Math.max(4*tau,time-t.time)
+   const x=box.x+dx*lead/t.scaleX,y=box.y+dy*lead/t.scaleY
    // Converge in media time, independent of screen refresh rate. Snap on
    // discontinuities instead of sweeping an unrelated ID across the frame.
    const jump=Math.abs(x-shown.x)>box.w||Math.abs(y-shown.y)>box.h/2
-   const k=t.first||jump?1:1-Math.exp(-dt/.048)
+   // Exact time step of two cascaded exponential filters for a held
+   // input. Keep the intermediate state across successive detections.
+   const q=dt/tau,e=t.first||jump?0:Math.exp(-q),k=1-e,s=q*e
    t.first=false
-   shown.x+=k*(x-shown.x);shown.y+=k*(y-shown.y)
-   shown.w+=k*(box.w-shown.w);shown.h+=k*(box.h-shown.h)
+   const target=t.target
+   shown.x+=k*(x-shown.x)+s*(target.x-x)
+   shown.y+=k*(y-shown.y)+s*(target.y-y)
+   shown.w+=k*(box.w-shown.w)+s*(target.w-box.w)
+   shown.h+=k*(box.h-shown.h)+s*(target.h-box.h)
+   target.x+=k*(x-target.x);target.y+=k*(y-target.y)
+   target.w+=k*(box.w-target.w);target.h+=k*(box.h-target.h)
    const d={...box,...shown}
    if(missed!=null)d.estimateAlpha=.8*(1-(time-missed)/.2)
    out.push(d)

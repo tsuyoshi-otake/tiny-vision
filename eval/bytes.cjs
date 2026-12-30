@@ -35,6 +35,6 @@ for(const {start,size} of rows){
  assert.ok(html.includes('<small>位置 '+start+end+'</small>'))
  assert.ok(md.includes('| '+start+end+' |'))
 }
-assert.ok(fs.readFileSync('release/tiny-vision-5k-v21.html','utf8').includes(html),'standalone byte table')
+assert.ok(fs.readFileSync('release/tiny-vision-5k-v21.1.html','utf8').includes(html),'standalone byte table')
 assert.ok(fs.readFileSync('README.md','utf8').includes(md),'refresh the README with node model-bytes.cjs')
 console.log('Verified all 40 v21 byte ranges, the recovered v20 prefix and seven guard settings.')

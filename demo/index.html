@@ -2,10 +2,10 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v21 | {{bytes}} B</title>
+<title>tiny-vision 5K v21.1 | {{bytes}} B</title>
 <style>/*CSS*/</style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v21</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">{{bytes}} B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v21.1</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">{{bytes}} B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -44,7 +44,7 @@
 <div id="selection"><div class="section-title"><h2>渋谷スクランブル交差点</h2><span>サンプルを切り替える</span></div>
 <div id="gallery"></div></div>
 <div class="explain">
-<div><h3>緑の枠と人数</h3><p>実線の枠で囲んだ人を数えます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。動画で一時的に見失った人の推定位置は、最長0.2秒間だけ点線で示します。点線の枠は人数に含めません。</p></div>
+<div><h3>緑の枠と人数</h3><p>実線の枠で囲んだ人を数えます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。動画では枠の位置や大きさを滑らかに更新します。一時的に見失った人の推定位置は、最長0.2秒間だけ点線で示します。点線の枠は人数に含めません。</p></div>
 <div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠の位置を補正します。一時停止すると、その場面を再検出します。</p></div>
 </div>
 </section>
