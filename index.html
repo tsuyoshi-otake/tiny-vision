@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 3K v11 | 2,783 B</title>
+<title>tiny-vision 3K v11.1 | 2,825 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -94,7 +94,7 @@ body.expanded{overflow:hidden}
 #credit a{display:inline-block}
 </style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">3K v11</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">2,783 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">3K v11.1</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">2,825 B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -112,11 +112,11 @@ body.expanded{overflow:hidden}
 <label>人物マスク<input id="mask" type="checkbox" checked></label>
 <label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label>
 <div class="coverage">
-<label>座った人や近く・遠くの人も探す<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
+<label>見逃しを減らす追加検出<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
 <div id="coverageInfo">
-<p id="coverageHint">写真や一時停止中の映像を、幅や倍率を変えてもう一度調べます。</p>
+<p id="coverageHint">写真と一時停止中の映像で、座った人や並んだ人、体の一部が隠れた人を探し直します。</p>
 <p id="playingHint" hidden>再生中はオフです。一時停止すると使えます。</p>
-<p id="farHint">遠くの人を追加で探すのは、標準の検出で人が見つかったときだけです。</p>
+<p id="farHint">画面の端も調べます。人が見つかると、遠くの人も探し直します。</p>
 </div>
 </div></div>
 <div class="range"><label for="threshold">人物検出のしきい値</label><output id="num" for="threshold">0.70</output></div>
@@ -128,13 +128,13 @@ body.expanded{overflow:hidden}
 <div id="gallery"></div></div>
 <div class="explain">
 <div><h3>緑の枠とマスク</h3><p>検出した人を枠で囲み、枠内を32×64点に分けて推定した人物の輪郭を重ねます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。</p></div>
-<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠とマスクの位置を補正します。一時停止すると、その場面を再検出します。</p></div>
+<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠とマスクの位置を補正します。一時的に見失った人の推定位置を最長0.2秒間、点線で示します。点線の枠は人数に含めません。一時停止すると、その場面を再検出します。</p></div>
 </div>
 </section>
 <div id="error" role="alert"></div>
-<details><summary>v11の重みの内訳</summary>
+<details><summary>v11.1の重みの内訳</summary>
 <div class="stack"><span>人物検出 <b id="detectorBytes"></b> B</span><span>マスク 500 B</span></div>
-<p>人物検出とマスクの重み・判定設定を合わせて2,783 Bです。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
+<p>人物検出とマスクの重み・判定設定を合わせて2,825 Bです。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
 <p>推論コード、実行時メモリ、画像や動画は容量に含めていません。</p>
 <p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
@@ -803,7 +803,7 @@ function farView(net,p,w,h,base,f,settings){
  return extra
 }
 
-function coverage(net,p,w,h,normal,minH,fast,f,settings){
+function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[]){
  const wide=wideView(net,p,w,h,minH,fast,settings)
  const [rel,overlap,weight,cut,boost,pivot,penalty,weakCut,pad]=settings.subarray(3)
  // Use a fixed reference for cross-view support and suppression. Moving
@@ -824,13 +824,140 @@ function coverage(net,p,w,h,normal,minH,fast,f,settings){
   if(score>b.score)extra.push({...clipPerson(c,w,h,1,c.w*pad/100),score})
  }
  if(minH<=64)extra.push(...farView(net,p,w,h,base,f,settings.subarray(12)))
- const kept=base.slice()
+ let kept=base.slice()
  for(const b of extra.sort((a,b)=>b.score-a.score))
   if(!kept.some(e=>iou(b,e)>overlap/100)&&!normal.some(e=>e.score>b.score&&iou(b,e)>overlap/100))kept.push(b)
+ if(!fast&&minH<=64&&settings.length>23)kept=contextPeople(net,p,w,h,normal,wide,views,kept,settings.subarray(23))
  // Retain original weak hypotheses at lower thresholds unless replaced.
  const additions=kept.slice(base.length)
  for(const b of normal)if(b.score<.7&&!additions.some(e=>e.score>=b.score&&iou(b,e)>overlap/100))kept.push(b)
  return kept.sort((a,b)=>b.score-a.score)
+}
+// A second view near the horizon uses the original weights on a 2x image.
+// Each source pixel is sampled exactly once at an even grid coordinate.
+function zoomView(net,p,w,h,cfg){
+ const [crop,s0,s1,s2,s3]=cfg
+ const W=w*2,H=Math.floor(h*(crop/100))*2
+ const a=new Uint8Array(W*H*4)
+ for(let y=0;y<H;y++){
+  const row=(y>>1)*w,bottom=Math.min(h-1,(y>>1)+1)*w
+  for(let x=0,i=y*W*4;x<W;x++,i+=4){
+   const k=x>>1,l=Math.min(w-1,k+(x&1))
+   const u=4*(row+k),v=4*(row+l),d=y&1?4*(bottom-row):0
+   for(let c=0;c<3;c++)a[i+c]=(p[u+c]+p[v+c]+p[u+d+c]+p[v+d+c]+2)>>2
+   a[i+3]=255
+  }
+ }
+ const f=integral(a,W,H),raw=[]
+ for(const s of [s0/10,s1/10,s2/10,s3/10]){
+  const g=layer(f,W,H,s,a,.5,-.5)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,.5,-.5))
+ }
+ return voteRank(net,raw,a,W,H,-2,true).map(d=>({...d,x:d.x/2,y:d.y/2,w:d.w/2,h:d.h/2}))
+}
+
+function localSupport(box,others,overlap,floor){
+ let best=floor
+ for(const b of others)if(iou(box,b)>overlap/100)best=Math.max(best,b.score)
+ return best
+}
+
+function zoomPeople(net,p,w,h,normal,base,cfg){
+ const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
+ if(base.length<minimum||w*h>area*10000)return []
+ const candidates=zoomView(net,p,w,h,cfg)
+ const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
+ const add=[]
+ for(const {index,...b} of ranked){
+  if(index===undefined||b.h>height||base.some(g=>iou(b,g)>dup/100))continue
+  let peer=-2
+  for(let j=0;j<candidates.length;j++)
+   if(j!==index&&iou(b,candidates[j])<separate/100)peer=Math.max(peer,candidates[j].score)
+  const support=localSupport(b,normal,overlap,-1)
+  b.score+=peerGain/100*Math.min(3,peer)+supportGain/100*(support+1)-cost/100
+  add.push(b)
+ }
+ return add
+}
+
+// Mirror the edge into a small margin so anchors can straddle the frame.
+// Only return the visible intersection. The reflected pixels never enter
+// the mask or tracker, and duplicate reflections are suppressed below.
+function borderView(net,p,w,h,cfg){
+ const [scale,side,top,bottom,anchor]=cfg,factor=scale/100
+ const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)
+ const W=2*x0+Math.round(w*factor),H=y0+Math.round(h*factor*(1+bottom/100))
+ if(W<3||H<anchor)return []
+ const a=new Uint8Array(W*H*4)
+ function idx(t,n){
+  t=t<0?-t-1:t>=n?2*n-1-t:t
+  return Math.min(n-1,Math.max(0,t))
+ }
+ const xs=new Uint32Array(W)
+ for(let x=0;x<W;x++)xs[x]=idx(Math.floor((x-x0+.5)/factor),w)*4
+ for(let y=0,i=0;y<H;y++){
+  const row=idx(Math.floor((y-y0+.5)/factor),h)*w*4
+  for(let x=0;x<W;x++,i+=4){
+   const j=row+xs[x]
+   a[i]=p[j];a[i+1]=p[j+1];a[i+2]=p[j+2];a[i+3]=255
+  }
+ }
+ const raw=net.raw(a,W,H,anchor)
+ return net.combine([voteRank(net,raw,a,W,H,-2.8,true)],H,-Infinity).map(b=>({
+  x:(b.x-x0)/factor,y:(b.y-y0)/factor,w:b.w/factor,h:b.h/factor,score:b.score,label:'person'
+ }))
+}
+
+function borderPeople(net,p,w,h,normal,wide,base,cfg){
+ const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
+ const add=[]
+ for(const full of borderView(net,p,w,h,cfg)){
+  const b=clipPerson(full,w,h)
+  if(b.h<minH||b.w<minW||b.h<full.h*visibleH/100||b.w<full.w*visibleW/100)continue
+  if(Math.min(b.x,b.y,w-b.x-b.w,h-b.y-b.h)>margin||base.some(o=>iou(o,b)>dup/100))continue
+  const evidence=localSupport(b,normal,support,-2)+localSupport(b,wide,support,-2)+localSupport(b,base,3,0)
+  b.score+=gain/100*evidence+.7-cut/100-(base.length?0:isolated/100)
+  add.push(b)
+ }
+ return add
+}
+
+// A second person must have its own observations at both grid offsets.
+// Compare feet and spacing, allowing for a shorter companion. A separate
+// rule checks partially obscured candidates against the wide view.
+function companions(normal,wide,views,base,w,h,cfg){
+ const [overlap,strong,ratio,feet,left,right,agreement,boost,minAgree,gain,bias,dup,support]=cfg
+ const add=[]
+ if(views.length!==2||!base.length)return add
+ for(const b of normal){
+  if(b.score>=.7||base.some(e=>iou(e,b)>dup/100))continue
+  const agreementAt=level=>views.every(v=>v.some(e=>iou(e,b)>=level/100))
+  if(!agreementAt(minAgree))continue
+  const pair=base.some(d=>{
+   if(d.score<strong/100||iou(b,d)>overlap/100)return false
+   const z=Math.max(b.h,d.h),dx=Math.abs(b.x+b.w/2-d.x-d.w/2)/z
+   return Math.min(b.h,d.h)>=ratio/100*z&&Math.abs(b.y+b.h-d.y-d.h)<feet/100*z&&dx>=left/100&&dx<right/100
+  })
+  const candidate=clipPerson(b,w,h)
+  if(candidate.w<=0||candidate.h<=0)continue
+  let score=b.score+gain/100*localSupport(b,wide,support,-2)+bias/100+.7
+  if(pair&&agreementAt(agreement))score=Math.max(score,b.score+boost/100)
+  if(score>=.7)add.push({...candidate,score})
+ }
+ return add
+}
+
+function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
+ const base=kept.filter(b=>b.score>=.7)
+ const extra=zoomPeople(net,p,w,h,normal,base,cfg)
+ extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14)))
+ extra.push(...companions(normal,wide,views,base,w,h,cfg.subarray(29)))
+ const accepted=[]
+ for(const b of extra.sort((a,b)=>b.score-a.score)){
+  if(b.score<.7||accepted.some(a=>iou(a,b)>cfg[8]/100))continue
+  accepted.push(b)
+ }
+ return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
 }
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.
@@ -892,7 +1019,7 @@ class BodyDetector{
   const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
   if(!settings||minH>h)return this.combine(views,h,limit)
   const normal=this.combine(views,h,-Infinity)
-  return coverage(this,p,w,h,normal,minH,fast,f,settings).filter(b=>b.score>=limit)
+  return coverage(this,p,w,h,normal,minH,fast,f,settings,views).filter(b=>b.score>=limit)
  }
  combine(views,h,limit=.7){
   const [,overlap,weight,floor,cut,gain,scale]=this.mix
@@ -1176,11 +1303,12 @@ class Tracker {
 // and four mask settings. All coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==2783)throw Error('Invalid TinyVision weights')
+  if(!(bytes instanceof Uint8Array)||![2783,2825].includes(bytes.length))throw Error('Invalid TinyVision weights')
   this.mask=new HumanMask(bytes.subarray(-500))
   this.coverage=bytes.subarray(2260,-500)
   const c=this.coverage
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
+  if(c.length>23&&(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41]))throw Error('Invalid context settings')
   this.person=new BodyDetector(bytes.subarray(0,2260),this.mask)
   this.tracker=new Tracker()
  }
@@ -1194,7 +1322,7 @@ class TinyVision{
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=TinyVision
 </script>
-<script>const bundle={"pages":true,"model":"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","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
+<script>const bundle={"pages":true,"model":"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","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
 // Bridge an asynchronous detection to the displayed frame. Coordinates are in
 // the small video surface. Cache only translations, never copy an old mask.
 class FrameMotion {
@@ -1322,13 +1450,27 @@ class PlaybackOverlay {
   this.tracks=new Map()
   this.previous=null
  }
- observe(boxes,time,scaleX,scaleY){
+ threshold(score){
+  // Preserve smooth motion for detections that still qualify, but only a
+  // fresh result at this setting can start a new bridge.
+  for(const [id,t] of this.tracks){
+   if(t.missed!=null||t.box.score<score)this.tracks.delete(id)
+   else t.confirmed=false
+  }
+ }
+ observe(boxes,time,scaleX,scaleY,now=time){
   const next=new Map()
   for(const b of boxes){
    const prior=this.tracks.get(b.id)
    const probe={x:b.x*scaleX,y:b.y*scaleY,w:b.w*scaleX,h:b.h*scaleY}
    const shown=prior?.shown||{x:b.x,y:b.y,w:b.w,h:b.h}
-   next.set(b.id,{box:b,probe,shown,scaleX,scaleY,time,first:!prior})
+   next.set(b.id,{box:b,probe,shown,scaleX,scaleY,time,first:!prior,confirmed:b.trail?.length>=2})
+  }
+  // Allow a single missed reply. Measure from its arrival in media time,
+  // not the older frame timestamp used to look up optical flow.
+  for(const [id,t] of this.tracks){
+   if(!t.confirmed||next.has(id))continue
+   next.set(id,{...t,box:{...t.box,mask:undefined},missed:now,confirmed:false})
   }
   this.tracks=next
  }
@@ -1337,7 +1479,11 @@ class PlaybackOverlay {
   this.previous=time
   const out=[]
   for(const t of this.tracks.values()){
-   const {box,shown}=t
+   const {box,shown,missed}=t
+   if(missed!=null&&(time<missed||time>=missed+.2)){
+    this.tracks.delete(box.id)
+    continue
+   }
    const [dx,dy]=this.motion.offset(t.probe,t.time)
    const x=box.x+dx/t.scaleX,y=box.y+dy/t.scaleY
    // Converge in media time, independent of screen refresh rate. Snap on
@@ -1347,7 +1493,9 @@ class PlaybackOverlay {
    t.first=false
    shown.x+=k*(x-shown.x);shown.y+=k*(y-shown.y)
    shown.w+=k*(box.w-shown.w);shown.h+=k*(box.h-shown.h)
-   out.push({...box,...shown})
+   const d={...box,...shown}
+   if(missed!=null)d.estimateAlpha=.8*(1-(time-missed)/.2)
+   out.push(d)
   }
   return out
  }
@@ -1390,7 +1538,7 @@ function finish({boxes,time,ms,width,height}){
   for(const b of boxes){b.x*=sx;b.y*=sy;b.w*=sx;b.h*=sy}
  }
  last=time===null?boxes:engine.tracker.update(boxes,time)
- if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height)
+ if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height,videoTime())
  else render(last)
  $('speed').textContent=Math.round(ms)+' ms / 検出'
 }
@@ -1472,9 +1620,19 @@ function maskSurface(mask){
 function render(res){
  pen.clearRect(0,0,canvas.width,canvas.height)
  if($('mask').checked)for(let d of res)if(d.mask)pen.drawImage(maskSurface(d.mask),d.x,d.y,d.w,d.h)
+ let count=0
  const trail=$('trail').checked
  for(let [i,d] of res.entries()){
   pen.strokeStyle=fg;pen.lineWidth=1.35
+  if(d.estimateAlpha!=null){
+   pen.save()
+   pen.globalAlpha=d.estimateAlpha
+   pen.setLineDash([5,4])
+   pen.strokeRect(d.x,d.y,d.w,d.h)
+   pen.restore()
+   continue
+  }
+  count++
   pen.strokeRect(d.x,d.y,d.w,d.h)
   if(trail&&d.trail?.length>1){
    pen.beginPath()
@@ -1484,7 +1642,7 @@ function render(res){
   }
   badge(d.x,d.y,'P'+String(d.id||i+1).padStart(2,'0'))
  }
- const n=$('person').checked?String(res.length):'–'
+ const n=$('person').checked?String(count):'–'
  if($('people').textContent!==n)$('people').textContent=n
 }
 function videoTime(){return live?performance.now()/1000:video.currentTime}
@@ -1540,6 +1698,7 @@ function take(obj){
 function endPlayback(){
  cancelAnimationFrame(raf)
  if(videoCallback)video?.cancelVideoFrameCallback?.(videoCallback)
+ if(playing){last=[];render(last)}
  videoCallback=0;playing=false;clock=null;lastStamp=null
  cancelInference();overlay.reset()
 }
@@ -1749,15 +1908,26 @@ $('pause').onclick=async()=>{
 }
 $('seek').oninput=()=>{if(video&&Number.isFinite(video.duration))video.currentTime=+$('seek').value*video.duration/1000}
 $('cam').onclick=()=>{if(live){stop();info='カメラ停止中';controls()}else openMedia(null,false,true)}
-for(let n of ['person','mask','threshold'])$(n).oninput=()=>{if(n==='person')clearTracks();predict(n==='threshold'?90:0)}
+$('person').oninput=()=>{clearTracks();predict()}
+$('mask').oninput=()=>predict()
+function changeThreshold(delay=0){
+ if(playing){
+  const score=+$('threshold').value
+  last=last.filter(d=>d.score>=score)
+  overlay.threshold(score)
+  render(overlay.frame(videoTime()))
+ }
+ predict(delay)
+}
+$('threshold').oninput=()=>changeThreshold(90)
 $('extended').oninput=()=>{
  extended=$('extended').checked
  engine.reset()
  predict()
 }
 $('trail').oninput=()=>{if(!playing)render(last)}
-$('restore').onclick=()=>{$('threshold').value=.7;predict()}
-$('strict').onclick=()=>{$('threshold').value=1.2;predict()}
+$('restore').onclick=()=>{$('threshold').value=.7;changeThreshold()}
+$('strict').onclick=()=>{$('threshold').value=1.2;changeThreshold()}
 $('load').onclick=()=>$('pick').click()
 $('pick').onchange=()=>{
  const file=$('pick').files[0]
