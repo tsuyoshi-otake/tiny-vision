@@ -139,17 +139,39 @@ for(let j=0,i=0;j<=256;j++,i+=5){
  sigmoidTable[i+3]=d*(1-6*d)/6
  sigmoidTable[i+4]=d*v*(1-12*d)/24
 }
+function estimateSiLU(x,k){
+ const j=k*5,t=sigmoidTable,r=x-(k-128)/32
+ return x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
+}
 function activate(a,start,end){
- const t=sigmoidTable
- for(let i=start;i<end;i++){
-  const x=a[i]
-  if(Math.abs(x)<=4){
-   const k=(x*32+128.5)|0,r=x-(k-128)/32,j=k*5
-   const y=x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
-   const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
-   if(lo===hi){a[i]=lo;continue}
+ // Overlap independent polynomials. If any rounding is uncertain, process
+ // these four inputs individually with the original per-value guard.
+ let i=start
+ while(i<end){
+  if(i+3<end){
+   const x=a[i],y=a[i+1],z=a[i+2],w=a[i+3]
+   if(Math.abs(x)<=4&&Math.abs(y)<=4&&Math.abs(z)<=4&&Math.abs(w)<=4){
+    const X=estimateSiLU(x,(x*32+128.5)|0),Y=estimateSiLU(y,(y*32+128.5)|0)
+    const Z=estimateSiLU(z,(z*32+128.5)|0),W=estimateSiLU(w,(w*32+128.5)|0)
+    const loX=Math.fround(X*(1-1e-11)),loY=Math.fround(Y*(1-1e-11))
+    const loZ=Math.fround(Z*(1-1e-11)),loW=Math.fround(W*(1-1e-11))
+    if(loX===Math.fround(X*(1+1e-11))&&loY===Math.fround(Y*(1+1e-11))&&
+       loZ===Math.fround(Z*(1+1e-11))&&loW===Math.fround(W*(1+1e-11))){
+     a[i]=loX;a[i+1]=loY;a[i+2]=loZ;a[i+3]=loW
+     i+=4;continue
+    }
+   }
   }
-  a[i]=x/(1+Math.exp(-x))
+  const stop=Math.min(i+4,end)
+  for(;i<stop;i++){
+   const x=a[i]
+   if(Math.abs(x)<=4){
+    const y=estimateSiLU(x,(x*32+128.5)|0)
+    const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
+    if(lo===hi){a[i]=lo;continue}
+   }
+   a[i]=x/(1+Math.exp(-x))
+  }
  }
 }
 class GridNet {
@@ -180,14 +202,18 @@ class GridNet {
  }
  // The two pyramid models have identical first and second convolutions.
  // SIMD and scalar accumulation can round differently, so never mix them.
- pair(grid,other){
+ // Optional third head shares layer three with the first head as well.
+ pair(grid,other,fine){
+  if(fine&&(fine===this||fine===other||other===this||
+      !!fine.wasm!==!!this.wasm||!!this.wasm!==!!other.wasm))
+   return [this.run(grid),other.run(grid),fine.run(grid)]
   if(other===this||!!this.wasm!==!!other.wasm)return [this.run(grid),other.run(grid)]
-  return this.forward(grid.m,grid.U,grid.V,0,other)
+  return this.forward(grid.m,grid.U,grid.V,0,other,fine)
  }
- forward(m,W,H,first,other){
+ forward(m,W,H,first,other,fine){
   this.allocate(W*H*16+128)
   const a=this.a
-  let src=10000,dst=src+this.capacity,second
+  let src=10000,dst=src+this.capacity,second,third
   if(first)a.set(m,src)
   else for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
   for(let layer=first;layer<this.conv.length;layer++){
@@ -211,6 +237,7 @@ class GridNet {
    // Copy only the live Float32 activations into the other workspace
    // before this grid overwrites them. Each branch keeps its own head.
    if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
+   if(layer===2&&fine)third=fine.forward(a.subarray(src,src+W*H*16),W,H,3)
   }
   const out=new Float32Array(W*H*5)
   out.fm=new Float32Array(W*H*12)
@@ -226,6 +253,7 @@ class GridNet {
     out[u*5+j]=s
    }
   }
+  if(fine)return [out,second,third]
   return other?[out,second]:out
  }
 }
@@ -1172,6 +1200,25 @@ function peakVector(p,w,h,b,peak,pyramid,base,compact=false){
  row.push(other,top,above,Math.log1p(near),close,Math.log1p(align),peak.q)
  return compact?row.concat(peak.x):row.concat(peak.x,...patchDescriptor(p,w,h,b))
 }
+// Apply after mergeScale, only to members of the original >=.7 base set.
+// pyramids contains both unfiltered arrays returned by scalePeaks.
+function voteSize(b,pyramids,w,h,overlap,code){
+ let dw=0,dh=0
+ for(const peaks of pyramids){
+  let best,u=0
+  for(const {b:p} of peaks){
+   const v=iou(b,p)
+   if(v>u){best=p;u=v}
+  }
+  if(u>=overlap){
+   dw+=Math.log(best.w/b.w)
+   dh+=Math.log(best.h/b.h)
+  }
+ }
+ // code/128 is the total vote. A missing branch contributes zero change.
+ const width=b.w*Math.exp(code*dw/256),height=b.h*Math.exp(code*dh/256)
+ return clipPerson({...b,x:b.x+(b.w-width)/2,y:b.y+(b.h-height)/2,w:width,h:height},w,h)
+}
 // Reconstruct two branches from the base detector and the packed deltas.
 function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
@@ -1186,12 +1233,14 @@ function alternateGrids(bytes,deltas){
 }
 
 // Both auxiliary classifiers use the same pixels and first two convolutions.
-function scanPyramid(grids,p,w,h,cfg){
- const f=integral(p,w,h),raw=[[],[]]
+function scanPyramid(grids,p,w,h,cfg,fine){
+ const f=integral(p,w,h),raw=[[],[],[]]
+ let levels=0
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
   const g=layer(f,w,h,s,p)
   if(g.U<9||g.V<15)continue
-  const [a,b]=grids[0].pair(g,grids[1])
+  const [a,b,c]=grids[0].pair(g,grids[1],levels++<cfg[27]?fine:null)
+  if(c)raw[2].push(...cells(c,g.U,s,0,0,1,cfg[17]/100))
   raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
   raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
  }
@@ -1229,19 +1278,34 @@ function distanceTerms(c,b,h,count){
  return [c[5]/100+c[18]/100*near,c[21]/100*small*group]
 }
 
+// Reuse the original detector at the finest scales in group photos.
+// The last feature is the same bounded head-and-shoulder score as in A/B.
+function fineScore(x,view,c,head){
+ let sum=0
+ for(let i=0;i<45;i++)sum+=x[i]*view.getInt8(i)
+ sum+=Math.max(0,Math.min(c[7],head-c[6]/100))*view.getInt8(45)
+ return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
+}
+
 function scaleAdditions(model,p,w,h,boxes){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
- const streams=scanPyramid(grids,p,w,h,c),candidates=[]
+ const fine=base.length>=c[26]?person.net:null
+ const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
  for(const [i,raw] of streams.entries()){
   const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
-  const weights=rank[i]
+  if(i<2)pyramids.push(peaks)
   for(const peak of peaks){
    const b=peak.b
    if(base.some(a=>iou(a,b)>=overlap))continue
    const x=peakVector(p,w,h,b,peak,peaks,base,true)
+   if(i===2){
+    const z=fineScore(x,model.fine,c,headLikelihood(p,w,h,b,headWeights))
+    if(z>=0)candidates.push({...b,score:.7+z})
+    continue
+   }
    const [gain,bonus]=distanceTerms(c,b,h,base.length)
-   let z=scaleScore(x,weights)+c[i?16:4]/100+bonus
+   let z=scaleScore(x,rank[i])+c[i?16:4]/100+bonus
    // A hidden head never reduces the score.
    if(z<-gain*c[7])continue
    if(gain){
@@ -1251,7 +1315,9 @@ function scaleAdditions(model,p,w,h,boxes){
    if(z>=0)candidates.push({...b,score:.7+z})
   }
  }
- return mergeScale(boxes,candidates,overlap)
+ const accepted=new Set(base)
+ return mergeScale(boxes,candidates,overlap).map(b=>
+  accepted.has(b)?voteSize(b,pyramids,w,h,overlap,c[25]):b)
 }
 
 // Spend the saved patch shifts on two finer scales in the middle band.

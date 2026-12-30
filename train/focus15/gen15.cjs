@@ -32,6 +32,7 @@ function candidates(file,r,p,boxes,{labels,seen,best}){
  const {width:w,height:h}=r,counts=new Map()
  // The training cache has up to 80 per level. Match the browser's top 60.
  const raw=scan(r,file.tag,file.maxAspect).filter(b=>{
+  if(file.maxCell!=null&&b.s>file.maxCell)return false
   const n=counts.get(b.s)||0
   counts.set(b.s,n+1)
   return n<60
@@ -43,7 +44,7 @@ function candidates(file,r,p,boxes,{labels,seen,best}){
   const context=boxes.filter(a=>iou(b,a)<.36)
   const x=peakVector(p,w,h,b,e,all,context,true)
   assert(x.length===153&&x.every(Number.isFinite))
-  fs.writeSync(file.fd,Buffer.from(Float32Array.from(x).buffer))
+  fs.writeSync(file.fd,Buffer.from((file.precision||Float32Array).from(x).buffer))
   const score=headLikelihood(p,w,h,b,head)
   peaks.push([b.x,b.y,b.w,b.h,b.score,best(b,new Set()),best(b,seen),overlap,score])
  }
@@ -84,3 +85,5 @@ async function generate(cacheFile){
 }
 
 if(require.main===module)generate(process.argv[2]).catch(e=>{console.error(e);process.exitCode=1})
+
+module.exports={label,candidates}

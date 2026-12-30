@@ -65,6 +65,11 @@ function layout(model){
  }
  settings('写真と動画の判定設定',18,'探索と統合6 B、頭部の加点3 B、動画の縮尺と範囲4 B、候補の制限5 B')
  settings('近景の頭部と遠景の補正',7,'頭部加点の強さ・開始位置・傾きで3 B、遠景の加点と大きさ・人数の基準で4 B')
+ add('基本枠の大きさの補正',1,'追加検出A・Bの幅と高さを反映する共通係数')
+ check('vote17')
+ settings('人が多い写真の遠景探索',4,'人数と縮尺の条件2 B、採用基準と足元の並びへの加点2 B')
+ add('遠景候補の再判定',54,'周囲と見た目の45項目と頭部の計46係数で46 B、倍率とバイアスで8 B')
+ check('far17')
  assert.equal(pos,model.length,'unaccounted or overlapping model bytes')
  assert.ok(pos<=cap)
  return {rows,totals,total:pos}
@@ -90,7 +95,7 @@ function describe(model){
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v16.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-v17.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
   '位置はファイル先頭を0とし、両端のバイトを含みます。','',
   '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
@@ -100,7 +105,7 @@ function describe(model){
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v16.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v17.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')

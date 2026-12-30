@@ -12,12 +12,14 @@ function alternateGrids(bytes,deltas){
 }
 
 // Both auxiliary classifiers use the same pixels and first two convolutions.
-function scanPyramid(grids,p,w,h,cfg){
- const f=integral(p,w,h),raw=[[],[]]
+function scanPyramid(grids,p,w,h,cfg,fine){
+ const f=integral(p,w,h),raw=[[],[],[]]
+ let levels=0
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
   const g=layer(f,w,h,s,p)
   if(g.U<9||g.V<15)continue
-  const [a,b]=grids[0].pair(g,grids[1])
+  const [a,b,c]=grids[0].pair(g,grids[1],levels++<cfg[27]?fine:null)
+  if(c)raw[2].push(...cells(c,g.U,s,0,0,1,cfg[17]/100))
   raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
   raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
  }
@@ -55,19 +57,34 @@ function distanceTerms(c,b,h,count){
  return [c[5]/100+c[18]/100*near,c[21]/100*small*group]
 }
 
+// Reuse the original detector at the finest scales in group photos.
+// The last feature is the same bounded head-and-shoulder score as in A/B.
+function fineScore(x,view,c,head){
+ let sum=0
+ for(let i=0;i<45;i++)sum+=x[i]*view.getInt8(i)
+ sum+=Math.max(0,Math.min(c[7],head-c[6]/100))*view.getInt8(45)
+ return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
+}
+
 function scaleAdditions(model,p,w,h,boxes){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
- const streams=scanPyramid(grids,p,w,h,c),candidates=[]
+ const fine=base.length>=c[26]?person.net:null
+ const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
  for(const [i,raw] of streams.entries()){
   const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
-  const weights=rank[i]
+  if(i<2)pyramids.push(peaks)
   for(const peak of peaks){
    const b=peak.b
    if(base.some(a=>iou(a,b)>=overlap))continue
    const x=peakVector(p,w,h,b,peak,peaks,base,true)
+   if(i===2){
+    const z=fineScore(x,model.fine,c,headLikelihood(p,w,h,b,headWeights))
+    if(z>=0)candidates.push({...b,score:.7+z})
+    continue
+   }
    const [gain,bonus]=distanceTerms(c,b,h,base.length)
-   let z=scaleScore(x,weights)+c[i?16:4]/100+bonus
+   let z=scaleScore(x,rank[i])+c[i?16:4]/100+bonus
    // A hidden head never reduces the score.
    if(z<-gain*c[7])continue
    if(gain){
@@ -77,7 +94,9 @@ function scaleAdditions(model,p,w,h,boxes){
    if(z>=0)candidates.push({...b,score:.7+z})
   }
  }
- return mergeScale(boxes,candidates,overlap)
+ const accepted=new Set(base)
+ return mergeScale(boxes,candidates,overlap).map(b=>
+  accepted.has(b)?voteSize(b,pyramids,w,h,overlap,c[25]):b)
 }
 
 // Spend the saved patch shifts on two finer scales in the middle band.

@@ -3,10 +3,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads')
 const rows=JSON.parse(fs.readFileSync('results/val8-boxes.json')).slice(0,64)
-// Keep the original unversioned v12 replay. Use --v16 for v15 vs v16.
+// Keep the original unversioned v12 replay. Use --v17 for v16 vs v17.
 const comparisons={
  '--v11':['v11wide','v11plus'],'--v12':['v11plus','v12'],
- '--v13':['v12','v13'],'--v14':['v13','v14'],'--v15':['v14','v15'],'--v16':['v15','v16'],'--v141.2':['v131.2','v141.2']
+ '--v13':['v12','v13'],'--v14':['v13','v14'],'--v15':['v14','v15'],'--v16':['v15','v16'],'--v17':['v16','v17'],'--v141.2':['v131.2','v141.2']
 }
 const flags=process.argv.slice(2).filter(arg=>arg.startsWith('--'))
 if(isMainThread)assert.ok(flags.length<=1&&flags.every(flag=>Object.hasOwn(comparisons,flag)),'Unknown or conflicting version flags')
@@ -42,7 +42,7 @@ if(isMainThread){
 }else{
  const load=require(path.resolve('eval/model.cjs'))
  // Reuse recorded IoUs only for matching presets, images and transforms.
- const reuse=['v13','v14','v15','v16'].includes(versions[1])
+ const reuse=['v13','v14','v15','v16','v17'].includes(versions[1])
  const previous=reuse?JSON.parse(fs.readFileSync('results/visibility'+versions[0].slice(1)+'.json')):null
  if(previous){
    assert.deepEqual(previous.versions,comparisons['--'+versions[0]])
@@ -66,7 +66,7 @@ if(isMainThread){
      return baseline[kind][1]
     }
     const {source,options}=load.preset(versions[i])
-    const boxes=m.run(p,W,height,['v13','v14','v15','v16'].includes(source)?options:{...options,masks:false})
+    const boxes=m.run(p,W,height,['v13','v14','v15','v16','v17'].includes(source)?options:{...options,masks:false})
     return Math.max(0,...boxes.map(b=>iou(b,target)))
    })
   }

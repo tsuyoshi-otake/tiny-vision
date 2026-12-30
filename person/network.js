@@ -48,17 +48,39 @@ for(let j=0,i=0;j<=256;j++,i+=5){
  sigmoidTable[i+3]=d*(1-6*d)/6
  sigmoidTable[i+4]=d*v*(1-12*d)/24
 }
+function estimateSiLU(x,k){
+ const j=k*5,t=sigmoidTable,r=x-(k-128)/32
+ return x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
+}
 function activate(a,start,end){
- const t=sigmoidTable
- for(let i=start;i<end;i++){
-  const x=a[i]
-  if(Math.abs(x)<=4){
-   const k=(x*32+128.5)|0,r=x-(k-128)/32,j=k*5
-   const y=x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
-   const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
-   if(lo===hi){a[i]=lo;continue}
+ // Overlap independent polynomials. If any rounding is uncertain, process
+ // these four inputs individually with the original per-value guard.
+ let i=start
+ while(i<end){
+  if(i+3<end){
+   const x=a[i],y=a[i+1],z=a[i+2],w=a[i+3]
+   if(Math.abs(x)<=4&&Math.abs(y)<=4&&Math.abs(z)<=4&&Math.abs(w)<=4){
+    const X=estimateSiLU(x,(x*32+128.5)|0),Y=estimateSiLU(y,(y*32+128.5)|0)
+    const Z=estimateSiLU(z,(z*32+128.5)|0),W=estimateSiLU(w,(w*32+128.5)|0)
+    const loX=Math.fround(X*(1-1e-11)),loY=Math.fround(Y*(1-1e-11))
+    const loZ=Math.fround(Z*(1-1e-11)),loW=Math.fround(W*(1-1e-11))
+    if(loX===Math.fround(X*(1+1e-11))&&loY===Math.fround(Y*(1+1e-11))&&
+       loZ===Math.fround(Z*(1+1e-11))&&loW===Math.fround(W*(1+1e-11))){
+     a[i]=loX;a[i+1]=loY;a[i+2]=loZ;a[i+3]=loW
+     i+=4;continue
+    }
+   }
   }
-  a[i]=x/(1+Math.exp(-x))
+  const stop=Math.min(i+4,end)
+  for(;i<stop;i++){
+   const x=a[i]
+   if(Math.abs(x)<=4){
+    const y=estimateSiLU(x,(x*32+128.5)|0)
+    const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
+    if(lo===hi){a[i]=lo;continue}
+   }
+   a[i]=x/(1+Math.exp(-x))
+  }
  }
 }
 class GridNet {
@@ -89,14 +111,18 @@ class GridNet {
  }
  // The two pyramid models have identical first and second convolutions.
  // SIMD and scalar accumulation can round differently, so never mix them.
- pair(grid,other){
+ // Optional third head shares layer three with the first head as well.
+ pair(grid,other,fine){
+  if(fine&&(fine===this||fine===other||other===this||
+      !!fine.wasm!==!!this.wasm||!!this.wasm!==!!other.wasm))
+   return [this.run(grid),other.run(grid),fine.run(grid)]
   if(other===this||!!this.wasm!==!!other.wasm)return [this.run(grid),other.run(grid)]
-  return this.forward(grid.m,grid.U,grid.V,0,other)
+  return this.forward(grid.m,grid.U,grid.V,0,other,fine)
  }
- forward(m,W,H,first,other){
+ forward(m,W,H,first,other,fine){
   this.allocate(W*H*16+128)
   const a=this.a
-  let src=10000,dst=src+this.capacity,second
+  let src=10000,dst=src+this.capacity,second,third
   if(first)a.set(m,src)
   else for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
   for(let layer=first;layer<this.conv.length;layer++){
@@ -120,6 +146,7 @@ class GridNet {
    // Copy only the live Float32 activations into the other workspace
    // before this grid overwrites them. Each branch keeps its own head.
    if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
+   if(layer===2&&fine)third=fine.forward(a.subarray(src,src+W*H*16),W,H,3)
   }
   const out=new Float32Array(W*H*5)
   out.fm=new Float32Array(W*H*12)
@@ -135,6 +162,7 @@ class GridNet {
     out[u*5+j]=s
    }
   }
+  if(fine)return [out,second,third]
   return other?[out,second]:out
  }
 }

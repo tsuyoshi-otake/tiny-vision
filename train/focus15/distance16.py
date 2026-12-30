@@ -8,7 +8,7 @@ from diagnose import ROOT, TAGS, branch, label_groups, match_image, overlap, per
 GROUPS = ('small', 'near', 'seated', 'edge', 'occluded', 'adjacent', 'wrists')
 
 
-def boxes(row, a, b, cfg):
+def boxes(row, a, b, cfg, additional=()):
     base = [[p[k] for k in ('x', 'y', 'w', 'h', 'score')] for p in a['boxes']]
     assert a['boxes'] == b['boxes']
     threshold = cfg[2]/100
@@ -29,6 +29,7 @@ def boxes(row, a, b, cfg):
             z += (cfg[5]/100+cfg[18]/100*near)*head
             if z >= 0:
                 extra.append([*p[:4], .7+z])
+    extra.extend(additional)
     keep = []
     for p in sorted(extra, key=lambda b: -b[4]):
         if all(overlap(p, q) < threshold for q in keep):

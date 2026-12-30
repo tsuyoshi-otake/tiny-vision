@@ -1,7 +1,7 @@
 // Count physical bytes independently by following each rANS decoder.
 'use strict'
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const model=fs.readFileSync('release/vision-5k-v16.bin')
+const model=fs.readFileSync('release/vision-5k-v17.bin')
 const {rows,total,totals}=require('../model-bytes.cjs').layout(model)
 let pos=0,index=0
 function field(size,kind='weights'){
@@ -52,10 +52,13 @@ field(141)
 field(353)
 field(18,'settings')
 field(7,'settings')
+field(1)
+field(4,'settings')
+field(54)
 assert.equal(index,rows.length)
-assert.deepEqual([pos,total,model.length],[4892,4892,4892])
-assert.deepEqual(totals,{weights:4729,settings:129,header:33,reserved:1})
-console.log('Verified all v16 field offsets and sizes including three rANS streams.')
+assert.deepEqual([pos,total,model.length],[4951,4951,4951])
+assert.deepEqual(totals,{weights:4784,settings:133,header:33,reserved:1})
+console.log('Verified all v17 field offsets and sizes including three rANS streams.')
 const {html,md}=require('../model-bytes.cjs').describe(model)
-assert.ok(fs.readFileSync('release/tiny-vision-5k-v16.html','utf8').includes(html),'standalone byte table')
+assert.ok(fs.readFileSync('release/tiny-vision-5k-v17.html','utf8').includes(html),'standalone byte table')
 assert.ok(fs.readFileSync('README.md','utf8').includes(md),'refresh the README with node model-bytes.cjs')
