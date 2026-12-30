@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v13 | 3,045 B</title>
+<title>tiny-vision 5K v14 | 4,834 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -94,7 +94,7 @@ body.expanded{overflow:hidden}
 #credit a{display:inline-block}
 </style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v13</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">3,045 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v14</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">4,834 B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -131,8 +131,8 @@ body.expanded{overflow:hidden}
 </div>
 </section>
 <div id="error" role="alert"></div>
-<details><summary>v13のモデル容量</summary>
-<p>人物検出の重みと判定設定は合わせて <b id="detectorBytes">3,045</b> B です。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
+<details><summary>v14のモデル容量</summary>
+<p>人物検出の重みと判定設定は合わせて <b id="detectorBytes">4,834</b> B です。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
 <p>推論コード、実行時メモリ、画像や動画は容量に含めていません。</p>
 <p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
@@ -1151,6 +1151,172 @@ class BodyDetector{
   return voteRank(this,raw,p,w,h,limit)
  }
 }
+// Gradient descriptor centered on the head, with the shoulder line below.
+// Horizontal reflection shares the same coefficients.
+function headPatch(p,w,h,x,y,scale){
+ const W=30,H=36,n=120,a=new Float32Array(W*H),hist=new Float32Array(n*8)
+ const u=new Int32Array(W)
+ for(let i=0;i<W;i++)u[i]=Math.max(0,Math.min(w-1,Math.floor(x+(i-14.5)*scale/15)))
+ for(let j=0;j<H;j++){
+  const base=w*Math.max(0,Math.min(h-1,Math.floor(y+(j-12)*scale/15)))
+  for(let i=0;i<W;i++){
+   const q=(base+u[i])*4
+   a[j*W+i]=(p[q]+2*p[q+1]+p[q+2])*.25
+  }
+ }
+ for(let j=1;j<H-2;j++)for(let i=1;i<W-2;i++){
+  const z=j*W+i,dx=a[z+1]-a[z-1],dy=a[z+W]-a[z-W],mag=Math.sqrt(dx*dx+dy*dy)
+  if(mag<1)continue
+  const t=Math.atan2(dy,dx)*8/Math.PI+8,k=t|0
+  const cx=(i-1)/3,cy=(j-1)/3,ix=cx|0,iy=cy|0,fx=cx-ix,fy=cy-iy
+  for(let v=0;v<2;v++)for(let b=0;b<2;b++){
+   const q=((iy+v)*10+ix+b)*8,d=mag*(v?fy:1-fy)*(b?fx:1-fx)
+   hist[q+(k&7)]+=d*(1-(t-k))
+   hist[q+((k+1)&7)]+=d*(t-k)
+  }
+ }
+ const norm=new Float32Array(n),pow=new Float32Array(n)
+ for(let i=0;i<8*n;i++)pow[i>>3]+=hist[i]*hist[i]
+ for(let i=0;i<n-11;i++)norm[i]=1/Math.sqrt(1200+pow[i]+pow[i+1]+pow[i+10]+pow[i+11])
+ const out=new Float32Array(360)
+ for(let j=1;j<=10;j++)for(let i=1;i<=8;i++){
+  const q=j*10+i,d=(j-1)*4+(i<5?i-1:8-i)
+  for(let k=0;k<8;k++){
+   const z=hist[8*q+k]
+   out[8*d+(i<5?k:(-k)&7)]+=Math.min(.25,z*norm[q])+Math.min(.25,z*norm[q-1])+Math.min(.25,z*norm[q-10])+Math.min(.25,z*norm[q-11])
+  }
+  out[320+d]+=Math.log1p(pow[q]/1000)
+ }
+ return out
+}
+function headSamples(p,w,h,b,visit){
+ const x=b.x+.5*b.w,z=.12*b.h+.16*b.w,y=b.y+.54*z
+ visit(x,y,z)
+ for(const dx of [-1,1])visit(x+dx*.42*z,y,z)
+ visit(x,y+.36*z,z*1.24)
+ visit(x,y-.22*z,z*.83)
+}
+
+function headLikelihood(p,w,h,b,params){
+ const d=new DataView(params.buffer,params.byteOffset,372)
+ let best=-Infinity
+ headSamples(p,w,h,b,(x,y,s)=>{
+  const f=headPatch(p,w,h,x,y,s)
+  let a=0,t=0
+  for(let i=0;i<320;i++)a+=f[i]*d.getInt8(i)
+  for(let i=320;i<360;i++)t+=f[i]*d.getInt8(i)
+  const z=a*d.getFloat32(360,true)+t*d.getFloat32(364,true)+d.getFloat32(368,true)
+  best=Math.max(best,z)
+ })
+ return best
+}
+// Collect a supplemental proposal for each distinct peak in a full-height scan.
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24){
+ const out=[]
+ for(const d of cluster(raw,w,h)){
+  const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
+  const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
+  if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})
+ }
+ return out
+}
+function peakVector(p,w,h,b,peak,pyramid,base){
+ const context=extraFeatures(b,3,[],[],[[],[]],base,p,w,h)
+ const row=context.slice(2,24).concat(context.slice(32))
+ const x=b.x+b.w/2,y=b.y+b.h/2
+ let other=-8,top=-8,near=0,close=0,align=0,above=0
+ for(const e of pyramid)if(e!==peak){
+  const a=e.b,dy=(y-a.y-a.h/2)/b.h,dx=(x-a.x-a.w/2)/b.h,dh=Math.log(a.h/b.h)
+  const prob=1/(1+Math.exp(-a.score))
+  top=Math.max(top,a.score)
+  if(Math.abs(dx)<.25)above=Math.max(above,prob)
+  if(iou(b,a)>.2){other=Math.max(other,a.score);continue}
+  const sim=prob*Math.exp(-2*dx*dx-4*dh*dh)
+  near+=sim;close=Math.max(close,sim)
+  align+=sim*Math.exp(-30*dy*dy)
+ }
+ row.push(other,top,above,Math.log1p(near),close,Math.log1p(align),peak.q)
+ return row.concat(peak.x,...patchDescriptor(p,w,h,b))
+}
+// The first 3 convolutions use the original grid weights. Only the
+// last 1536 three-bit codes, 16 scale/bias pairs and output head differ.
+function alternateGrid(bytes,tail){
+ const {raw}=expandDetector(bytes)
+ raw.set(tail.subarray(0,576),1269)
+ raw.set(tail.subarray(576,670),1941)
+ return new GridNet(raw)
+}
+
+// One pass on the original pixels. Scales are independent of the main
+// pass so an image with no accepted detection still gets a second look.
+function scanPyramid(grid,p,w,h,cfg){
+ const f=integral(p,w,h),raw=[]
+ for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
+  const g=layer(f,w,h,s,p)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(grid.run(g),g.U,s))
+ }
+ return raw
+}
+
+// Separate int8 scales for context, cluster statistics, gradients and color.
+function scaleScore(x,weights){
+ const view=new DataView(weights.buffer,weights.byteOffset,733)
+ let i=0,z=view.getFloat32(729,true)
+ for(const [end,at] of [[45,713],[153,717],[601,721],[713,725]]){
+  let sum=0
+  for(;i<end;i++)sum+=x[i]*view.getInt8(i)
+  z+=sum*view.getFloat32(at,true)
+ }
+ return z
+}
+
+function mergeScale(base,candidates,overlap){
+ const found=[]
+ for(const b of candidates.sort((a,b)=>b.score-a.score)){
+  if(!found.some(e=>iou(b,e)>=overlap))found.push(b)
+ }
+ // Keep the original weak detections available when lowering the cutoff.
+ return base.filter(b=>b.score>=.7||!found.some(e=>iou(b,e)>=overlap))
+   .concat(found).sort((a,b)=>b.score-a.score)
+}
+
+function scaleAdditions(model,p,w,h,boxes){
+ const {config:c,person,second,rank,headWeights}=model
+ const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
+ const raw=scanPyramid(second,p,w,h,c)
+ const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13])
+ const candidates=[]
+ for(const peak of peaks){
+  const b=peak.b
+  if(base.some(a=>iou(a,b)>=overlap))continue
+  const x=peakVector(p,w,h,b,peak,peaks,base)
+  let z=scaleScore(x,rank)+c[4]/100
+  // A missing head never reduces a person's score. Skip the patch scan
+  // if even the largest possible bonus cannot change the decision.
+  if(z<-(c[5]/100)*c[7])continue
+  if(c[5]){
+   const head=headLikelihood(p,w,h,b,headWeights)
+   z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+  }
+  if(z>=0)candidates.push({...b,score:.7+z})
+ }
+ return mergeScale(boxes,candidates,overlap)
+}
+
+// Spend the saved patch shifts on two finer scales in the middle band.
+// Grid coordinates stay relative to the full frame, including at the edges.
+function smallVideo(net,p,w,h,limit,c){
+ const f=integral(p,w,h),raw=[]
+ for(const s of [c[8]/10,c[9]/10]){
+  if(s>=h/9.6)continue
+  const oy=Math.max(0,Math.floor(c[10]/100*h/s)-5)
+  const end=Math.min(Math.ceil(c[11]/100*h/s)+10,Math.ceil(h/s)+4)
+  const g=layer(f,w,h,s,p,0,oy,0,end-oy)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,0,oy))
+ }
+ raw.push(...net.raw(p,w,h,64,1.18,true,[1,0,0],f))
+ return net.combine([voteRank(net,raw,p,w,h,-1.7,true)],h,limit)
+}
 
 class Tracker {
   constructor(){ this.reset() }
@@ -1212,12 +1378,12 @@ class Tracker {
   }
 }
 
-// v13 contains the person detector and its grid and scoring settings.
+// v14 retains the v13 detector, then adds a shared-weight grid and two classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==3045)throw Error('Invalid TinyVision weights')
-  this.coverage=bytes.subarray(2260)
+  if(!(bytes instanceof Uint8Array)||bytes.length!==4834)throw Error('Invalid TinyVision weights')
+  this.coverage=bytes.subarray(2260,3045)
   const c=this.coverage
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
   if(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41])throw Error('Invalid context settings')
@@ -1234,18 +1400,40 @@ class TinyVision{
      config.subarray(4,10).some((lo,i)=>lo+256*config[i+10]<80))
    throw Error('Invalid detail settings')
   this.person=new BodyDetector(bytes.subarray(0,2260))
+  this.second=alternateGrid(bytes,bytes.subarray(3045,3715))
+  this.rank=bytes.subarray(3715,4448)
+  this.headWeights=bytes.subarray(4448,4820)
+  this.config=bytes.subarray(4820)
+  const v=this.config
+  if(v[0]<25||v[1]<110||!v[2]||v[2]>100||!v[3]||v[3]>120||
+     v[8]<25||v[9]<25||v[10]>=v[11]||v[11]>100||!v[12]||!v[13])
+   throw Error('Invalid scale settings')
+  for(const [data,offset] of [[this.rank,713],[this.headWeights,360]]){
+   const view=new DataView(data.buffer,data.byteOffset,data.length)
+   for(let i=offset;i<data.length;i+=4){
+    const q=view.getFloat32(i,true)
+    if(!Number.isFinite(q)||(i<data.length-4&&q<=0))throw Error('Invalid classifier scale')
+   }
+  }
   this.tracker=new Tracker()
  }
  reset(){this.tracker.reset()}
  run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,extended=!fast}={}){
   if(p.length!==w*h*4||w<1||h<1||!(minHeight>=24))throw Error('Invalid input')
-  const a=people?this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null):[]
+  let a=[]
+  if(people){
+   if(fast&&!extended&&minHeight===64)a=smallVideo(this.person,p,w,h,threshold,this.config)
+   else if(!fast&&extended&&minHeight<=64&&minHeight<=h&&w*h<=this.config[3]*10000){
+    const boxes=this.person.detect(p,w,h,-Infinity,minHeight,false,this.coverage)
+    a=scaleAdditions(this,p,w,h,boxes).filter(b=>b.score>=threshold)
+   }else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
+  }
   return time===null?a:this.tracker.update(a,time)
  }
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=TinyVision
 </script>
-<script>const bundle={"pages":true,"model":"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","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
+<script>const bundle={"pages":true,"model":"QTEYEQoMHEuYJGy7QefmKxBmzdAmFLvamEnS65bT7GKWYNvEo3CKYm/D7AMhMxLd4S4ALJLrxZHlv4a5aBR33HVaOhuGNZIa9hfZgJnR4JfwC9LlBxVT8RgrV14r4Gm4DGwqmoUIhjBTldhuh+ofPC9gXeUP/bV+S500jTKQNUivljMmXUt9fU9AAUEg6nQ20OgMyWxoz15GJm7LFPzFus7yrMque5pqdJSvIGWDJREBKhNOT/JFAnFz501Y6R5KfCmQ1CeRM0OLaYDXJy38UgHf68gXLU5PE2cb1vctH+4L1fcjCsuITODwcXxVistJO6ZM0xFjspqWoU8i1BQq6iP6aiMuNu/hC2BNSO3AlmiS01Sa2lH40/DL1WDJt0no1zQLjr29i6JpAI47uPrnHicvL/oKKcWpmMyEK4S3UlbKQxW7TEmdckhJNTroq6PeCZOKvy6ezaV5uVNOKDJo5hYeASVPOPLxQlKZcCfCqn43o0uauTr7FpCFAQkAuaWgp+Gx95l7ynTBAhie9GIoVcnIhlRlzzTXQ5+7Fzxy+vXIg3N7PSCDI94JIq+co8+mQVd91vfc5xq/qpq7IzoKKys2Mygq+auu8c1KoI2XzV3RCMHk0KGEW1dL2skvjJgeF2082Z2Zpr8aPngk14n7xO38R88CxOH7cTn4d7fW/6qLXceTfiXqe0UBktR4r+xWrTw2+q0xuSv5kuS0l83LlLHA5UuAYvEHzZuoOnjE1wdYavdlVMdqZJ+ndDq88zq3WCyUPljhr4FjaQVZm00x21bohFEOwdVIsMmntbM7PmlMOHL8di4Dg9dFGExZ56CXRbCxRuS/+fBup2iY4vKqJnn5iOe2m+stx5fdbb+baoTxv/ayyXOYV0WmlE1Qg1dSLAIv19iprh11wKqn/W5mqM6yQaBRs9RLsLy/EJjQe0r12cfxwK4oHHsW79d81w6kK9e6Si9ndltFIocu9Edkd0NBrenGJ53CXzMzGdSG/76raVy5qve8uXpePpAvfH98T39n8s7BnLvosJtMM8djCVZqYxUYe0m1KFjuM/Qkb4YLp9na/NwaOOC0o8StrHT897ZJZs2NflQ03HTKj360/OFZyK1E807NkwQZ7HVE90Qbp/ysoBLJ/IZHW47YuX2e7BroPWQizq6ub0WSWHfTeFRdBivjBSwwE5y+BLokzhOgt7bQbL6vurrGkLmKdbLCSJB66Gn7TxN6VM2/HvswYoBYPvvTyNdItEAosWIDnNtBg1J8+0Mu7MIOOHH6Bl64mjnW2w9V1AYuj05YgINKnMLqr/cErarEDoOkphFmBNmv9uHXJEqe3TVeWgD0r6GwRUMEjDTU3LOJSzF9ZjuDwDH6QV/66vJTdwfqtMWv9wRyIDAcuZKQzc614+BlCVZh3YGGQH7paP59VL47ZYq4gY2WkWIKTS6usDUQlO8P7qHxb2zLoEG7dlWs0533p5iOclRHhZYSdT2wqYjLmB+vhga9syP9LlxnwXgfLMzjmGV1XST8J4AxWcizqehRT5GwirKyaV94e17Ib8A5RJOXOfelKBC3RzvkAj04veV6dYbtmhQTwvID2tsJZzvjYTdGzW2yhsnMwWtji360obxOSoRkIULgIECB4C/wiF7kVO+po5s62QRHCiT8wrjGNFYcQgVY9Usu5p5hAzVNHQO/akERJGAVBKs/et8OeKjrwra2fx1EY3c9Gjg+mxAt8hZDGs4MUqeljfsGn4Fz97pVQDYzJDjKrGfY8nmYqj4SX3XM4+Tbe/QoSlqYVYuVlgv/MZA2hkjeAjxHPIP+M/2q6VF0FJhidnsuy4I+lLpAv+vG2pUxtqGAPHRVV9icVUGcXEgZXXteQHQ5uicU+Stt8AbtU6fyk0qbFzm7UQdZAAmXKl6S5diuWU3qsQzZKvOHF6HnDSKCaINX9fNlJgUYO/I9g1JWlEHagKKsxKRTgf/0XAkOKT28eWWVA78sb7zGD4Ol44xd3yZfzWVG5atJIv54kw8iV+egcQCqnqj3tsBCbJFzXcMnXKdp6jrBpSVRksunwJIyhBqovOdbwo+/lvGxUP5kISavc7xZjqykCI906s37gDU8mFJC/Ze0Df+Dr1Qmtttjzdt4qYzCo+PFJu1AFCr4DNzmCk0MTzyk71AvDXZDmUS3DlcLKCHOF4aHlAzAYp/jRPbP/eqMVaClrUSLwddJSBoCtYunUM8BXCg5H/i1R5XhVxPRYblvJDxM2oxtu6GbklvKENgWs4z/eZqpKq2qyycWM9Aog7YrKpC5nSnRuQQqJLRdLJ64CygAMzQt9rlELjK5Ty/5LqQvwLQKLyK3fSy1tDIvv7T9LRU53CzjM/osGa5qLMIrhiycsXUsxDAsLV6xnyuztSArPDZeLWa12CsIPAUsHLLmKEAqiyykLI0qxjJWKgo4GipKszMtXjTCLryt4S45OEcvazTOLM05SC9cNFEvSCkcLVexjA8TIDInBMDXjrEU0ff13zyEXuZVTjxDQJ4A+wD8j/8BH+4tQPz9zsDxVRPS4x/+EgWDT+7UgP9lMg/tdwf4EQzHUhYe/78v8QABAQDw8AEQDwABGiyvOi+9UBT8IB8DEv3/DzIb7v8KDyIAP+9xTzQvcrwzASMz5/8D6wAaAT4IENHx/vAPEf8PAP/xABAAZiwXv409DvESAB/hMRLxADEOAQH/APDfDuARsf3w6r/88QAPO1KIz8GiN5f45N/w4AEPAPEAEAAeEBARWC2prnu+MxAuHRIvDv0P8REQEgFAHTwfEfW47jIBj9OBBxPxgUN3QMVs35sXLSEQ0BARAfEfEOAwEgFBCCwOwGo98h8OE8/y7g/y9RAe4aAgWeENEEES3bD/7iD17jHzESITYCD4PhLN8rH29A4QJaDVBAHvIfAAEO8UQOIf4N8uDr784c8n0fAYASALQ38P3+8M39Ek8h3ntMJt07Tf0wFQNwM04x3TOf6wHg8P8MDtT0QmADx4v3soAihkULlQWB4t0ihEWkEoeBkZKIzIPDwjDz0pVTIiKjdQHjcjRDxLX3gCeFoZFCMZMjc3Dw4cPTIQKCQaAyAZZMge+kESFC1LZC0oMiMcABEPCv/0AO7eEwv44PAVAeKJFNdNCv/8EPX72iUKEhJLNjn8Ndq0DTDWIf5MBX8NEV2ePDJKPMAySizAZX0vwAAAAD/x9xT+/eb/DvkY0fac7ggR8YoezzkM/f4TAfb9Fg4HEQscf/oNwyIAL5U7/zXxKwzx8e81MfX63BboCxoZAwXP6+UYHxwW9uUF9gfjAR0a8hMG7h0eBDMLFfb6Du/RAwz6/dUXF+/d7bcJBe31MhwGx+n39P/gIA7x1+T33tYSIhT80wy6zu8QIH8jGvbp5vDqKDkN/s/yECEK8vj5Ae7+JCL8+wgnEtD9Jfw6AAYY60FBTO3qBfX9AADw5xQC+/j8Cfb4JxSf1uj07ysjy+jqBExf+wX67PT8B/zzIQYXBjwf5wUR9Mz8BA7bDiD41fEHAgHe9SbnBgkjDN0EHBoKH/nKDRse1uYDG9oUJDXh0RMM0wgaMQEC8BomHxk6BOrwJkcYIUYW6N8ILQf899be3wHvGBkJ1/H4DxMR5ijeBQgiMAUJF8rv4Pkx+hH7z/L7Jifv/vf2AyIN8d/tLQcVJfjtytIO2uD7GfLUCcrY4v3+Bvf6Lh8G9hIY9e8N9urH9fvY6PTdDgsj/cb2zOoIKPAE+/c3Fu7f+RYD9jT8zLbxE8jGBwY1MxPymfL/MxYcFeL66BoBDPbr7PIPOP3n8+HP9Qgg9vL/v8v3//gWCxEPCfzf+Pv5DtjuAPLu2O4M/ggDAOTc6tv99O/tE/UABAb13A///P379gB/SNflFw4IAG4i2K4ADAfUA/Tq2gIe9uQcJ/DWHB7s9hdeDPEeBerkIUUDJRwc6+oPRwAHKSr70CUj6QgeFvXQ+P3w+gADAOUhCwfu+QEBJBv+HB8ACfAeDgwHAvTy/SoeC/L/FAjyC26VhjwiknE68vQ2Or3ScsCkyDROfZzE9TJ+AAAAAAEB3AcZLjCgIDd4OPAYSgAcDwH8wmf4kG5d/53BsHHbdvEn+fAkF4wzGXAEwHMcMCbEh28niQPt8v0TLmIJ0IIDOQD4xg3kwf8DCG4LT/47eJ2SJ/H/DpAECAAAbvr0gHHgBv6/+UEmv2EA+H2yAoIHj5AAwe0nThw1UR5cQB3AEXYIkNLkiQ2z05PDweHmQB4owoHUWLBcyxEA6RNikcNqvxOTkhX8KEAEiIIg+nXE9t8j9QlY59DDP5BgEhzAPw9n0BBFCbRC0qLt9uHngoEoRnwDOLIsmCQ05UHkizTtgoQk1wHfzHFkq/F39gHjuucgc0JrQK7lFnoSwJaUeeIDf45EASEIh2EYRxA5RhxEPw4dz//ywBa7x43wT55/eIDgm44n2IQbtnuhgYHfPwQvAH4ceoKQFp4kifL8CYLjxq8Eh4fhAnDkwO9ESgAIUQA/Is+6ZBTp8438kCAhQl1EAKAlSBwcTxL4NnRAbx98cZI/QJDheHLqfdhoP4ysnqMYCpCX1oOq4dGDh80kAbYLiPQmt9oEySEc9Dv4CJYW/XyNqHDcdn0ni6Pdzoz+TwgHAICghSN/OQSQPCJgweXDDyQ8BzYgXxLg2f0/fJCUj5bb9pDjfhK4GeZzR4wHP37U+IH/Bv7j+IEDiIIgAgCyRnzciocwXXKgeBLkhwUTBW4cCnRPsA3AIJ8FPfD8758NMdm8irjbOJw/MYIgNbjUMR4hQA4kQobh+AvEmZ9Az+vDce4sWBAgy3VsSOCb4Tcl9N/fAWgNcaJtBy02te8rqzvnK0uwnSiOIzcsECxnKqYz7ynyN/YpE7PQLGQ0Di4LsdkuVDhdL7o0oyykOSAv9TM4LyQmBy3XsYwPEyAxJgTA95+gE9IX9t8rg1/mVU06RUGdAPsB+xIMAQzpNPT8JgO+9SEm5J5D0Q7u//0cA3/2/CVO+Eez/Pni6EEEAAXY+UToDxoeFRAB/P4ABvn84xUPGwEG/goND/cQCP/u/e4QH/nzDAf8B/v7/PXQu+L8DQoHAvv4HuL5sBvqAALvB/9NEAOBM+QABOkpCfbuHdYABg0FDh8JAQn//O/7AQUJAQf9+wINAA74/QYN+fwA+lg59+Gu8gBCOATq58Xs7RQqKx352ggYKw8hMBbBGjQlJjjjF+jn5zbdu50PJfLF0z0l7QP5GwlJGjAiEwUBIEL8Cesp/PK769WirSgzB9yyGca7wwErPDoiLafSjMoHaxsT3tUabR8J2QPqKiUo/sr3DQk4KCELuxb3xBv8IENe+d4LBvcZKfnT9wkIAQoW+d8Y9fPI3fPgEgbI0ukIS0Lb8On958/a5NLp9QQGDOGuLQW+q+PyHSwsT+O+qNgwCeIL6TY83O/WoMEqQQfoEMUHDjbssP04GBf3F8i960EyIkgwTBTZxeTxJVk3HuQFCjlYaBS14uw6GhYMl6q9Hh/vDhENAOvkxfliU+Pr7NfDQz4cw6Xr3Bw598mMl4GsCbgQChU/Rl4Jsuk8CR0pItvc5wviygLmw+vR6snG0d//6lc6IBEzEhWw/RYfDR0J5JPU9AoQD0HX27nV5eDDBO0BQEMQ5Of28dYKT/zWAw3ZuhMlAwoB+7jV4tkxGzAQ/vQPCCn1Dxzt1RUzMO3Z6OXY9CnuBOSjqgQzcjMD/ikJ7RsP/AgMA/jY+gEI9/3YGugSC+Tx29sG2+8RJ//f8AJdYSYwCRjtD2I4zgING/T9DRDm2N/3Cr8d/eYDACT/ujde/v0UGfGeCHkYFhT7+tIiRAn7CyH48E02JgYnR//dCCEC4Q8t/csKGObb/CIG8RAADtIFDQIaCukVAB8y8ENSH8fnFSX0fzn53OD6EugySpVJPDFdGjyewsA4N4GTOIp4oMAnNg4d8R+s4RMURgzsHpjovQ1aJP7Zq8edBSUcLBjQ3hEvBOsB9rzmFPAk/cL318oRJULt/LXD3qj6ZCsWFPuoCRzLHCYj7gVFHvDwJNz0DkIyEiv/LO4aFUFSQj8oAQ3f6djVXvPzDQzUs9wh0BQucirZHuQtRT9kZw5L8nJif7/FCQkV8O4W4a0DAAHzAv312eDxAulZHSIiIQUJOX9x3ccvCCjh6fvDsDj47Nj0A+D11gDj+RsFCwYhKx48dh/Qt0Ee5THi/97ZF/Dk1PzdC78T9OgqHh3l+BHgJtU26QLxLfwC8/Lz3uUF6t/YE/z41AED0Q/l/RYOFfHrYAjVCv77E9oNCfci7B/oBSnvFg4DARMD8izv8d0B4fXyBtwM4EoEDAky3fXFNu0R8z7f7+T749nnDQApBR3+5AoWEf0mEki/IT5/NNzjVcztxuNH/BruQvM+H0HT/S7cJxH8Bs0VKuQPCSjcuhw7Dj0NOuTcl8AgfyR4QRRQAioyH0UFGA==","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
 // Bridge an asynchronous detection to the displayed frame. Coordinates are in
 // the small video surface. Cache only translations between sampled frames.
 class FrameMotion {
@@ -1881,7 +2069,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v13.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v14.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
 function enlarge(on){
