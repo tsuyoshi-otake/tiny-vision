@@ -53,7 +53,8 @@ def report():
                                  ('v19', 'v18'), ('v191.2', 'v181.2'),
                                  ('v20', 'v19'), ('v201.2', 'v191.2'),
                                  ('v21', 'v20'), ('v211.2', 'v201.2'), ('v21support', 'v21'),
-                                 ('v22', 'v21'), ('v22support', 'v21support'), ('v22off', 'v19')]:
+                                 ('v22', 'v21'), ('v22support', 'v21support'), ('v22off', 'v19'),
+                                 ('v23', 'v22'), ('v23fast', 'v22fast')]:
             rng = np.random.default_rng(9)
             combined = draws = 0
             for split in ['val8','check8']:

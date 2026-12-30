@@ -3,11 +3,11 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads')
 const rows=JSON.parse(fs.readFileSync('results/val8-boxes.json')).slice(0,64)
-// Keep the original unversioned v12 replay. Use --v22 for v21 vs v22.
+// Keep the original unversioned v12 replay. Use --v23 for v22 vs v23.
 const comparisons={
  '--v11':['v11wide','v11plus'],'--v12':['v11plus','v12'],
  '--v13':['v12','v13'],'--v14':['v13','v14'],'--v15':['v14','v15'],'--v16':['v15','v16'],'--v17':['v16','v17'],'--v18':['v17','v18'],'--v19':['v18','v19'],'--v20':['v19','v20'],'--v21':['v20','v21'],
- '--v21support':['v20','v21support'],'--v22':['v21','v22'],'--v22support':['v21support','v22support'],
+ '--v21support':['v20','v21support'],'--v22':['v21','v22'],'--v22support':['v21support','v22support'],'--v23':['v22','v23'],
  '--v141.2':['v131.2','v141.2']
 }
 const flags=process.argv.slice(2).filter(arg=>arg.startsWith('--'))
@@ -44,7 +44,7 @@ if(isMainThread){
 }else{
  const load=require(path.resolve('eval/model.cjs'))
  // Reuse recorded IoUs only for matching presets, images and transforms.
- const reuse=['v13','v14','v15','v16','v17','v18','v19','v20','v21','v21support','v22','v22support'].includes(versions[1])
+ const reuse=['v13','v14','v15','v16','v17','v18','v19','v20','v21','v21support','v22','v22support','v23'].includes(versions[1])
  const previous=reuse?JSON.parse(fs.readFileSync('results/visibility'+versions[0].slice(1)+'.json')):null
  if(previous){
    assert.deepEqual(previous.versions,comparisons['--'+versions[0]])
@@ -68,7 +68,7 @@ if(isMainThread){
      return baseline[kind][1]
     }
     const {source,options}=load.preset(versions[i])
-    const boxes=m.run(p,W,height,['v13','v14','v15','v16','v17','v18','v19','v20','v21','v22'].includes(source)?options:{...options,masks:false})
+    const boxes=m.run(p,W,height,['v13','v14','v15','v16','v17','v18','v19','v20','v21','v22','v23'].includes(source)?options:{...options,masks:false})
     return Math.max(0,...boxes.map(b=>iou(b,target)))
    })
   }

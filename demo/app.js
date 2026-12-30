@@ -89,7 +89,7 @@ function processFrame(data,opts){
 function infer(data,time){
  const mode=$('verify').value
  const verify=mode==='support'?'support':mode!=='off'
- const opts={fast:playing,extended:extended&&!playing,verify,threshold:+$('threshold').value,time}
+ const opts={fast:playing,crowds:!$('light').checked,extended:extended&&!playing,verify,threshold:+$('threshold').value,time}
  if(!workerFailed){
   try{processFrame(data,opts);return}catch{
    cancelInference()
@@ -107,6 +107,8 @@ function error(t=''){$('error').textContent=t}
 function controls(){
  $('skip').hidden=$('restart').hidden=!video||!sample?.video
  const people=$('person').checked
+ $('lightRow').hidden=!video
+ $('light').disabled=!people||!video
  $('trail').disabled=!people||!video
  $('extended').disabled=!people||playing
  $('extended').checked=extended&&!playing
@@ -506,6 +508,7 @@ $('verify').oninput=()=>{
  engine.reset()
  predict()
 }
+$('light').oninput=()=>{if(playing){clearTracks();predict()}}
 $('trail').oninput=()=>{if(!playing)render(last)}
 $('restore').onclick=()=>{$('threshold').value=.7;changeThreshold()}
 $('strict').onclick=()=>{$('threshold').value=1.2;changeThreshold()}
@@ -524,7 +527,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v22.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v23.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('byte-link').onclick=()=>{$('model-size').open=true}
 if(location.hash==='#model-size')$('model-size').open=true

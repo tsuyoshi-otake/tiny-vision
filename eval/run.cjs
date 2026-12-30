@@ -1,11 +1,11 @@
 // Evaluate independently of threshold selection. Unmatched detections overlapping ignored annotations are excluded on COCO.
 const s=require('fs'),sharp=require('sharp'),base=process.env.TEACH||'/tmp/teach'
-const tag=process.argv[2]||'v22',mode=process.argv[3]
+const tag=process.argv[2]||'v23',mode=process.argv[3]
 const js=f=>s.readFileSync(f,'utf-8')
 const iou=Function(js('person/grid.js')+';return iou')()
 const load=require('./model.cjs'),net=load(tag)
 const {source,options}=load.preset(tag)
-const mask=['v13','v14','v15','v16','v17','v18','v19','v20','v21','v22'].includes(source)?null:net.mask
+const mask=['v13','v14','v15','v16','v17','v18','v19','v20','v21','v22','v23'].includes(source)?null:net.mask
 sharp.concurrency(1);sharp.cache(false)
 async function run(set){
  const reuse=tag!==source&&options.threshold===1.2&&process.env.REUSE==='1'?JSON.parse(js('results/'+source+'-'+set+'.json')).rows:null
@@ -51,5 +51,5 @@ async function run(set){
 // The photo replay prepares just these two splits. The optional historical
 // corpora are still available through the explicit 'all' mode.
 const photos=['check8','val8']
-const sets=mode==='all'||(!mode&&!['v12','v13','v14','v15','v16','v17','v18','v19','v20','v21','v22'].includes(source))?[...photos,'penn','shibuya']:mode?[mode]:photos
+const sets=mode==='all'||(!mode&&!['v12','v13','v14','v15','v16','v17','v18','v19','v20','v21','v22','v23'].includes(source))?[...photos,'penn','shibuya']:mode?[mode]:photos
 ;(async()=>{for(const name of sets)await run(name)})()

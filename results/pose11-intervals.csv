@@ -149,3 +149,13 @@ v22off,v19,small_recall,3,0,0.406,0.0,1.0819
 v22off,v19,near_recall,0,0,0.0,0.0,0.0
 v22off,v19,seated_recall,1,0,0.813,0.0,2.7591
 v22off,v19,standing_recall,2,0,0.2646,0.0,0.672
+v23,v22,F1,,,0.3785,0.035,0.7415
+v23,v22,small_recall,10,0,1.3532,0.5864,2.2009
+v23,v22,near_recall,0,0,0.0,0.0,0.0
+v23,v22,seated_recall,0,1,-0.813,-2.6787,0.0
+v23,v22,standing_recall,0,2,-0.2646,-0.6711,0.0
+v23fast,v22fast,F1,,,0.6805,0.3123,1.0816
+v23fast,v22fast,small_recall,5,0,0.6766,0.1416,1.2937
+v23fast,v22fast,near_recall,2,0,0.6667,0.0,1.6502
+v23fast,v22fast,seated_recall,1,0,0.813,0.0,2.5868
+v23fast,v22fast,standing_recall,3,0,0.3968,0.0,0.9138

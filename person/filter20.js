@@ -33,12 +33,15 @@ function baseEvidence(model,p,w,h,b,base,pyramids){
 }
 function keepBase(model,p,w,h,b,base,pyramids,support=false){
  const [large,standard,edge,score,small,margin,protectedCutoff]=model.guard
- const cutoff=support?protectedCutoff:standard
  if((support&&b.h<small)||b.score>=score/100||b.h>=large/100*h||
     Math.min(b.x,w-b.x-b.w)<edge/100*b.w||Math.min(b.y,h-b.y-b.h)<edge/100*b.h)return true
  const x=baseEvidence(model,p,w,h,b,base,pyramids)
  // Preserve detections supported by the head or by B and local A.
- if(support&&(x[0]>=model.config[6]/100||(x[64]+x[72])/2>=-margin/100))return true
+ const supported=x[0]>=model.config[6]/100||(x[64]+x[72])/2>=-margin/100
+ if(support&&supported)return true
+ // For uncorroborated boxes use the same cutoff as the extra check
+ // for small figures. The original protections above still apply.
+ const cutoff=support?protectedCutoff:b.h>=small&&!supported?model.scene[1]:standard
  const view=model.verifier
  let sum=0
  for(let i=0;i<135;i++)sum+=view.getInt8(i)*x[i]

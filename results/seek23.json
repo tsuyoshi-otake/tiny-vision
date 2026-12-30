@@ -1,0 +1,145 @@
+{
+  "sha256": "813ad6153f0d1296918e86ea17f105261a05b5f21447d0f51f3bd9e4c5531c11",
+  "browser": "156.0.8078.79",
+  "requests": [
+    "init.mp4",
+    "view00.m4s",
+    "view01.m4s",
+    "view02.m4s",
+    "view05.m4s",
+    "view06.m4s",
+    "view07.m4s",
+    "view10.m4s",
+    "view04.m4s"
+  ],
+  "states": [
+    [
+      "start",
+      {
+        "t": 0.3139,
+        "duration": 66,
+        "ready": 4,
+        "source": "blob",
+        "buffers": [
+          [
+            0,
+            18
+          ]
+        ]
+      }
+    ],
+    [
+      "second scene",
+      {
+        "t": 32.049999,
+        "duration": 66,
+        "ready": 4,
+        "source": "blob",
+        "buffers": [
+          [
+            0,
+            18
+          ],
+          [
+            30,
+            42
+          ]
+        ]
+      }
+    ],
+    [
+      "last",
+      {
+        "t": 65.3194,
+        "duration": 66,
+        "ready": 4,
+        "source": "blob",
+        "buffers": [
+          [
+            0,
+            18
+          ],
+          [
+            30,
+            48
+          ],
+          [
+            60,
+            66
+          ]
+        ]
+      }
+    ],
+    [
+      "loop",
+      {
+        "t": 0.1246,
+        "duration": 66,
+        "ready": 4,
+        "source": "blob",
+        "buffers": [
+          [
+            0,
+            18
+          ],
+          [
+            30,
+            48
+          ],
+          [
+            60,
+            66
+          ]
+        ]
+      }
+    ],
+    [
+      "gap",
+      {
+        "t": 24.4749,
+        "duration": 66,
+        "ready": 4,
+        "source": "blob",
+        "buffers": [
+          [
+            0,
+            18
+          ],
+          [
+            24,
+            48
+          ],
+          [
+            60,
+            66
+          ]
+        ]
+      }
+    ],
+    [
+      "restart",
+      {
+        "t": 0.1133,
+        "duration": 66,
+        "ready": 4,
+        "source": "blob",
+        "buffers": [
+          [
+            0,
+            18
+          ],
+          [
+            24,
+            48
+          ],
+          [
+            60,
+            66
+          ]
+        ]
+      }
+    ]
+  ],
+  "before": 33.293,
+  "after": 11.808
+}

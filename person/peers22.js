@@ -33,31 +33,34 @@ function peerVector22(model,p,w,h,q,base,evidence,rawDetail,bytes){
  return v
 }
 
-function peerScore22(bytes,v,box,count){
+function peerScore22(bytes,v,box,count,scene=null){
  const [size,margin,minimum,small,large,blend]=bytes.subarray(92)
+ if(scene&&(box.h>=size||count<scene[0]))return -Infinity
  if(box.h>=size&&count<minimum)return -Infinity
  const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
  let s=0
  for(let j=0;j<84;j++)s+=v[j]*d.getInt8(j)
- const threshold=box.h<size?small:large
+ const threshold=scene?scene[1]:box.h<size?small:large
  const z=s*d.getFloat32(84,true)+d.getFloat32(88,true)-Math.log(threshold/(100-threshold))
  if(box.h>=size)return z
  const raw=box.score+margin/100
- return raw+blend/100*Math.max(0,z-raw)
+ // Standard requires support from both the candidate and the other grids.
+ return raw+blend/100*(scene?z-raw:Math.max(0,z-raw))
 }
 
 // Call with the four pyramids and merged boxes BEFORE keepBase.
 // Return additions only. The scores of all prior detections stay fixed.
-function peers22(model,p,w,h,base,evidence,rawDetail,merged,bytes){
+function peers22(model,p,w,h,base,evidence,rawDetail,merged,bytes,scene=null){
  if(bytes.length!==102)throw Error('Invalid peer model')
  const c=model.config,limit=c[2]/100,kept=merged.filter(b=>b.score>=.7)
  const candidates=[],found=[]
  for(const b of rawDetail){
   const q=clipPerson(b,w,h)
+  if(scene&&q.h>=bytes[92])continue
   if(q.w<c[12]||q.h<c[13]||q.h>=bytes[92]&&base.length<bytes[94])continue
   if(base.some(a=>iou(q,a)>=limit)||kept.some(a=>iou(q,a)>=limit))continue
   const v=peerVector22(model,p,w,h,q,base,evidence,rawDetail,bytes)
-  const z=peerScore22(bytes,v,q,base.length)
+  const z=peerScore22(bytes,v,q,base.length,scene)
   if(z>=0)candidates.push({...q,score:.7+z})
  }
  for(const q of candidates.sort((a,b)=>b.score-a.score))

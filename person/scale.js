@@ -127,25 +127,65 @@ function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
  }
  if(!verify)return merged
  const evidence=[...pyramids,local,finePeaks]
- if(verify==='support'&&detail.length){
-  const add=peers22(model,p,w,h,base,evidence,detail,merged,model.peerWeights)
+ if(detail.length&&(verify==='support'||base.length>=model.scene[0])){
+  const add=peers22(model,p,w,h,base,evidence,detail,merged,model.peerWeights,verify==='support'?null:model.scene)
   if(add.length)merged=mergeScale(merged,add,overlap)
  }
  return merged.filter(b=>
   !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence,verify==='support'))
 }
 
-// Spend the saved patch shifts on two finer scales in the middle band.
-// Grid coordinates stay relative to the full frame, including at the edges.
-function smallVideo(net,p,w,h,limit,c){
- const f=integral(p,w,h),raw=[]
+// A and the base network have identical first three convolutions.
+// Reuse the live activation on alternate scales, without another pyramid.
+function smallVideo(model,p,w,h,limit,crowds){
+ const {config:c,person:net}=model,[stride,minimum,margin]=model.video
+ const f=integral(p,w,h),raw=[],aux=[],a=model.grids[0]
+ let level=0
+ function collect(g,s,oy=0){
+  if(g.U<9||g.V<15)return
+  let b
+  if(crowds&&level++%stride===0){
+   let z
+   if(!!net.net.wasm===!!a.wasm){
+    const pair=net.net.forward(g.m,g.U,g.V,0,null,a)
+    b=pair[0];z=pair[2]
+   }else{b=net.net.run(g);z=a.run(g)}
+   aux.push(...cells(z,g.U,s,0,oy,1,c[17]/100))
+  }else b=net.net.run(g)
+  raw.push(...cells(b,g.U,s,0,oy))
+ }
  for(const s of [c[8]/10,c[9]/10]){
   if(s>=h/9.6)continue
   const oy=Math.max(0,Math.floor(c[10]/100*h/s)-5)
   const end=Math.min(Math.ceil(c[11]/100*h/s)+10,Math.ceil(h/s)+4)
-  const g=layer(f,w,h,s,p,0,oy,0,end-oy)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,0,oy))
+  collect(layer(f,w,h,s,p,0,oy,0,end-oy),s,oy)
  }
- raw.push(...net.raw(p,w,h,64,1.18,true,[1,0,0],f))
- return net.combine([voteRank(net,raw,p,w,h,-1.7,true)],h,limit)
+ for(let s=6;s<h/9.6;s*=1.18)collect(layer(f,w,h,s,p),s)
+ const boxes=net.combine([voteRank(net,raw,p,w,h,-1.7,true)],h,-Infinity)
+ const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
+ if(!crowds||base.length<minimum)return boxes.filter(b=>b.score>=limit)
+ const peaks=scalePeaks(net,p,w,h,aux,c[12],c[13],c[14])
+ const add=[]
+ for(const peak of peaks){
+  const b=peak.b
+  if(base.some(e=>iou(e,b)>=overlap))continue
+  const x=peakVector(p,w,h,b,peak,peaks,base,true)
+  const [gain,bonus]=distanceTerms(c,b,h,base.length)
+  let z=scaleScore(x,model.rank[0])+c[4]/100+bonus
+  if(z< -gain*c[7]-margin/100)continue
+  const head=headLikelihood(p,w,h,b,model.headWeights)
+  z+=gain*Math.max(0,Math.min(c[7],head-c[6]/100))
+  if(z>=0)add.push({...b,score:.7+z})
+  else if(z>=-margin/100){
+   // Near the cutoff require agreement with a weak primary detection.
+   let best=0,peer
+   for(const e of boxes)if(e.score<.7){
+    const u=iou(b,e)
+    if(u>=overlap&&u+e.score>best){peer=e;best=u+e.score}
+   }
+   if(best>=.7&&!base.some(e=>iou(e,peer)>=overlap))
+    add.push({...peer,score:.7+z+margin/100})
+  }
+ }
+ return mergeScale(boxes,add,overlap).filter(b=>b.score>=limit)
 }

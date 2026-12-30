@@ -1,8 +1,16 @@
-// v22 retains the v13 detector, then adds two grids and their classifiers.
+// v23 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(input){
-  if(!(input instanceof Uint8Array)||input.length!==4827)throw Error('Invalid TinyVision weights')
+  if(!(input instanceof Uint8Array)||input.length!==4832)throw Error('Invalid TinyVision weights')
+  // Video A-grid level stride, minimum group size, and agreement margin.
+  const video=this.video=input.subarray(-3)
+  if(!video[0]||!video[1]||video[2]>100)throw Error('Invalid video settings')
+  // Minimum number of base detections and shared cutoff for the
+  // small-person and weak-evidence checks at the standard setting.
+  const scene=this.scene=input.subarray(-5,-3)
+  if(!scene[0]||!scene[1]||scene[1]>=100)throw Error('Invalid scene settings')
+  input=input.subarray(0,-5)
   const bytes=expand21(input.subarray(0,-106))
   const c=this.coverage=new Uint8Array(785)
   c.set(bytes.subarray(2260,2393))
@@ -58,16 +66,16 @@ class TinyVision{
   this.tracker=new Tracker()
  }
  reset(){this.tracker.reset()}
- run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,extended=!fast,verify=true}={}){
+ run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,crowds=true,extended=!fast,verify=true}={}){
   if(p.length!==w*h*4||w<1||h<1||!(minHeight>=24))throw Error('Invalid input')
   let a=[]
   if(people){
-   if(fast&&!extended&&minHeight===64)a=smallVideo(this.person,p,w,h,threshold,this.config)
+   if(fast&&!extended&&minHeight===64)a=smallVideo(this,p,w,h,threshold,crowds)
    else if(!fast&&extended&&minHeight<=64&&minHeight<=h&&w*h<=this.config[3]*10000){
     const empty=[],detail=[]
     const boxes=this.person.detect(p,w,h,-Infinity,minHeight,false,this.coverage,(b,z)=>{
      if(z>=-this.emptyMargin)empty.push({...b,score:.7+(z+this.emptyMargin)})
-    },verify==='support'?(b,z)=>detail.push({...b,score:z}):null)
+    },verify?(b,z)=>detail.push({...b,score:z}):null)
     a=scaleAdditions(this,p,w,h,boxes,verify,empty,detail).filter(b=>b.score>=threshold)
    }else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
   }
