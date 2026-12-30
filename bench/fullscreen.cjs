@@ -8,7 +8,7 @@ for (const tag of tags.length?tags:['v7','v8']) {
   const sample = JSON.parse(text('results/' + tag + '-val8.json')).rows
   const net = require('../eval/model.cjs')(tag)
   function infer(p,w,h) {
-    const boxes = net.run(p,w,h,{masks:true,extended:tag==='v11wide',fast:tag==='v11fast'}), mask = new Uint8Array(w*h)
+    const boxes = net.run(p,w,h,{masks:true,extended:['v11wide','v11plus'].includes(tag),fast:tag==='v11fast'}), mask = new Uint8Array(w*h)
     for(const b of boxes) {
       const y1 = Math.max(0,Math.ceil(b.y-.5)), x1 = Math.max(0,Math.ceil(b.x-.5))
       for(let y=y1; y<Math.min(h,b.y+b.h-.5); y++) {

@@ -35,7 +35,7 @@ function finish({boxes,time,ms,width,height}){
   for(const b of boxes){b.x*=sx;b.y*=sy;b.w*=sx;b.h*=sy}
  }
  last=time===null?boxes:engine.tracker.update(boxes,time)
- if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height)
+ if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height,videoTime())
  else render(last)
  $('speed').textContent=Math.round(ms)+' ms / 検出'
 }
@@ -117,9 +117,19 @@ function maskSurface(mask){
 function render(res){
  pen.clearRect(0,0,canvas.width,canvas.height)
  if($('mask').checked)for(let d of res)if(d.mask)pen.drawImage(maskSurface(d.mask),d.x,d.y,d.w,d.h)
+ let count=0
  const trail=$('trail').checked
  for(let [i,d] of res.entries()){
   pen.strokeStyle=fg;pen.lineWidth=1.35
+  if(d.estimateAlpha!=null){
+   pen.save()
+   pen.globalAlpha=d.estimateAlpha
+   pen.setLineDash([5,4])
+   pen.strokeRect(d.x,d.y,d.w,d.h)
+   pen.restore()
+   continue
+  }
+  count++
   pen.strokeRect(d.x,d.y,d.w,d.h)
   if(trail&&d.trail?.length>1){
    pen.beginPath()
@@ -129,7 +139,7 @@ function render(res){
   }
   badge(d.x,d.y,'P'+String(d.id||i+1).padStart(2,'0'))
  }
- const n=$('person').checked?String(res.length):'–'
+ const n=$('person').checked?String(count):'–'
  if($('people').textContent!==n)$('people').textContent=n
 }
 function videoTime(){return live?performance.now()/1000:video.currentTime}
@@ -185,6 +195,7 @@ function take(obj){
 function endPlayback(){
  cancelAnimationFrame(raf)
  if(videoCallback)video?.cancelVideoFrameCallback?.(videoCallback)
+ if(playing){last=[];render(last)}
  videoCallback=0;playing=false;clock=null;lastStamp=null
  cancelInference();overlay.reset()
 }
@@ -394,15 +405,26 @@ $('pause').onclick=async()=>{
 }
 $('seek').oninput=()=>{if(video&&Number.isFinite(video.duration))video.currentTime=+$('seek').value*video.duration/1000}
 $('cam').onclick=()=>{if(live){stop();info='カメラ停止中';controls()}else openMedia(null,false,true)}
-for(let n of ['person','mask','threshold'])$(n).oninput=()=>{if(n==='person')clearTracks();predict(n==='threshold'?90:0)}
+$('person').oninput=()=>{clearTracks();predict()}
+$('mask').oninput=()=>predict()
+function changeThreshold(delay=0){
+ if(playing){
+  const score=+$('threshold').value
+  last=last.filter(d=>d.score>=score)
+  overlay.threshold(score)
+  render(overlay.frame(videoTime()))
+ }
+ predict(delay)
+}
+$('threshold').oninput=()=>changeThreshold(90)
 $('extended').oninput=()=>{
  extended=$('extended').checked
  engine.reset()
  predict()
 }
 $('trail').oninput=()=>{if(!playing)render(last)}
-$('restore').onclick=()=>{$('threshold').value=.7;predict()}
-$('strict').onclick=()=>{$('threshold').value=1.2;predict()}
+$('restore').onclick=()=>{$('threshold').value=.7;changeThreshold()}
+$('strict').onclick=()=>{$('threshold').value=1.2;changeThreshold()}
 $('load').onclick=()=>$('pick').click()
 $('pick').onchange=()=>{
  const file=$('pick').files[0]

@@ -77,10 +77,10 @@ if __name__ == '__main__':
         summary, intervals = (csv.writer(f,lineterminator='\n') for f in (a,b))
         summary.writerow('split model images n TP FP FN small small_TP precision recall F1 IoU'.split())
         intervals.writerow('split model reference metric delta_pp p025 p975'.split())
-        compare('val8',200,['v8','v11','v11wide','v11fast','yolo11'],summary,intervals)
-        compare('check8',300,['v8','v11','v11wide','v11fast'],summary,intervals)
+        compare('val8',200,['v8','v11','v11wide','v11plus','v11fast','yolo11'],summary,intervals)
+        compare('check8',300,['v8','v11','v11wide','v11plus','v11fast'],summary,intervals)
     ids = [r['id'] for r in read('v8-bgtest8')['rows']]
-    for name in ('v8','v11','v11wide','v11fast'):
+    for name in ('v8','v11','v11wide','v11plus','v11fast'):
         result = read(name+'-bgtest8')
         rows, m = result['rows'], result['metrics']
         assert len(rows) == m['images'] == 150 and [r['id'] for r in rows] == ids

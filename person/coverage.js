@@ -49,7 +49,7 @@ function farView(net,p,w,h,base,f,settings){
  return extra
 }
 
-function coverage(net,p,w,h,normal,minH,fast,f,settings){
+function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[]){
  const wide=wideView(net,p,w,h,minH,fast,settings)
  const [rel,overlap,weight,cut,boost,pivot,penalty,weakCut,pad]=settings.subarray(3)
  // Use a fixed reference for cross-view support and suppression. Moving
@@ -70,9 +70,10 @@ function coverage(net,p,w,h,normal,minH,fast,f,settings){
   if(score>b.score)extra.push({...clipPerson(c,w,h,1,c.w*pad/100),score})
  }
  if(minH<=64)extra.push(...farView(net,p,w,h,base,f,settings.subarray(12)))
- const kept=base.slice()
+ let kept=base.slice()
  for(const b of extra.sort((a,b)=>b.score-a.score))
   if(!kept.some(e=>iou(b,e)>overlap/100)&&!normal.some(e=>e.score>b.score&&iou(b,e)>overlap/100))kept.push(b)
+ if(!fast&&minH<=64&&settings.length>23)kept=contextPeople(net,p,w,h,normal,wide,views,kept,settings.subarray(23))
  // Retain original weak hypotheses at lower thresholds unless replaced.
  const additions=kept.slice(base.length)
  for(const b of normal)if(b.score<.7&&!additions.some(e=>e.score>=b.score&&iou(b,e)>overlap/100))kept.push(b)

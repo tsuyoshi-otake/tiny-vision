@@ -72,3 +72,67 @@ assert.ok(next.x>projected.x&&next.x<person.x+10)
 assert.deepEqual(person,copy)
 view.reset()
 assert.deepEqual(view.frame(0),[])
+
+// A single sighting cannot leave a ghost. For established tracks the grace
+// interval starts at the reply, even if inference took longer than 200 ms.
+const known={...person,score:1.3,trail:[[5,8],[7,8]]}
+view.observe([person],0,.5,.5)
+view.observe([],.04,.5,.5)
+assert.deepEqual(view.frame(.04),[])
+view.observe([known],.08,.5,.5)
+view.motion.push(left,W,H,.08)
+view.frame(.08)
+view.observe([],.12,.5,.5,.36)
+const ghost=view.frame(.36)[0]
+assert.equal(ghost.id,known.id)
+assert.equal(ghost.mask,undefined)
+assert.ok(ghost.estimateAlpha>0&&ghost.estimateAlpha<1)
+view.motion.push(right,W,H,.16)
+const faded=view.frame(.46)[0]
+assert.ok(faded.x>ghost.x)
+assert.ok(faded.estimateAlpha>0&&faded.estimateAlpha<ghost.estimateAlpha)
+assert.deepEqual(view.frame(.56),[])
+assert.equal(view.tracks.size,0)
+assert.equal(known.mask,person.mask)
+assert.deepEqual(known.trail,[[5,8],[7,8]])
+
+// A second miss ends the bridge immediately. Reacquiring the ID restores
+// the real mask and removes the dashed box without creating another ID.
+view.reset()
+view.observe([known],0,.5,.5)
+view.observe([],.04,.5,.5)
+assert.equal(view.frame(.04).length,1)
+view.observe([],.08,.5,.5)
+assert.deepEqual(view.frame(.08),[])
+view.observe([known],.12,.5,.5)
+view.observe([],.16,.5,.5)
+view.observe([known],.2,.5,.5)
+assert.deepEqual(view.frame(.2),[known])
+view.observe([],.24,.5,.5)
+view.threshold(.7)
+assert.deepEqual(view.frame(.25),[])
+view.observe([known],.28,.5,.5)
+view.threshold(1.2)
+assert.deepEqual(view.frame(.28),[known])
+view.observe([],.32,.5,.5)
+assert.deepEqual(view.frame(.32),[])
+view.observe([known],.36,.5,.5)
+view.observe([],.4,.5,.5)
+view.reset()
+assert.deepEqual(view.frame(.41),[])
+
+// Exercise the actual renderer with a minimal canvas and DOM. Only real
+// detections receive a badge and contribute to the displayed count.
+const app=require('node:fs').readFileSync('demo/app.js','utf8')
+const draw=app.slice(app.indexOf('function render('),app.indexOf('function videoTime('))
+let dashed=0,badges=0
+const pen={clearRect(){},strokeRect(){},save(){},restore(){},setLineDash(pattern){if(pattern.length)dashed++}}
+const people={},render=Function('pen','$','canvas','fg','badge',draw+';return render')(
+ pen,id=>id==='people'?people:{checked:id!=='trail'},{},'green',()=>badges++)
+render([ghost])
+assert.equal(people.textContent,'0')
+render([{...person,mask:undefined},ghost])
+assert.equal(people.textContent,'1')
+assert.equal(dashed,2)
+assert.equal(badges,1)
+console.log('OK playback, one missed reply, motion, expiry, reset and counts')

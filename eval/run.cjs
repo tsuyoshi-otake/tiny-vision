@@ -14,7 +14,7 @@ async function run(set){
   const gt=s.readFileSync(base+'/eval/'+r.key+'.raw')
   if(gt.length!==h*w+2048*r.gt.length)throw Error(r.key)
   if(reuse&&reuse[res.length].key!==r.key)throw Error('inconsistent sample')
-  const boxes=reuse?reuse[res.length].boxes.filter(b=>b[4]>=1.2).map(([x,y,w,h,score])=>({x,y,w,h,score})):det.detect(p,w,h,tag==='strict'?1.2:.7,64,tag==='v11fast',tag==='v11wide'?coverage:null)
+  const boxes=reuse?reuse[res.length].boxes.filter(b=>b[4]>=1.2).map(([x,y,w,h,score])=>({x,y,w,h,score})):det.detect(p,w,h,tag==='strict'?1.2:.7,64,tag==='v11fast',['v11wide','v11plus'].includes(tag)?coverage:null)
   const m=new Uint8Array(w*h),seen=new Set()
   let fp=0,ignored=0,oracle=0
   for(let b of boxes){

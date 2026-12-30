@@ -2,11 +2,12 @@
 // and four mask settings. All coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==2783)throw Error('Invalid TinyVision weights')
+  if(!(bytes instanceof Uint8Array)||![2783,2825].includes(bytes.length))throw Error('Invalid TinyVision weights')
   this.mask=new HumanMask(bytes.subarray(-500))
   this.coverage=bytes.subarray(2260,-500)
   const c=this.coverage
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
+  if(c.length>23&&(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41]))throw Error('Invalid context settings')
   this.person=new BodyDetector(bytes.subarray(0,2260),this.mask)
   this.tracker=new Tracker()
  }

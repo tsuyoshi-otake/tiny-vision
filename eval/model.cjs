@@ -7,8 +7,9 @@ module.exports=function load(tag){
   const Legacy=Function('module',files.map(read).join('\n')+';return TinyVision')()
   return new Legacy(read('ref/vision-3k-v7.bin'))
  }
- const version={strict:'v8',v8:'v8',v11:'v11',v11fast:'v11',v11wide:'v11'}[tag]
+ const version={strict:'v8',v8:'v8',v11:'v11',v11fast:'v11',v11wide:'v11',v11plus:'v11'}[tag]
  if(!version)throw Error('Unknown model '+tag)
  const Model=require('../release/tiny-vision-3k-'+version+'.js')
- return new Model(read('release/vision-3k-'+version+'.bin'))
+ const file=tag==='v11wide'?'ref/vision-3k-v11.0.bin':'release/vision-3k-'+version+'.bin'
+ return new Model(read(file))
 }

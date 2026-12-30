@@ -38,8 +38,7 @@ def report():
     with (ROOT/'pose11-intervals.csv').open('w') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow('model reference metric gained lost delta_pp p025 p975'.split())
-        for reference in ['v8','v11']:
-            model = 'v11wide'
+        for model, reference in [('v11wide', 'v8'), ('v11wide', 'v11'), ('v11plus', 'v8'), ('v11plus', 'v11wide')]:
             rng = np.random.default_rng(9)
             combined = draws = 0
             for split in ['val8','check8']:

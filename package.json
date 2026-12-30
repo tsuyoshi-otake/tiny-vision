@@ -1,6 +1,6 @@
 {
   "name": "tiny-vision-3k",
-  "version": "11.0.0",
+  "version": "11.1.0",
   "private": true,
   "description": "Browser pedestrian detection, masks and tracking in under 3 KiB",
   "main": "./release/tiny-vision-3k-v11.js",

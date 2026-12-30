@@ -11,7 +11,7 @@ const model=read('release/vision-3k-v11.bin')
 const [stage,packed,mask]=['person/stage','person/post','mask/mask'].map(k=>read(k+'.bin'))
 const post=packed.subarray(0,-7),tail=model.subarray(-500)
 assert.equal(post.length,360)
-assert.equal(model.length,2783)
+assert.equal(model.length,2825)
 assert.ok(model.length<=3070)
 assert.deepEqual(Buffer.concat([stage,packed]),read('person/detector.bin'))
 assert.deepEqual(model.subarray(0,2247),Buffer.concat([stage,post]))
@@ -37,7 +37,7 @@ for(const n of [0,1,119,120,239,241,359,361]){
 }
 for(const x of [model.subarray(0,-1),Buffer.concat([model,Buffer.alloc(1)])])
  assert.throws(()=>new TinyVision(x),/Bad patch weights|Invalid TinyVision weights|exceeds size limit/)
-for(const [ix,value,pattern] of [[0,0,/Invalid rANS table/],[model.length-4,0,/Invalid mask crop/],[2255,0,/Invalid size reference/],[2247,1,/Invalid grid parameters/],[2275,0,/Invalid coverage settings/]]){
+for(const [ix,value,pattern] of [[0,0,/Invalid rANS table/],[model.length-4,0,/Invalid mask crop/],[2255,0,/Invalid size reference/],[2247,1,/Invalid grid parameters/],[2275,0,/Invalid coverage settings/],[2283,0,/Invalid context settings/],[2284,0,/Invalid context settings/]]){
  const bad=Buffer.from(model)
  bad[ix]=value
  assert.throws(()=>new TinyVision(bad),pattern)

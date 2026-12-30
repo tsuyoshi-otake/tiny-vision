@@ -7,6 +7,10 @@ val8,v11wide,v8,precision,-1.8464,-4.0979,0.3817
 val8,v11wide,v8,recall,1.4535,0.0,3.0988
 val8,v11wide,v8,F1,0.0095,-1.3856,1.4308
 val8,v11wide,v8,IoU,4.3526,2.5367,6.1904
+val8,v11plus,v8,precision,-13.0984,-16.9354,-9.4633
+val8,v11plus,v8,recall,5.2326,2.9236,7.8216
+val8,v11plus,v8,F1,-3.6906,-6.3142,-1.1369
+val8,v11plus,v8,IoU,3.6149,1.5087,5.7281
 val8,v11fast,v8,precision,0.5534,-1.9977,3.1987
 val8,v11fast,v8,recall,-1.4535,-3.4669,0.5935
 val8,v11fast,v8,F1,-0.6137,-2.5195,1.1894
@@ -23,6 +27,10 @@ check8,v11wide,v8,precision,-4.2948,-6.9193,-1.9204
 check8,v11wide,v8,recall,1.4563,0.4728,2.7295
 check8,v11wide,v8,F1,-1.1943,-2.5791,0.1775
 check8,v11wide,v8,IoU,2.8834,0.1556,5.8464
+check8,v11plus,v8,precision,-13.4939,-17.0348,-10.2059
+check8,v11plus,v8,recall,4.6117,2.6959,6.7637
+check8,v11plus,v8,F1,-4.4686,-6.6334,-2.364
+check8,v11plus,v8,IoU,2.7788,-0.3673,6.1173
 check8,v11fast,v8,precision,1.2239,-0.9323,3.3721
 check8,v11fast,v8,recall,-0.7282,-2.3698,0.7463
 check8,v11fast,v8,F1,0.124,-1.2511,1.4718

@@ -2,10 +2,10 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 3K v11 | {{bytes}} B</title>
+<title>tiny-vision 3K v11.1 | {{bytes}} B</title>
 <style>/*CSS*/</style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">3K v11</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">{{bytes}} B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">3K v11.1</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">{{bytes}} B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -23,11 +23,11 @@
 <label>人物マスク<input id="mask" type="checkbox" checked></label>
 <label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label>
 <div class="coverage">
-<label>座った人や近く・遠くの人も探す<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
+<label>見逃しを減らす追加検出<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
 <div id="coverageInfo">
-<p id="coverageHint">写真や一時停止中の映像を、幅や倍率を変えてもう一度調べます。</p>
+<p id="coverageHint">写真と一時停止中の映像で、座った人や並んだ人、体の一部が隠れた人を探し直します。</p>
 <p id="playingHint" hidden>再生中はオフです。一時停止すると使えます。</p>
-<p id="farHint">遠くの人を追加で探すのは、標準の検出で人が見つかったときだけです。</p>
+<p id="farHint">画面の端も調べます。人が見つかると、遠くの人も探し直します。</p>
 </div>
 </div></div>
 <div class="range"><label for="threshold">人物検出のしきい値</label><output id="num" for="threshold">0.70</output></div>
@@ -39,11 +39,11 @@
 <div id="gallery"></div></div>
 <div class="explain">
 <div><h3>緑の枠とマスク</h3><p>検出した人を枠で囲み、枠内を32×64点に分けて推定した人物の輪郭を重ねます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。</p></div>
-<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠とマスクの位置を補正します。一時停止すると、その場面を再検出します。</p></div>
+<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠とマスクの位置を補正します。一時的に見失った人の推定位置を最長0.2秒間、点線で示します。点線の枠は人数に含めません。一時停止すると、その場面を再検出します。</p></div>
 </div>
 </section>
 <div id="error" role="alert"></div>
-<details><summary>v11の重みの内訳</summary>
+<details><summary>v11.1の重みの内訳</summary>
 <div class="stack"><span>人物検出 <b id="detectorBytes"></b> B</span><span>マスク 500 B</span></div>
 <p>人物検出とマスクの重み・判定設定を合わせて{{bytes}} Bです。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
 <p>推論コード、実行時メモリ、画像や動画は容量に含めていません。</p>

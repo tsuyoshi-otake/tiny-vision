@@ -9,3 +9,13 @@ v11wide,v11,small_recall,45,0,6.0893,4.0404,8.3444
 v11wide,v11,near_recall,17,0,5.6667,3.0611,8.5616
 v11wide,v11,seated_recall,1,0,0.813,0.0,2.4198
 v11wide,v11,standing_recall,9,0,1.1905,0.5141,2.0409
+v11plus,v8,F1,,,6.2851,4.4863,8.112
+v11plus,v8,small_recall,98,0,13.2612,9.4923,17.237
+v11plus,v8,near_recall,29,1,9.3333,5.797,13.0306
+v11plus,v8,seated_recall,8,1,5.6911,1.3696,10.3705
+v11plus,v8,standing_recall,38,1,4.8942,3.4105,6.5041
+v11plus,v11wide,F1,,,2.9257,1.7564,4.1318
+v11plus,v11wide,small_recall,48,0,6.4953,4.1949,8.971
+v11plus,v11wide,near_recall,15,0,5.0,2.7302,7.4184
+v11plus,v11wide,seated_recall,6,0,4.878,1.5748,9.0909
+v11plus,v11wide,standing_recall,26,0,3.4392,2.2517,4.7431

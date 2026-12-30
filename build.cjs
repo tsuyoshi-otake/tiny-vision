@@ -1,5 +1,5 @@
 const fs=require('fs'),f=p=>fs.readFileSync(p),s=p=>f(p).toString(),b=p=>f(p).toString('base64')
-const detector=['grid','simd','network','compress','post','patchrank','refine','rerank','vote','peer','fuse','coverage','detect'].map(n=>s('person/'+n+'.js')).join('')
+const detector=['grid','simd','network','compress','post','patchrank','refine','rerank','vote','peer','fuse','coverage','context','detect'].map(n=>s('person/'+n+'.js')).join('')
 fs.writeFileSync('person/detector.js',detector)
 const code=['person/detector.js','mask/mask.js','track/track.js','runtime.js'].map(s).join('\n')
 // Keep v8's learned parameters. Replace its seven fusion settings and pack
@@ -11,8 +11,12 @@ const mix=Buffer.from([2,40,100,80,185,80,88,30,45,210,40,68,90])
 const wide=Buffer.from([65,40,120,25,25,40,140,200,60,60,35,15])
 // Crop, two area budgets, four cell sizes, max height, overlap, cost, center.
 const far=Buffer.from([61,41,85,50,34,42,55,80,30,55,35])
+// Magnified grid, reflected border and cross-view pair support.
+const zoom=Buffer.from([68,60,75,95,120,2,120,90,25,20,35,25,50,55])
+const border=Buffer.from([55,15,14,28,61,50,16,40,36,26,3,32,25,100,200])
+const support=Buffer.from([30,250,65,18,20,45,75,100,45,40,50,35,28])
 const curve=Buffer.from([50,135,40,75])
-const model=Buffer.concat([base.subarray(0,-7),mix,wide,far,mask,curve])
+const model=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,mask,curve])
 if(model.length>3070||base.length!==2254||mask.length!==496||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})

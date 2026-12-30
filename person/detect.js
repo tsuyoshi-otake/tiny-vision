@@ -58,7 +58,7 @@ class BodyDetector{
   const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
   if(!settings||minH>h)return this.combine(views,h,limit)
   const normal=this.combine(views,h,-Infinity)
-  return coverage(this,p,w,h,normal,minH,fast,f,settings).filter(b=>b.score>=limit)
+  return coverage(this,p,w,h,normal,minH,fast,f,settings,views).filter(b=>b.score>=limit)
  }
  combine(views,h,limit=.7){
   const [,overlap,weight,floor,cut,gain,scale]=this.mix
