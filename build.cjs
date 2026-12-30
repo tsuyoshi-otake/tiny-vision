@@ -51,3 +51,8 @@ const changes='v8だけが検出したのは'+gained+'人、v7だけが検出し
 const page=s('demo/index.html').replace('{{paired}}',changes).replace('/*CSS*/',()=>s('demo/style.css')).replace('/*ENGINE*/',()=>code+'\n'+old).replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+s('demo/app.js'))
 fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-3k-v8.html',page)
 console.log('HTML',Buffer.byteLength(page))
+if(process.argv.includes('--v9')){
+ if(!pages&&!process.argv.includes('--blank'))throw Error('Use --pages or --blank for the experimental demo')
+ require('./train/export9.cjs')
+ require('./demo/version9.cjs')({pages,scenes,gallery})
+}

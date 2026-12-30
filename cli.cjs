@@ -1,7 +1,9 @@
-// node cli.cjs [--cars] [--masks] frame.jpg [frame2.jpg ...]
+// node cli.cjs [--v9] [--cars] [--masks] frame.jpg [frame2.jpg ...]
 // Each subsequent file advances a fixed 100ms (10fps). Reset between independent clips.
-const fs=require('fs'),path=require('path'),sharp=require('sharp'),T=require('./release/tiny-vision-3k-v8.js')
-const net=new T(fs.readFileSync(path.join(__dirname,'release','vision-3k-v8.bin')))
+const fs=require('fs'),path=require('path'),sharp=require('sharp')
+const version=process.argv.includes('--v9')?'v9':'v8'
+const T=require('./release/tiny-vision-3k-'+version+'.js')
+const net=new T(fs.readFileSync(path.join(__dirname,'release','vision-3k-'+version+'.bin')))
 async function input(){
  const args=process.argv.slice(2),files=args.filter(f=>!f.startsWith('--'))
  if(!files.length)throw Error('Pass one image or a 10 fps sequence of images')

@@ -7,7 +7,9 @@
   "scripts": {
     "pages": "node build.cjs --pages",
     "build": "node build.cjs --blank",
-    "test": "node eval/runtime.cjs && node --test track/test.cjs && node eval/release.cjs",
+    "build:v9": "node build.cjs --v9 --blank",
+    "pages:v9": "node build.cjs --v9 --pages",
+    "test": "node eval/runtime.cjs && node --test track/test.cjs && node eval/release.cjs && node --test eval/test9.cjs && node eval/release9.cjs",
     "detect": "node cli.cjs"
   },
   "dependencies": {
