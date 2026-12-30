@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v14 | 4,834 B</title>
+<title>tiny-vision 5K v15 | 4,950 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -92,9 +92,44 @@ body.expanded{overflow:hidden}
 
 #stage #preview{position:absolute;inset:0;display:block;object-fit:contain;width:100%;height:100%;pointer-events:none}
 #credit a{display:inline-block}
+#byte-link{color:var(--green);font-weight:600;white-space:nowrap;text-underline-offset:4px}
+#model-size{scroll-margin:12px}
+#model-size summary span{float:right;color:var(--green);font:600 14px/1.55 var(--mono)}
+.usage{display:flex;height:10px;overflow:hidden;border-radius:6px;margin:14px 0 8px}
+.usage i,.allocation li{--tone:#006c56}
+.usage i:nth-child(2),.allocation li:nth-child(2){--tone:#66b942}
+.usage i:nth-child(3),.allocation li:nth-child(3){--tone:#b87518}
+.usage i:nth-child(4),.allocation li:nth-child(4){--tone:#677da6}
+.usage i:last-child,.allocation li:last-child{--tone:#d5dcd8}
+.usage i,.allocation li:before{background:var(--tone)}
+.allocation{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:12px 0 20px}
+.allocation li{display:flex;align-items:center;gap:6px;font-size:13px}
+.allocation li:before{content:'';width:9px;height:9px;border-radius:3px}
+.allocation b,.byte-table td:first-of-type{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.byte-table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+.byte-table th,.byte-table td{padding:9px 12px;border-block:1px solid var(--line)}
+.byte-table thead,.byte-table tfoot{background:#eef8f0;color:#135d49;font-weight:600}
+.byte-table tr>:nth-child(2){text-align:right;white-space:nowrap}
+.byte-table tbody td:last-child{color:var(--muted)}
+@media(max-width:720px){
+ #byte-link{font-size:12px}
+ #model-size{padding:14px}
+ .byte-table,.byte-table tbody,.byte-table tfoot{display:block}
+ .byte-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .byte-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:10px 0;border-top:1px solid var(--line)}
+ .byte-table tr>*{padding:0;border:0}
+ .byte-table tr>:last-child{grid-column:1/-1;font-size:13px}
+ .byte-table tfoot{padding:0 8px}
+ #model-size summary span{float:none;display:block;margin:4px 0 0 15px}
+}
+@media(max-width:400px){
+ .brand svg{width:21px;height:21px}.bar .brand{font-size:17px;gap:4px}
+ #bytes{padding:8px 6px}#byte-link{font-size:11px}
+}
+@media(max-width:359px){.bar .brand svg{display:none}.bar .brand{font-size:15px}#byte-link{font-size:10px}}
 </style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v14</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">4,834 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v15</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">4,950 B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -131,10 +166,7 @@ body.expanded{overflow:hidden}
 </div>
 </section>
 <div id="error" role="alert"></div>
-<details><summary>v14のモデル容量</summary>
-<p>人物検出の重みと判定設定は合わせて <b id="detectorBytes">4,834</b> B です。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
-<p>推論コード、実行時メモリ、画像や動画は容量に含めていません。</p>
-<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
+<details id="model-size"><summary>重みと判定設定の内訳 <span>4,950 / 5,000 B</span></summary><p>ダウンロードできる重みファイルは <b id="detectorBytes">4,950</b> B です。残りは <b>50 B</b> です。</p><div class="usage" aria-hidden="true"><i style="width:95.88%"></i><i style="width:2.44%"></i><i style="width:0.66%"></i><i style="width:0.02%"></i><i style="width:1%"></i></div><ul class="allocation"><li>重み・係数 <b>4,794 B</b></li><li>判定設定 <b>122 B</b></li><li>圧縮ヘッダー <b>33 B</b></li><li>予約領域 <b>1 B</b></li><li>空き <b>50 B</b></li></ul><table class="byte-table"><thead><tr><th scope="col">用途</th><th scope="col">容量</th><th scope="col">保存する内容</th></tr></thead><tbody><tr data-start="0"><th scope="row">圧縮ヘッダー</th><td>11 B</td><td>rANSの頻度表7 Bと初期状態4 B</td></tr><tr data-start="11"><th scope="row">基本の畳み込み 第1層</th><td>348 B</td><td>1,080個の3ビット係数。圧縮前は405 B</td></tr><tr data-start="359"><th scope="row">基本の畳み込み 第2層</th><td>405 B</td><td>1,152個の3ビット係数。圧縮前は432 B</td></tr><tr data-start="764"><th scope="row">基本の畳み込み 第3層</th><td>407 B</td><td>1,152個の3ビット係数。圧縮前は432 B</td></tr><tr data-start="1171"><th scope="row">基本の畳み込み 第4層</th><td>395 B</td><td>1,152個の3ビット係数。圧縮前は432 B</td></tr><tr data-start="1566"><th scope="row">基本の畳み込み 第5層</th><td>131 B</td><td>384個の3ビット係数。圧縮前は144 B</td></tr><tr data-start="1697"><th scope="row">基本の各層の倍率とバイアス</th><td>160 B</td><td>5層 × 8組 × 4 B。各値は16ビット浮動小数点</td></tr><tr data-start="1857"><th scope="row">基本の出力層</th><td>30 B</td><td>人物スコアと枠の位置・大きさ。4ビット係数40個で20 B、倍率とバイアスで10 B</td></tr><tr data-start="1887"><th scope="row">候補の採点</th><td>240 B</td><td>4組 × 60 B。各組は4ビット係数108個と倍率・バイアス・出力係数</td></tr><tr data-start="2127"><th scope="row">輪郭と色の採点</th><td>118 B</td><td>4ビット係数224個で112 B、倍率などで6 B</td></tr><tr data-start="2245"><th scope="row">判定しきい値</th><td>1 B</td><td>基本の検出スコアの下限を調整</td></tr><tr data-start="2246"><th scope="row">予約領域</th><td>1 B</td><td>未使用の1 Bもファイル容量に算入</td></tr><tr data-start="2247"><th scope="row">候補の統合と補正</th><td>13 B</td><td>統合の設定7 Bとサイズ・高速処理の補正6 B</td></tr><tr data-start="2260"><th scope="row">横幅の広い姿勢と遠景</th><td>23 B</td><td>横方向の縮小と下端の補正12 B、遠景の探索11 B</td></tr><tr data-start="2283"><th scope="row">拡大・画面端・隣接</th><td>42 B</td><td>拡大14 B、端の補完15 B、複数の走査の照合13 B</td></tr><tr data-start="2325"><th scope="row">画面端と隣り合う人の再判定</th><td>68 B</td><td>8ビット係数48個で48 B、倍率と補正値で20 B</td></tr><tr data-start="2393"><th scope="row">見逃し候補の再判定</th><td>627 B</td><td>位置関係51 B、輪郭448 B、色112 B、倍率とバイアス16 B</td></tr><tr data-start="3020"><th scope="row">追加走査の設定</th><td>25 B</td><td>画像の回転、6段階の縮尺、候補の統合など</td></tr><tr data-start="3045"><th scope="row">追加検出Aの圧縮ヘッダー</th><td>11 B</td><td>差分用のrANS頻度表7 Bと初期状態4 B</td></tr><tr data-start="3056"><th scope="row">追加検出A 第4層</th><td>161 B</td><td>基本の第4層との重みの差分を圧縮。対象は1,152個</td></tr><tr data-start="3217"><th scope="row">追加検出A 第5層</th><td>46 B</td><td>基本の第5層との重みの差分を圧縮。対象は384個</td></tr><tr data-start="3263"><th scope="row">追加検出Aの倍率とバイアス</th><td>64 B</td><td>2層 × 8組 × 4 B</td></tr><tr data-start="3327"><th scope="row">追加検出Aの出力層</th><td>30 B</td><td>4ビット係数40個で20 B、倍率とバイアスで10 B</td></tr><tr data-start="3357"><th scope="row">追加検出Bの圧縮ヘッダー</th><td>11 B</td><td>差分用のrANS頻度表7 Bと初期状態4 B</td></tr><tr data-start="3368"><th scope="row">追加検出B 第3層</th><td>315 B</td><td>基本の第3層との重みの差分を圧縮。対象は1,152個</td></tr><tr data-start="3683"><th scope="row">追加検出B 第4層</th><td>329 B</td><td>基本の第4層との重みの差分を圧縮。対象は1,152個</td></tr><tr data-start="4012"><th scope="row">追加検出B 第5層</th><td>92 B</td><td>基本の第5層との重みの差分を圧縮。対象は384個</td></tr><tr data-start="4104"><th scope="row">追加検出Bの倍率とバイアス</th><td>96 B</td><td>3層 × 8組 × 4 B</td></tr><tr data-start="4200"><th scope="row">追加検出Bの出力層</th><td>30 B</td><td>4ビット係数40個で20 B、倍率とバイアスで10 B</td></tr><tr data-start="4230"><th scope="row">追加検出Aの再判定</th><td>165 B</td><td>位置関係45 B、候補のまとまりと外観108 B、倍率とバイアス12 B</td></tr><tr data-start="4395"><th scope="row">追加検出Bの再判定</th><td>165 B</td><td>位置関係45 B、候補のまとまりと外観108 B、倍率とバイアス12 B</td></tr><tr data-start="4560"><th scope="row">頭と肩の採点</th><td>372 B</td><td>輪郭の向き320 B、強さ40 B、倍率とバイアス12 B</td></tr><tr data-start="4932"><th scope="row">写真と動画の判定設定</th><td>18 B</td><td>探索と統合6 B、頭部の加点3 B、動画の縮尺と範囲4 B、候補の制限5 B</td></tr></tbody><tfoot><tr><th scope="row">合計</th><td>4,950 B</td><td>上限5,000 B</td></tr></tfoot></table><p>基本の5層はまとめて圧縮しています。表の各層の容量は、その層の復号時に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。</p><p>追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。残りの層は基本の重みとの差分を圧縮して保存しています。</p><p>追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。</p><p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
 </main>
 <script id="engineCode">function iou(a,b){
@@ -266,6 +298,31 @@ function readWeights(bytes){
  }
  return {conv,head,bias}
 }
+// Taylor coefficients of sigmoid at spacing 1/32. For |r| <= 1/64,
+// |sigmoid^(5)(x+r)| / sigmoid(x) <= 1.02. See the parity notes.
+// Only use the short path if both ends round to the same Float32.
+const sigmoidTable=new Float64Array(257*5)
+for(let j=0,i=0;j<=256;j++,i+=5){
+ const s=1/(1+Math.exp(4-j/32)),d=s*(1-s),v=1-2*s
+ sigmoidTable[i]=s
+ sigmoidTable[i+1]=d
+ sigmoidTable[i+2]=d*v/2
+ sigmoidTable[i+3]=d*(1-6*d)/6
+ sigmoidTable[i+4]=d*v*(1-12*d)/24
+}
+function activate(a,start,end){
+ const t=sigmoidTable
+ for(let i=start;i<end;i++){
+  const x=a[i]
+  if(Math.abs(x)<=4){
+   const k=(x*32+128.5)|0,r=x-(k-128)/32,j=k*5
+   const y=x*(t[j]+r*(t[j+1]+r*(t[j+2]+r*(t[j+3]+r*t[j+4]))))
+   const lo=Math.fround(y*(1-1e-11)),hi=Math.fround(y*(1+1e-11))
+   if(lo===hi){a[i]=lo;continue}
+  }
+  a[i]=x/(1+Math.exp(-x))
+ }
+}
 class GridNet {
  constructor(bytes,simd=true){
   Object.assign(this,readWeights(bytes))
@@ -290,12 +347,22 @@ class GridNet {
   }
  }
  run(grid){
-  let {m,U:W,V:H}=grid
+  return this.forward(grid.m,grid.U,grid.V,0)
+ }
+ // The two pyramid models have identical first and second convolutions.
+ // SIMD and scalar accumulation can round differently, so never mix them.
+ pair(grid,other){
+  if(other===this||!!this.wasm!==!!other.wasm)return [this.run(grid),other.run(grid)]
+  return this.forward(grid.m,grid.U,grid.V,0,other)
+ }
+ forward(m,W,H,first,other){
   this.allocate(W*H*16+128)
   const a=this.a
-  let src=10000,dst=src+this.capacity
-  for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
-  for(let {d,c,kw,wp,bp,weights,bias} of this.conv){
+  let src=10000,dst=src+this.capacity,second
+  if(first)a.set(m,src)
+  else for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
+  for(let layer=first;layer<this.conv.length;layer++){
+   const {d,c,kw,wp,bp,weights,bias}=this.conv[layer]
    const u=W-kw+1,v=H-2*d
    if(this.wasm){
     const line=this.wasm.line
@@ -310,14 +377,11 @@ class GridNet {
      a[dst+(y*u+x)*16+j]=s
     }
    }
-   // Every output grid cell has 16 channels. Run adjacent activations
-   // independently without changing the Float32 rounding point.
-   for(let i=dst,end=i+u*v*16;i<end;i+=2){
-    const x=a[i],y=a[i+1]
-    const ex=Math.exp(-x),ey=Math.exp(-y)
-    a[i]=x/(1+ex);a[i+1]=y/(1+ey)
-   }
+   activate(a,dst,dst+u*v*16)
    let b=src;src=dst;dst=b;W=u;H=v
+   // Copy only the live Float32 activations into the other workspace
+   // before this grid overwrites them. Each branch keeps its own head.
+   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
   }
   const out=new Float32Array(W*H*5)
   out.fm=new Float32Array(W*H*12)
@@ -333,11 +397,11 @@ class GridNet {
     out[u*5+j]=s
    }
   }
-  return out
+  return other?[out,second]:out
  }
 }
 // rANS. First 7 of 8 frequencies are stored, total 256. State always fits uint32.
-function expandDetector(bytes) {
+function unpackCodes(bytes,dst,first=0) {
  const f=Array.from(bytes.subarray(0,7))
  f.push(256-f.reduce((a,b)=>a+b,0))
  const table=new Uint8Array(256),start=[]
@@ -346,27 +410,37 @@ function expandDetector(bytes) {
   start.push(n);table.fill(i,n,n+f[i]);n+=f[i]
  }
  let state=new DataView(bytes.buffer,bytes.byteOffset).getUint32(7,true),p=11
- const dst=new Uint8Array(2035)
- for(let k=0;k<14760;k+=3){
+ for(let k=first*8;k<14760;k+=3){
   let b=state&255,v=table[b],j=k>>3,s=k&7
-  dst[j]|=v<<s
-  if(s>5)dst[j+1]|=v>>(8-s)
   state=(state>>>8)*f[v]+b-start[v]
+  // Deltas are differences of three-bit codes modulo eight. Preserve
+  // adjacent codes even when a coefficient straddles two bytes.
+  if(first){
+   const prior=((dst[j]|(dst[j+1]<<8))>>>s)&7
+   v=prior^((prior+v)&7)
+  }
+  dst[j]^=v<<s
+  if(s>5)dst[j+1]^=v>>(8-s)
   while(state<8388608){
    if(p>=bytes.length)throw Error('Truncated detector')
    state=state*256+bytes[p++]
   }
  }
  if(state!==8388608)throw Error('Bad rANS end state')
+ return p
+}
+function expandDetector(bytes){
+ const raw=new Uint8Array(2035)
+ const p=unpackCodes(bytes,raw)
  if(p+190>bytes.length)throw Error('Truncated weights')
- dst.set(bytes.subarray(p,p+190),1845)
- return {raw:dst,length:p+190}
+ raw.set(bytes.subarray(p,p+190),1845)
+ return {raw,length:p+190}
 }
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
-function cluster(raw,W,H){
+function cluster(raw,W,H,cap=15){
  let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const out=[]
- while(z.length&&out.length<15){
+ while(z.length&&out.length<cap){
   const b=z[0]
   let x=0,y=0,w=0,h=0,t=0
   for(let e of z){
@@ -1074,7 +1148,7 @@ function recoverPeople(net,ctx,scans,weights,config){
 }
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.
-function cells(z,U,s,ox=0,oy=0,stretch=1) {
+function cells(z,U,s,ox=0,oy=0,stretch=1,maxWidth=1.35) {
  // Only decode boxes for the highest 60 scores. Insertion after ties preserves
  // raster order, which affects which box wins an equal-score clustering tie.
  const best=new Int32Array(60)
@@ -1091,7 +1165,7 @@ function cells(z,U,s,ox=0,oy=0,stretch=1) {
  for(let n=0;n<count;n++){
   const i=best[n],k=i/5
   const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,z[i+4]))/4)
-  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(1.35,z[i+3]))/2.25)*stretch
+  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(maxWidth,z[i+3]))/2.25)*stretch
   const x=s*(k%(U-8)+1.5+ox+z[i+1])*stretch
   const y=s*(Math.floor(k/(U-8))+5.5+oy+1.5*z[i+2])
   a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k,f:z.fm.slice(k*12,k*12+12)})
@@ -1211,16 +1285,16 @@ function headLikelihood(p,w,h,b,params){
  return best
 }
 // Collect a supplemental proposal for each distinct peak in a full-height scan.
-function scalePeaks(detector,p,w,h,raw,minW=5,minH=24){
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15){
  const out=[]
- for(const d of cluster(raw,w,h)){
+ for(const d of cluster(raw,w,h,cap)){
   const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
   const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
   if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})
  }
  return out
 }
-function peakVector(p,w,h,b,peak,pyramid,base){
+function peakVector(p,w,h,b,peak,pyramid,base,compact=false){
  const context=extraFeatures(b,3,[],[],[[],[]],base,p,w,h)
  const row=context.slice(2,24).concat(context.slice(32))
  const x=b.x+b.w/2,y=b.y+b.h/2
@@ -1236,33 +1310,38 @@ function peakVector(p,w,h,b,peak,pyramid,base){
   align+=sim*Math.exp(-30*dy*dy)
  }
  row.push(other,top,above,Math.log1p(near),close,Math.log1p(align),peak.q)
- return row.concat(peak.x,...patchDescriptor(p,w,h,b))
+ return compact?row.concat(peak.x):row.concat(peak.x,...patchDescriptor(p,w,h,b))
 }
-// The first 3 convolutions use the original grid weights. Only the
-// last 1536 three-bit codes, 16 scale/bias pairs and output head differ.
-function alternateGrid(bytes,tail){
+// Reconstruct two branches from the base detector and the packed deltas.
+function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
- raw.set(tail.subarray(0,576),1269)
- raw.set(tail.subarray(576,670),1941)
- return new GridNet(raw)
+ function grid(data,start,affine){
+  const a=raw.slice()
+  const pos=unpackCodes(data,a,start)
+  if(data.length-pos!==a.length-affine)throw Error('Invalid grid suffix')
+  a.set(data.subarray(pos),affine)
+  return new GridNet(a)
+ }
+ return [grid(deltas.subarray(0,312),1269,1941),grid(deltas.subarray(312),837,1909)]
 }
 
-// One pass on the original pixels. Scales are independent of the main
-// pass so an image with no accepted detection still gets a second look.
-function scanPyramid(grid,p,w,h,cfg){
- const f=integral(p,w,h),raw=[]
+// Both auxiliary classifiers use the same pixels and first two convolutions.
+function scanPyramid(grids,p,w,h,cfg){
+ const f=integral(p,w,h),raw=[[],[]]
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
   const g=layer(f,w,h,s,p)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(grid.run(g),g.U,s))
+  if(g.U<9||g.V<15)continue
+  const [a,b]=grids[0].pair(g,grids[1])
+  raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
+  raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
  }
  return raw
 }
 
-// Separate int8 scales for context, cluster statistics, gradients and color.
 function scaleScore(x,weights){
- const view=new DataView(weights.buffer,weights.byteOffset,733)
- let i=0,z=view.getFloat32(729,true)
- for(const [end,at] of [[45,713],[153,717],[601,721],[713,725]]){
+ const view=new DataView(weights.buffer,weights.byteOffset,165)
+ let i=0,z=view.getFloat32(161,true)
+ for(const [end,at] of [[45,153],[153,157]]){
   let sum=0
   for(;i<end;i++)sum+=x[i]*view.getInt8(i)
   z+=sum*view.getFloat32(at,true)
@@ -1281,24 +1360,25 @@ function mergeScale(base,candidates,overlap){
 }
 
 function scaleAdditions(model,p,w,h,boxes){
- const {config:c,person,second,rank,headWeights}=model
+ const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
- const raw=scanPyramid(second,p,w,h,c)
- const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13])
- const candidates=[]
- for(const peak of peaks){
-  const b=peak.b
-  if(base.some(a=>iou(a,b)>=overlap))continue
-  const x=peakVector(p,w,h,b,peak,peaks,base)
-  let z=scaleScore(x,rank)+c[4]/100
-  // A missing head never reduces a person's score. Skip the patch scan
-  // if even the largest possible bonus cannot change the decision.
-  if(z<-(c[5]/100)*c[7])continue
-  if(c[5]){
-   const head=headLikelihood(p,w,h,b,headWeights)
-   z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+ const streams=scanPyramid(grids,p,w,h,c),candidates=[]
+ for(const [i,raw] of streams.entries()){
+  const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13],c[14])
+  const weights=rank.subarray(i*165,i*165+165)
+  for(const peak of peaks){
+   const b=peak.b
+   if(base.some(a=>iou(a,b)>=overlap))continue
+   const x=peakVector(p,w,h,b,peak,peaks,base,true)
+   let z=scaleScore(x,weights)+c[i?16:4]/100
+   // A hidden head never reduces the score.
+   if(z<-(c[5]/100)*c[7])continue
+   if(c[5]){
+    const head=headLikelihood(p,w,h,b,headWeights)
+    z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+   }
+   if(z>=0)candidates.push({...b,score:.7+z})
   }
-  if(z>=0)candidates.push({...b,score:.7+z})
  }
  return mergeScale(boxes,candidates,overlap)
 }
@@ -1378,11 +1458,11 @@ class Tracker {
   }
 }
 
-// v14 retains the v13 detector, then adds a shared-weight grid and two classifiers.
+// v15 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==4834)throw Error('Invalid TinyVision weights')
+  if(!(bytes instanceof Uint8Array)||bytes.length!==4950)throw Error('Invalid TinyVision weights')
   this.coverage=bytes.subarray(2260,3045)
   const c=this.coverage
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
@@ -1400,15 +1480,15 @@ class TinyVision{
      config.subarray(4,10).some((lo,i)=>lo+256*config[i+10]<80))
    throw Error('Invalid detail settings')
   this.person=new BodyDetector(bytes.subarray(0,2260))
-  this.second=alternateGrid(bytes,bytes.subarray(3045,3715))
-  this.rank=bytes.subarray(3715,4448)
-  this.headWeights=bytes.subarray(4448,4820)
-  this.config=bytes.subarray(4820)
+  this.grids=alternateGrids(bytes,bytes.subarray(3045,4230))
+  this.rank=bytes.subarray(4230,4560)
+  this.headWeights=bytes.subarray(4560,4932)
+  this.config=bytes.subarray(4932)
   const v=this.config
   if(v[0]<25||v[1]<110||!v[2]||v[2]>100||!v[3]||v[3]>120||
-     v[8]<25||v[9]<25||v[10]>=v[11]||v[11]>100||!v[12]||!v[13])
+     v[8]<25||v[9]<25||v[10]>=v[11]||v[11]>100||!v[12]||!v[13]||!v[14]||v[14]>64||v[15]<135||v[17]<135)
    throw Error('Invalid scale settings')
-  for(const [data,offset] of [[this.rank,713],[this.headWeights,360]]){
+  for(const [data,offset] of [[this.rank.subarray(0,165),153],[this.rank.subarray(165),153],[this.headWeights,360]]){
    const view=new DataView(data.buffer,data.byteOffset,data.length)
    for(let i=offset;i<data.length;i+=4){
     const q=view.getFloat32(i,true)
@@ -1433,7 +1513,7 @@ class TinyVision{
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=TinyVision
 </script>
-<script>const bundle={"pages":true,"model":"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","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
+<script>const bundle={"pages":true,"model":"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","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
 // Bridge an asynchronous detection to the displayed frame. Coordinates are in
 // the small video surface. Cache only translations between sampled frames.
 class FrameMotion {
@@ -2069,8 +2149,10 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v14.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v15.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
+$('byte-link').onclick=()=>{$('model-size').open=true}
+if(location.hash==='#model-size')$('model-size').open=true
 $('bytes').title='学習済みパラメーターを保存'
 function enlarge(on){
  $('media').classList.toggle('wide',on)
