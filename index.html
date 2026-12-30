@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 3K v11.1 | 2,825 B</title>
+<title>tiny-vision 5K v12 | 3,545 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -94,7 +94,7 @@ body.expanded{overflow:hidden}
 #credit a{display:inline-block}
 </style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">3K v11.1</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">2,825 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v12</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">3,545 B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -132,9 +132,9 @@ body.expanded{overflow:hidden}
 </div>
 </section>
 <div id="error" role="alert"></div>
-<details><summary>v11.1の重みの内訳</summary>
+<details><summary>v12の重みの内訳</summary>
 <div class="stack"><span>人物検出 <b id="detectorBytes"></b> B</span><span>マスク 500 B</span></div>
-<p>人物検出とマスクの重み・判定設定を合わせて2,825 Bです。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
+<p>人物検出とマスクの重み・判定設定を合わせて3,545 Bです。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
 <p>推論コード、実行時メモリ、画像や動画は容量に含めていません。</p>
 <p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
@@ -862,10 +862,11 @@ function localSupport(box,others,overlap,floor){
  return best
 }
 
-function zoomPeople(net,p,w,h,normal,base,cfg){
+function zoomPeople(net,p,w,h,normal,base,cfg,scans){
  const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
  if(base.length<minimum||w*h>area*10000)return []
  const candidates=zoomView(net,p,w,h,cfg)
+ if(scans)scans.zoom=candidates
  const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
  const add=[]
  for(const {index,...b} of ranked){
@@ -908,10 +909,12 @@ function borderView(net,p,w,h,cfg){
  }))
 }
 
-function borderPeople(net,p,w,h,normal,wide,base,cfg){
+function borderPeople(net,p,w,h,normal,wide,base,cfg,scans){
  const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
  const add=[]
- for(const full of borderView(net,p,w,h,cfg)){
+ const boxes=borderView(net,p,w,h,cfg)
+ if(scans)scans.border=boxes
+ for(const full of boxes){
   const b=clipPerson(full,w,h)
   if(b.h<minH||b.w<minW||b.h<full.h*visibleH/100||b.w<full.w*visibleW/100)continue
   if(Math.min(b.x,b.y,w-b.x-b.w,h-b.y-b.h)>margin||base.some(o=>iou(o,b)>dup/100))continue
@@ -949,15 +952,170 @@ function companions(normal,wide,views,base,w,h,cfg){
 
 function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
  const base=kept.filter(b=>b.score>=.7)
- const extra=zoomPeople(net,p,w,h,normal,base,cfg)
- extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14)))
+ const scans={zoom:[],border:[]}
+ const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
+ const border=extra.length
+ extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
+ const pair=extra.length
  extra.push(...companions(normal,wide,views,base,w,h,cfg.subarray(29)))
+ const learned=cfg.subarray(42)
+ if(learned.length)rankContext(extra,border,pair,normal,wide,views,base,p,w,h,learned.subarray(0,68))
  const accepted=[]
  for(const b of extra.sort((a,b)=>b.score-a.score)){
   if(b.score<.7||accepted.some(a=>iou(a,b)>cfg[8]/100))continue
   accepted.push(b)
  }
+ if(learned.length){
+  const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
+  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695)))
+ }
  return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
+}
+// Joint geometry and cross-view evidence for additional context boxes.
+function extraFeatures(b,kind,normal,wide,views,base,p,W,H){
+ const x=b.x+b.w/2,y=b.y+b.h/2,r=b.w/b.h
+ const edge=Math.min(b.x,W-b.x-b.w)/b.w,hor=Math.min(b.y,H-b.y-b.h)/b.h
+ const out=[+(kind===0),+(kind===1),b.score,Math.min(0,b.score-.7),
+   Math.log(b.h/H),Math.log(b.h/128),Math.log(r/.37),Math.abs(Math.log(r/.37)),
+   Math.abs(x/W-.5),y/H,Math.abs(y/H-.45),Math.min(.4,edge),Math.min(.4,hor),
+   +(edge<.02),+(hor<.02),Math.log1p(base.length)]
+ let cov=0,overlap=0,near=0,feet=0,heads=0,smaller=0,strong=0,contact=0
+ for(const e of base){
+  const z=Math.max(b.h,e.h),dx=Math.abs(x-e.x-e.w/2)/z
+  const dy=(y-e.y-e.h/2)/z,dh=(b.h-e.h)/z
+  const u=iou(b,e),inter=u*(b.w*b.h+e.w*e.h)/(1+u)
+  cov=Math.max(cov,inter/(b.w*b.h));overlap=Math.max(overlap,u)
+  const a=Math.exp(-.5*dx*dx-4*dh*dh)
+  near=Math.max(near,a*Math.exp(-12*dy*dy))
+  feet=Math.max(feet,a*Math.exp(-40*(dy+.5*dh)**2))
+  heads=Math.max(heads,a*Math.exp(-40*(dy-.5*dh)**2))
+  smaller+=e.h<=b.h*1.5
+  if(u>.03)contact=Math.max(contact,e.score)
+  strong=Math.max(strong,e.score)
+ }
+ out.push(cov,overlap,near,feet,heads,Math.log1p(smaller),Math.min(5,strong),Math.min(5,contact))
+ const support=boxes=>{
+  let best=0,score=-2
+  for(const e of boxes){
+   const u=iou(b,e)
+   if(u>best){best=u;score=e.score}
+  }
+  return [best,score*best]
+ }
+ const [a,s]=support(views[0]),[c,t]=support(views[1])
+ out.push(...support(normal),...support(wide),Math.min(a,c),Math.max(a,c),Math.min(s,t),Math.max(s,t))
+ // Small local luminance/gradient measurements divided by the patch contrast.
+ const D=new Float32Array(14*20)
+ for(let j=0,k=0;j<20;j++)for(let i=0;i<14;i++){
+  const u=Math.max(0,Math.min(W-1,Math.floor(x+(i-6.5)*b.w/10)))
+  const v=Math.max(0,Math.min(H-1,Math.floor(y+(j-9.5)*b.h/16)))
+  const l=4*(v*W+u)
+  D[k++]=(p[l]+p[l+1]*2+p[l+2])*.25
+ }
+ const dist=(i,j)=>Math.abs(D[i]-D[j])
+ for(let k=0;k<4;k++){
+  let edge=0,inner=0,sym=0,vert=0
+  for(let j=2+4*k;j<6+4*k;j++){
+   const q=j*14
+   for(let i=2;i<=6;i++){
+    sym+=dist(q+i,q+13-i)
+    inner+=dist(q+i,q+i+1)+dist(q+13-i,q+12-i)
+    vert+=dist(q+i,q+i+14)+dist(q+13-i,q+27-i)
+   }
+   edge+=dist(q+1,q+5)+dist(q+8,q+12)
+  }
+  const norm=200+inner+vert
+  out.push(edge/norm,sym/norm,vert/norm,Math.log(norm/1000))
+ }
+ return out
+}
+// 48 signed int8 coefficients, scale, 3 intercepts, and blending factor.
+function contextScore(features,kind,bytes){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+ let sum=0
+ for(let i=0;i<48;i++)sum+=d.getInt8(i)*features[i]
+ const z=sum*d.getFloat32(48,true)+d.getFloat32(52+4*kind,true)
+ return features[2]+d.getFloat32(64,true)*(.7+z-features[2])
+}
+
+function rankContext(extra,border,pair,normal,wide,views,base,p,w,h,bytes){
+ for(let i=border;i<extra.length;i++){
+  const b=extra[i],kind=i<pair?1:2
+  b.score=contextScore(extraFeatures(b,kind,normal,wide,views,base,p,w,h),kind,bytes)
+ }
+}
+// Rotate an anisotropic enlarged crop, then map box centres back to the
+// original frame. Only the photo/paused path pays for this extra pass.
+function detailView(net,p,w,h,config){
+ const sx=config[0]/100,sy=config[1]/100,angle=config[2]/1000
+ const W=Math.floor(w*sx),H=Math.floor(h*sy*(config[3]/100)),sn=Math.sin(angle),cs=Math.cos(angle)
+ const a=new Uint8Array(4*W*H)
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){
+  const u=(x+.5-W/2)/sx,v=(y+.5-H/2)/sy
+  const px=Math.max(0,Math.min(w-1,w/2+cs*u+sn*v-.5)),py=Math.max(0,Math.min(h-1,H/(2*sy)-sn*u+cs*v-.5))
+  const l=px|0,t=py|0,r=Math.min(w-1,l+1),d=Math.min(h-1,t+1)
+  const fx=px-l,fy=py-t
+  for(let c=0;c<3;c++){
+   const v=(1-fy)*((1-fx)*p[4*(t*w+l)+c]+fx*p[4*(t*w+r)+c])+fy*((1-fx)*p[4*(d*w+l)+c]+fx*p[4*(d*w+r)+c])
+   a[i+c]=Math.round(v)
+  }
+  a[i+3]=255
+ }
+ const raw=[],f=integral(a,W,H)
+ for(let i=0;i<6;i++){
+  const s=(config[4+i]+256*config[10+i])/20
+  const g=layer(f,W,H,s,a,0,0)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
+ }
+ return voteRank(net,raw,a,W,H,-config[16]/100,true).map(b=>{
+  const u=(b.x+b.w/2-W/2)/sx,v=(b.y+b.h/2-H/2)/sy
+  return {x:w/2+cs*u+sn*v-b.w/(2*sx),y:H/(2*sy)-sn*u+cs*v-b.h/(2*sy),w:b.w/sx,h:b.h/sy,score:b.score,label:'person'}
+ })
+}
+
+function detailFeatures(p,w,h,b,kind,context){
+ const {normal,wide,views,base}=context
+ const x=extraFeatures(b,kind,normal,wide,views,base,p,w,h)
+ x.push(+(kind===2),+(kind===3),+(kind===4))
+ return x.concat(...patchDescriptor(p,w,h,b))
+}
+
+// Signed 8-bit weights. Geometry, orientations and colour contrasts have
+// different ranges, so each block has its own floating-point scale.
+function detailScore(X,weights){
+ const d=new DataView(weights.buffer,weights.byteOffset,weights.byteLength)
+ let z=d.getFloat32(623,true),i=0
+ for(const [end,at] of [[51,611],[499,615],[611,619]]){
+  let dot=0
+  for(;i<end;i++)dot+=d.getInt8(i)*X[i]
+  z+=dot*d.getFloat32(at,true)
+ }
+ return z
+}
+
+function detailSamples(ctx,scans,config,visit){
+ const {p,w,h,normal,wide,base}=ctx
+ const sources=[scans.detail,normal,wide,scans.border,scans.zoom]
+ for(let k=0;k<sources.length;k++)for(const box of sources[k]){
+  const b=clipPerson(box,w,h)
+  if(b.w<config[17]||b.h<config[18]||b.h<box.h*(config[19]/100)||b.w<box.w*(config[20]/100))continue
+  if((k>0&&box.score< -config[21]/100)||base.some(e=>iou(b,e)>config[22]/100))continue
+  visit(b,detailFeatures(p,w,h,b,k,ctx))
+ }
+}
+
+function recoverPeople(net,ctx,scans,weights,config){
+ const {p,w,h,base}=ctx
+ if(!base.length||w*h>config[24]*10000)return []
+ scans.detail=detailView(net,p,w,h,config)
+ const candidates=[],found=[]
+ detailSamples(ctx,scans,config,(b,X)=>{
+  const z=detailScore(X,weights)+config[23]/100
+  if(z>=0)candidates.push({...b,score:.7+z})
+ })
+ for(const b of candidates.sort((a,b)=>b.score-a.score))
+  if(!found.some(e=>iou(e,b)>config[22]/100))found.push(b)
+ return found
 }
 const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
 // Convert regressions relative to the anchor and keep the strongest hypotheses per level.
@@ -1299,16 +1457,28 @@ class Tracker {
   }
 }
 
-// v11: the person detector (including grid settings), then 496 mask weights
+// v12: the person detector (including grid settings), then 496 mask weights
 // and four mask settings. All coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||![2783,2825].includes(bytes.length))throw Error('Invalid TinyVision weights')
+  if(!(bytes instanceof Uint8Array)||bytes.length!==3545)throw Error('Invalid TinyVision weights')
   this.mask=new HumanMask(bytes.subarray(-500))
   this.coverage=bytes.subarray(2260,-500)
   const c=this.coverage
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
-  if(c.length>23&&(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41]))throw Error('Invalid context settings')
+  if(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41])throw Error('Invalid context settings')
+  const learned=c.subarray(65)
+  const view=new DataView(learned.buffer,learned.byteOffset,learned.byteLength)
+  for(const [off,end] of [[48,68],[679,695]]){
+   for(let i=off;i<end;i+=4){
+    const v=view.getFloat32(i,true)
+    if(!Number.isFinite(v)||((i===48||i>=679&&i<691)&&v<=0))throw Error('Invalid classifier scale')
+   }
+  }
+  const config=learned.subarray(695)
+  if(config[0]<50||config[1]<50||!config[3]||config[3]>100||config[24]>120||
+     config.subarray(4,10).some((lo,i)=>lo+256*config[i+10]<80))
+   throw Error('Invalid detail settings')
   this.person=new BodyDetector(bytes.subarray(0,2260),this.mask)
   this.tracker=new Tracker()
  }
@@ -1322,7 +1492,7 @@ class TinyVision{
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=TinyVision
 </script>
-<script>const bundle={"pages":true,"model":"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","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
+<script>const bundle={"pages":true,"model":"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","scenes":[{"key":"crossing","name":"横断歩道","video":true,"title":"Tokyo Shibuya Crossing Scramble & Shibuya 109 Roads View - 4K Japan Travel.webm","author":"Japan Travel Rec","license":"by/3.0","original":"https://www.youtube.com/watch?v=0ncaA6T1ncU","img":"samples/crossing.webp"},{"key":"qfront","name":"スタバ前","title":"Shibuya Tokyo13.jpg","author":"Hyppolyte de Saint-Rambert","license":"by-sa/4.0","img":"samples/qfront.webp"},{"key":"station","name":"駅前","title":"Shibuya Crossing (53134313563).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/station.webp"},{"key":"rain","name":"雨の交差点","title":"Shibuya Crossing (53083663621).jpg","author":"Dick Thomas Johnson","license":"by/2.0","img":"samples/rain.webp"}]};
 // Bridge an asynchronous detection to the displayed frame. Coordinates are in
 // the small video surface. Cache only translations, never copy an old mask.
 class FrameMotion {
@@ -1501,6 +1671,42 @@ class PlaybackOverlay {
  }
 }
 
+// One cache per worker, for the currently displayed photo or paused frame.
+// Do not retain pixels or send tracked objects back into this cache.
+function frameDetector(model){
+ let lastFrame,cache
+ return function(frame,opts,revision,floor){
+  const {data,width:w,height:h}=frame
+  if(opts.fast){
+   cache=null
+   return {boxes:model.run(data,w,h,{...opts,time:null}),reused:false}
+  }
+  if(!cache||lastFrame!==revision){
+   cache=new Map()
+   lastFrame=revision
+  }
+  const key=opts.extended,limit=Math.min(floor,opts.threshold)
+  let saved=cache.get(key)
+  const reused=!!saved&&saved.limit<=limit
+  if(!reused){
+   const boxes=model.run(data,w,h,{...opts,time:null,masks:false,threshold:limit})
+   saved={boxes,limit,masks:new Map()}
+   cache.set(key,saved)
+  }
+  const boxes=[]
+  for(const b of saved.boxes){
+   if(b.score<opts.threshold)continue
+   const item={...b}
+   if(opts.masks){
+    if(!saved.masks.has(b))saved.masks.set(b,model.mask.predict(data,w,h,b))
+    item.mask=saved.masks.get(b)
+   }
+   boxes.push(item)
+  }
+  return {boxes,reused}
+ }
+}
+
 ;(()=>{
 const $=id=>document.getElementById(id),unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 const model=unpack(bundle.model),engine=new TinyVision(model)
@@ -1508,6 +1714,8 @@ $('detectorBytes').textContent=(model.length-500).toLocaleString('en-US')
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true}),over=$('marked'),pen=over.getContext('2d')
 const fg='#bdff69'
 // Remember the photo / paused preference while playback uses the fast path.
+let revision=0,localDetect=null
+const floor=+$('threshold').min
 let extended=$('extended').checked
 let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[]
 // Only one inference may be in flight. A generation change (seek, pause,
@@ -1520,9 +1728,9 @@ function cancelInference(){
  clearTimeout(debounce)
  epoch++
  if(worker)worker.terminate()
- worker=null;busy=false
+ worker=null;busy=false;localDetect=null
 }
-function finish({boxes,time,ms,width,height}){
+function finish({boxes,time,ms,width,height,reused}){
  busy=false
  if(video?.seeking)return
  if(playing){
@@ -1540,16 +1748,17 @@ function finish({boxes,time,ms,width,height}){
  last=time===null?boxes:engine.tracker.update(boxes,time)
  if(playing)overlay.observe(last,time,probe.width/canvas.width,probe.height/canvas.height,videoTime())
  else render(last)
- $('speed').textContent=Math.round(ms)+' ms / 検出'
+ $('speed').textContent=Math.round(ms)+(reused?' ms / 再表示':' ms / 検出')
 }
 function processFrame(data,opts){
  if(!worker){
   const logic=`
    const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
-   self.onmessage=({data:{frame,opts}})=>{
+   const detect=(${frameDetector.toString()})(tv)
+   self.onmessage=({data:{frame,opts,revision,floor}})=>{
     const t=performance.now(),{width,height}=frame
-    const boxes=tv.run(frame.data,width,height,{...opts,time:null})
-    self.postMessage({boxes,time:opts.time,ms:performance.now()-t,width,height})
+    const result=detect(frame,opts,revision,floor)
+    self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
    }`
   const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
   try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
@@ -1565,7 +1774,7 @@ function processFrame(data,opts){
  busy=true
  // Playing frames are single-use. The paused frame remains available to
  // the controls, so keep its pixel buffer in the main thread.
- worker.postMessage({frame:data,opts},playing?[data.data.buffer]:[])
+ worker.postMessage({frame:data,opts,revision,floor},playing?[data.data.buffer]:[])
 }
 function infer(data,time){
  const opts={fast:playing,extended:extended&&!playing,masks:$('mask').checked,threshold:+$('threshold').value,time}
@@ -1573,8 +1782,9 @@ function infer(data,time){
   try{processFrame(data,opts);return}catch{cancelInference();workerFailed=true}
  }
  const t=performance.now(),{width,height}=data
- const boxes=engine.run(data.data,width,height,{...opts,time:null})
- finish({boxes,time,ms:performance.now()-t,width,height})
+ localDetect??=frameDetector(engine)
+ const result=localDetect(data,opts,revision,floor)
+ finish({...result,time,ms:performance.now()-t,width,height})
 }
 function press(id,f){$(id).setAttribute('aria-pressed',String(f))}
 function error(t=''){$('error').textContent=t}
@@ -1692,6 +1902,7 @@ function take(obj){
  const {width:w,height:h}=canvas
  ctx.drawImage(obj,0,0,w,h)
  frame=ctx.getImageData(0,0,w,h)
+ revision++
  if(video)updateClock()
  predict()
 }
@@ -1943,7 +2154,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-3k-v11.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v12.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
 function enlarge(on){
