@@ -8,3 +8,7 @@ release/*.js linguist-generated=true
 release/*.html linguist-generated=true
 person/detector.js linguist-generated=true
 results/* linguist-generated=true
+samples/shibuya/alt-* binary
+samples/shibuya/*.m4s binary
+samples/shibuya/*.mp4 binary
+samples/*.webp binary

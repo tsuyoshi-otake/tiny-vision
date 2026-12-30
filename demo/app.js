@@ -4,6 +4,43 @@ const engine=new TinyVision(unpack(bundle.model)),regular=engine.person,regMask=
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true}),over=$('marked'),pen=over.getContext('2d')
 const fg='#bdff69',blue='#56dfff',gold='#ffd05c'
 let mode='after',sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[],faceMode=false
+// Decode video on the display surface at the source resolution. Keep at
+// most one frame in the detector, so a slow device never accumulates a queue.
+let worker=null,busy=false,workerFailed=false,epoch=0
+function cancelInference(){
+ epoch++
+ if(worker){worker.terminate();worker=null}
+ busy=false
+}
+function processFrame(data,opts){
+ if(!worker){
+  const logic=`
+   const tv=new TinyVision(new Uint8Array(${JSON.stringify([...unpack(bundle.model)])}))
+   const prev=new Uint8Array(${JSON.stringify([...unpack(bundle.before)])})
+   const mask=new V1.HumanMask(prev.subarray(2132))
+   const prior=new V1.BodyDetector(prev.subarray(0,2132),mask)
+   const current=tv.person,currentMask=tv.mask
+   self.onmessage=({data:{frame,opts,old}})=>{
+    tv.person=old?prior:current;tv.mask=old?mask:currentMask
+    const t=performance.now()
+    const boxes=tv.run(frame.data,frame.width,frame.height,opts)
+    self.postMessage({boxes,ms:performance.now()-t})
+   }`
+  const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
+  try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
+  const id=epoch
+  worker.onmessage=({data})=>{
+   if(id!==epoch)return
+   busy=false
+   if(!playing||video?.seeking)return
+   last=data.boxes;render(last)
+   $('speed').textContent=Math.round(data.ms)+' ms / frame'
+  }
+  worker.onerror=()=>{if(id===epoch){cancelInference();workerFailed=true}}
+ }
+ busy=true
+ worker.postMessage({frame:data,opts,old:mode==='before'})
+}
 function press(id,f){$(id).setAttribute('aria-pressed',String(f))}
 function error(t=''){$('error').textContent=t}
 function controls(){
@@ -94,7 +131,7 @@ function render(res,gt=false,cache=null){
  $('people').textContent=gt?res.length:(cache||$('person').checked)?res.filter(d=>d.label==='person').length:'–'
  $('cars').textContent=!gt&&!cache&&$('car').checked?res.filter(d=>d.label==='car').length:'–'
 }
-function predict(){
+function predict(asyncFrame=false){
  controls()
  if(!frame)return
  if(mode==='overlay'&&sample&&bundle.gallery?.[sample.key]){
@@ -108,36 +145,53 @@ function predict(){
  engine.person=mode==='before'?base:regular
  engine.mask=mode==='before'?baseMask:regMask
  const time=video?(live?t/1000:video.currentTime):null
- last=engine.run(frame.data,frame.width,frame.height,{people:$('person').checked,cars:$('car').checked,masks:$('mask').checked,threshold:+$('threshold').value,time})
+ const opts={people:$('person').checked,cars:$('car').checked,masks:$('mask').checked,threshold:+$('threshold').value,time}
+ if(asyncFrame&&playing&&video&&!workerFailed){
+  try{processFrame(frame,opts);return}catch{cancelInference();workerFailed=true}
+ }
+ cancelInference()
+ last=engine.run(frame.data,frame.width,frame.height,opts)
  $('speed').textContent=Math.round(performance.now()-t)+' ms / frame'
  render(last)
 }
-function take(obj){
+function take(obj,asyncFrame=false){
  let w=obj.videoWidth||obj.width,h=obj.videoHeight||obj.height
  if(!w||!h)return
- const k=Math.min(1,(video?800:1080)/Math.max(w,h))
+ $('size').textContent=w+' × '+h
+ const k=Math.min(1,(video?640:1080)/Math.max(w,h))
  w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))
  if(canvas.width!==w||canvas.height!==h||over.width!==w){
   canvas.width=over.width=w;canvas.height=over.height=h
-  $('size').textContent=w+' × '+h
+ }
+ if(obj===video&&video.videoWidth){
+  canvas.hidden=true;video.hidden=false
+  const poster=$('preview')
+  // The first decoded video surface may still be black on loadeddata.
+  if(poster&&video.currentTime<=.02)obj=poster
+  else poster?.remove()
  }
  ctx.drawImage(obj,0,0,w,h);frame=ctx.getImageData(0,0,w,h)
  if(video){
   if(!live)$('seek').value=video.duration?1000*video.currentTime/video.duration:0
   $('seconds').textContent=live?'LIVE':video.currentTime.toFixed(1)+(Number.isFinite(video.duration)?' / '+Math.round(video.duration):'')+' s'
  }
- predict()
+ predict(asyncFrame)
 }
 function stop(){
+ $('preview')?.remove()
+ sourceAbort?.abort();sourceAbort=null
+ cancelInference()
  gen++;playing=false;cancelAnimationFrame(raf);clock=null
  if(live)live.getTracks().forEach(t=>t.stop())
- if(video){video.pause();video.srcObject=null;video.replaceChildren();video.removeAttribute('src');video.load()}
+ if(video){video.pause();video.srcObject=null;video.replaceChildren();video.removeAttribute('src');video.load();video.remove();canvas.hidden=false}
  if(url)URL.revokeObjectURL(url)
  url=null;live=null;video=null;engine.reset();error();controls()
 }
 function tick(){
  if(!video||!playing)return
- if(video.readyState>=2&&!video.seeking&&(clock===null||clock>video.currentTime||video.currentTime-clock>=1/16)){clock=video.currentTime;take(video)}
+ if(!busy&&video.readyState>=2&&!video.seeking&&(clock===null||clock>video.currentTime||video.currentTime-clock>=1/16)){
+  clock=video.currentTime;take(video,true)
+ }
  raf=requestAnimationFrame(tick)
 }
 function select(m){
@@ -161,7 +215,68 @@ function credit(row){
  }
  const url='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(row.title.replaceAll(' ','_'))
  const license=row.license.replace('/',' ').toUpperCase()
- c.replaceChildren(link(row.video?'原動画':'原写真',url),'　'+row.author+'　',link('CC '+license,'https://creativecommons.org/licenses/'+row.license+'/'),row.video?'　全編・無音・一部拡大・再圧縮':'　縮小・WebP変換')
+ c.replaceChildren(link(row.video?'原動画':'原写真',url),'　'+row.author+'　',link('CC '+license,'https://creativecommons.org/licenses/'+row.license+'/'),row.video?'　抜粋・切り出し・無音':'　縮小・WebP変換')
+ if(row.original)c.append('　',link('撮影者の動画',row.original))
+}
+// Play the local HLS playlist directly where supported. On MSE browsers,
+// fetch the current fragment first, then buffer a short distance ahead.
+let sourceAbort=null
+async function loadSample(v,current){
+ const root='samples/shibuya/',type='video/mp4; codecs="avc1.640028"'
+ const ac=sourceAbort=new AbortController()
+ async function read(path){
+  const res=await fetch(root+path,{signal:ac.signal})
+  if(!res.ok)throw Error('Video segment '+res.status)
+  return res.arrayBuffer()
+ }
+ const parts=Array.from({length:11},(_,i)=>'view'+String(i).padStart(2,'0')+'.m4s')
+ if(v.canPlayType('application/vnd.apple.mpegurl')){
+  v.src=root+'index.m3u8'
+ }else if(window.MediaSource?.isTypeSupported(type)){
+  const ms=new MediaSource()
+  ms.addEventListener('sourceopen',async()=>{
+   if(gen!==current||ms.sourceBuffers.length)return
+   try{
+    const buf=ms.addSourceBuffer(type)
+    ms.duration=66
+    let fetching=false,init=false
+    const have=i=>{
+     for(let k=0;k<buf.buffered.length;k++){
+      if(buf.buffered.start(k)<=6*i+.5&&buf.buffered.end(k)>6*i+5.5)return true
+     }
+     return false
+    }
+    async function pump(){
+     if(current!==gen||fetching||buf.updating||ms.readyState!=='open')return
+     const start=Math.min(10,Math.floor(v.currentTime/6))
+     let i=start
+     while(i<parts.length&&have(i))i++
+     if(init&&(i===parts.length||i>start+2)){
+      if(parts.every((_,j)=>have(j)))ms.endOfStream()
+      return
+     }
+     fetching=true
+     try{
+      const bytes=await read(init?parts[i]:'init.mp4')
+      if(current!==gen)return
+      buf.appendBuffer(bytes);init=true
+     }catch(e){
+      if(gen===current){v.pause();playing=false;controls();error('動画の読み込みに失敗しました。横断歩道を選び直してください。')}
+     }finally{fetching=false}
+    }
+    buf.addEventListener('updateend',pump)
+    v.addEventListener('seeking',pump);v.addEventListener('timeupdate',pump)
+    pump()
+   }catch(e){if(current===gen)error('このブラウザーでは動画を読み込めません。')}
+  },{once:true})
+  v.src=url=URL.createObjectURL(ms)
+ }else{
+  const h264=v.canPlayType(type)
+  const files=h264?['init.mp4',...parts]:Array.from({length:5},(_,i)=>'alt-0'+i)
+  const buffers=await Promise.all(files.map(read))
+  if(current!==gen)return
+  v.src=url=URL.createObjectURL(new Blob(buffers,{type:h264?'video/mp4':'video/webm'}))
+ }
 }
 async function openMedia(input,isSample=false,camera=false,initial=false){
  switchTab(false);stop()
@@ -181,7 +296,9 @@ async function openMedia(input,isSample=false,camera=false,initial=false){
     live=stream
    }
    const v=video=document.createElement('video');v.muted=true;v.playsInline=true
-   v.onended=()=>{if(gen===current){playing=false;controls()}}
+   v.hidden=true;v.disablePictureInPicture=true;canvas.after(v)
+   v.onended=()=>{if(gen===current){playing=false;cancelInference();take(v);controls()}}
+   v.onseeking=()=>{if(gen===current){cancelInference();pen.clearRect(0,0,over.width,over.height)}}
    v.onseeked=()=>{if(current===gen){engine.reset();clock=v.currentTime;take(v)}}
    if(camera)v.srcObject=live
    else if(sample?.video){
@@ -191,17 +308,15 @@ async function openMedia(input,isSample=false,camera=false,initial=false){
     const poster=new Image();poster.src=input.img
     await poster.decode()
     if(gen!==current)return
+    poster.id='preview';poster.alt='渋谷スクランブル交差点'
+    v.after(poster);v.poster=input.img
     $('splash').hidden=true;take(poster)
     v.preload='auto'
-    for(const ext of ['webm','mp4']){
-      const src=document.createElement('source')
-      src.type='video/'+ext;src.src='samples/'+input.key+'.'+ext;v.append(src)
-    }
-    v.addEventListener('loadedmetadata',()=>{if(gen===current){
-      // Keep the full timeline. Begin just before the crowd thins out.
-      v.currentTime=45.9
-    }},{once:true})
-    v.load()
+    v.addEventListener('loadeddata',()=>{
+      if(current===gen&&!playing)take(v)
+    },{once:true})
+    await loadSample(v,current)
+    if(gen!==current)return
     if(initial&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
    }else v.src=url=URL.createObjectURL(input)
    try{await v.play()}catch(e){
@@ -220,10 +335,13 @@ async function openMedia(input,isSample=false,camera=false,initial=false){
  }catch(e){if(current===gen){stop();$('splash').hidden=true;info='読み込みエラー';frame=null;ctx.clearRect(0,0,canvas.width,canvas.height);render([]);controls();error(camera?'カメラの許可とブラウザの対応状況をご確認ください。':'画像か動画を読み込めませんでした。JPEG、PNG、WebP、MP4、WebMをお試しください。')}}
 }
 $('restart').onclick=()=>{if(video&&sample?.video)video.currentTime=0}
-$('skip').onclick=()=>{if(video&&sample?.video)video.currentTime=52.15}
+$('skip').onclick=()=>{if(video&&sample?.video)video.currentTime=32.05}
 $('pause').onclick=async()=>{
  if(!video)return
- if(playing){video.pause();playing=false;cancelAnimationFrame(raf)}
+ if(playing){
+  video.pause();playing=false;cancelAnimationFrame(raf);cancelInference()
+  if(video.readyState>=2&&!video.seeking)take(video)
+ }
  else{
   const v=video,id=gen
   if(v.ended){v.currentTime=0;engine.reset()}
@@ -270,7 +388,17 @@ $('bytes').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([unpack(bundle.model)],{type:'application/octet-stream'}));a.download='vision-3k-v8.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
+function enlarge(on){
+ $('media').classList.toggle('wide',on)
+ document.body.classList.toggle('expanded',on)
+ $('expand').textContent=on?'戻す':'拡大'
+ $('expand').setAttribute('aria-label',on?'通常表示に戻す':'映像を拡大')
+ press('expand',on)
+}
+$('expand').onclick=()=>enlarge(!$('media').classList.contains('wide'))
+window.addEventListener('keydown',e=>{if(e.key==='Escape')enlarge(false)})
 if(bundle.pages){
+ bundle.scenes[0].img+='?street=2'
  $('selection').classList.add('examples-public')
  $('selection').querySelector('h2').textContent='渋谷スクランブル交差点'
  $('selection').querySelector('span').textContent='動画と写真を切り替える'
@@ -281,7 +409,7 @@ for(let row of bundle.scenes){
  if(bundle.pages){
    const img=document.createElement('img'),label=document.createElement('div'),chip=document.createElement('small')
    img.alt='';img.src=row.img
-   label.textContent=row.name;chip.textContent=row.video?'▶ 59秒':'写真'
+   label.textContent=row.name;chip.textContent=row.video?'▶ 1:06':'写真'
    label.append(chip);n.append(img,label)
  }else n.innerHTML='<img alt="" src="'+row.img+'"><div>'+row.name+' <small class="'+(row.train?'':'held')+'">'+(row.train?'学習':'評価')+'</small></div>'
  n.onclick=()=>openMedia(row,true);$('gallery').append(n)

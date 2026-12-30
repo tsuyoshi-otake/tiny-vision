@@ -16,10 +16,11 @@ for(const row of data.scenes){
  assert.deepEqual(read(row.img),read('public/'+row.img))
  if(!row.video)assert.equal(data.gallery[row.key].source,hash.createHash('sha256').update(read(row.img)).digest('hex'))
 }
-for(const t of ['mp4','webm']){
- const name='samples/crossing.'+t
- assert.deepEqual(read(name),read('public/'+name))
-}
-assert.equal(fs.readdirSync('public/samples').length,6)
+const dir='samples/shibuya/'
+const segments=fs.readdirSync(dir)
+assert.equal(segments.length,18)
+for(const file of segments)assert.deepEqual(read(dir+file),read('public/'+dir+file))
+assert.equal(fs.readdirSync('public/samples').length,5)
+assert.equal(read(dir+'index.m3u8').toString().match(/^#EXTINF:6\.000000,/gm).length,11)
 assert(fs.existsSync('public/.nojekyll'))
 console.log('Verified public gallery, both video formats, YOLO overlays and v8 model.')

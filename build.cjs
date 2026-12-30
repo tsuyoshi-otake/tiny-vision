@@ -17,7 +17,10 @@ if(pages){
  fs.mkdirSync('public/samples',{recursive:true})
  fs.writeFileSync('public/.nojekyll','')
  scenes=require('./samples/manifest.json').map(r=>({...r,img:'samples/'+r.key+'.webp'}))
- for(const file of [...scenes.map(r=>r.img),'samples/crossing.mp4','samples/crossing.webm']){
+ const dir='samples/shibuya/'
+ fs.mkdirSync('public/'+dir,{recursive:true})
+ const segments=['init.mp4','index.m3u8',...Array.from({length:11},(_,i)=>'view'+String(i).padStart(2,'0')+'.m4s'),...Array.from({length:5},(_,i)=>'alt-0'+i)]
+ for(const file of [...scenes.map(r=>r.img),...segments.map(name=>dir+name)]){
    fs.copyFileSync(file,'public/'+file)
  }
 }else if(!process.argv.includes('--blank')&&fs.existsSync('street.webp')){
@@ -45,6 +48,6 @@ const data={pages,gallery,timing,other:JSON.parse(s('results/yolo11-val8.json'))
 const old='const V1=(()=>{'+s('ref/detector.js')+'\n'+s('mask/mask.js')+';return {BodyDetector,HumanMask}})();'
 const [gained,lost,bothMissed]=s('results/paired.csv').split('\n')[1].trim().split(',').slice(-3)
 const changes='v8だけが検出したのは'+gained+'人、v7だけが検出したのは'+lost+'人です。両方で見逃したのは'+bothMissed+'人です。'
-const page=s('demo/index.html').replace('{{paired}}',changes).replace('/*CSS*/',()=>s('demo/style.css')).replace('/*CODE*/',()=>code+'\n'+old+'\nconst bundle='+JSON.stringify(data)+';\n'+s('demo/app.js'))
+const page=s('demo/index.html').replace('{{paired}}',changes).replace('/*CSS*/',()=>s('demo/style.css')).replace('/*ENGINE*/',()=>code+'\n'+old).replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+s('demo/app.js'))
 fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-3k-v8.html',page)
 console.log('HTML',Buffer.byteLength(page))

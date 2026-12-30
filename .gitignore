@@ -28,5 +28,4 @@ node_modules/
 !/samples/station.webp
 !/samples/rain.webp
 !/samples/crossing.webp
-!/samples/crossing.mp4
-!/samples/crossing.webm
+!/samples/shibuya/init.mp4

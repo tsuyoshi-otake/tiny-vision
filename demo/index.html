@@ -14,8 +14,8 @@
 <div id="media" class="viewer">
 <div class="viewbar"><span id="caption">SHIBUYA</span><span id="size"></span></div>
 <div id="stage"><canvas id="photo"></canvas><canvas id="marked"></canvas><div id="splash" hidden>ここに画像・動画をドロップ</div></div>
-<div id="player" hidden><button id="pause">再生</button><input id="seek" aria-label="動画の再生位置" type="range" min="0" max="1000" value="0"><span id="seconds"></span><button id="restart" hidden>冒頭</button><button id="skip" hidden>終盤</button></div>
-<div class="foot"><div><span class="dot"></span>人物 <strong id="people">–</strong></div><div><span class="dot blue"></span>車 <strong id="cars">–</strong></div><span id="hits"></span><span id="speed"></span></div>
+<div id="player" hidden><button id="pause">再生</button><input id="seek" aria-label="動画の再生位置" type="range" min="0" max="1000" value="0"><span id="seconds"></span><button id="restart" hidden>冒頭</button><button id="skip" hidden>別方向</button></div>
+<div class="foot"><div><span class="dot"></span>人物 <strong id="people">–</strong></div><div><span class="dot blue"></span>車 <strong id="cars">–</strong></div><span id="hits"></span><span id="speed"></span><button id="expand" aria-label="映像を拡大" aria-pressed="false">拡大</button></div>
 </div>
 <aside>
 <h2>表示する結果</h2>
@@ -32,7 +32,7 @@
 <div id="credit" hidden></div>
 <div id="selection"><div class="section-title"><h2>渋谷の8場面</h2><span>最後の2枚は学習に使っていない写真です</span></div>
 <div id="gallery"></div></div>
-<div class="explain"><div><h3>枠とマスクを比較する</h3><p>v7とv8を切り替えて、検出枠とマスクを比べられます。<span id="overlayHelp" hidden>渋谷の写真では、YOLO11n-segで事前に計算した結果も表示できます。動画では混雑時や遠くの人を見逃すことがあります。</span><span id="teacherHelp">参照輪郭はAIが付けた概算です。重なりが50%以上の枠を一対一で数え、遠景の一部は省いています。</span></p></div><div><h3>画面に重ねた数字の意味</h3><p>写真では検出した順の番号、動画では移動を追うための一時IDです。遮蔽が続くとIDが変わることがあります。人物マスクは検出枠ごとに32×64点で推定します。</p></div></div>
+<div class="explain"><div><h3>枠とマスクを比較する</h3><p>v7とv8を切り替えて、検出枠とマスクを比べられます。<span id="overlayHelp" hidden>渋谷の写真では、YOLO11n-segで事前に計算した結果も表示できます。動画の枠が遅れるときは、一時停止するとそのフレームを再判定します。混雑時や遠くの人は見逃す場合があります。</span><span id="teacherHelp">参照輪郭はAIが付けた概算です。重なりが50%以上の枠を一対一で数え、遠景の一部は省いています。</span></p></div><div><h3>画面に重ねた数字の意味</h3><p>写真では検出した順の番号、動画では移動を追うための一時IDです。遮蔽が続くとIDが変わることがあります。人物マスクは検出枠ごとに32×64点で推定します。</p></div></div>
 </section>
 <section id="research" hidden>
 <div class="evidence"><div class="eyebrow">V7　/　V8　　 3,026 B</div>
@@ -80,5 +80,6 @@
 <p>人物はCOCOとPenn-Fudanなど、車はUIUC Car、顔画像はFairFace（Kärkkäinen &amp; Joo, WACV 2021, CC BY 4.0）の一部から学習しています。評価に使った渋谷の提供写真と公開デモの映像は別の資料です。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
 </main>
+<script id="engineCode">/*ENGINE*/</script>
 <script>/*CODE*/</script>
 </body></html>
