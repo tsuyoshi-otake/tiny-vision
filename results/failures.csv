@@ -1,0 +1,16 @@
+variant,group,gt,matched,miss_best_30_to_50,miss_best_under_30,miss_other_match,miss_zero_overlap
+v7,all,412,303,11,98,0,77
+v7,small_or_upper,131,78,7,46,0,37
+v7,others,281,225,4,52,0,40
+v7,one,205,159,5,41,0,32
+v7,multiple,207,144,6,57,0,45
+v8,all,412,301,12,99,0,80
+v8,small_or_upper,131,78,7,46,0,36
+v8,others,281,223,5,53,0,44
+v8,one,205,157,5,43,0,35
+v8,multiple,207,144,7,56,0,45
+strict,all,412,281,10,121,0,102
+strict,small_or_upper,131,70,7,54,0,43
+strict,others,281,211,3,67,0,59
+strict,one,205,149,5,51,0,45
+strict,multiple,207,132,5,70,0,57

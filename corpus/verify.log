@@ -1,0 +1,36 @@
+candidate photos by license Counter({1: 7350, 2: 1384}) reserved 693
+Screened previous IDs 10220 fingerprints 10220
+ready 100 bytes 16979067 seconds 0.4
+ready 200 bytes 35080541 seconds 0.8
+duplicate 227 446141 JPEG 407259
+ready 300 bytes 52178040 seconds 1.1
+ready 400 bytes 68967104 seconds 1.5
+ready 500 bytes 86696731 seconds 1.9
+ready 600 bytes 103256969 seconds 2.3
+ready 700 bytes 120179441 seconds 2.6
+ready 800 bytes 137576195 seconds 3.0
+ready 900 bytes 154107486 seconds 3.4
+ready 1000 bytes 170671394 seconds 3.8
+ready 1100 bytes 187413465 seconds 4.1
+ready 1200 bytes 203575590 seconds 4.5
+ready 1300 bytes 220039415 seconds 4.9
+ready 1400 bytes 236684559 seconds 5.2
+ready 1500 bytes 254245860 seconds 5.6
+ready 1600 bytes 272070018 seconds 6.0
+ready 1700 bytes 289292704 seconds 6.4
+ready 1800 bytes 306185308 seconds 6.7
+ready 1900 bytes 323652336 seconds 7.1
+ready 2000 bytes 339916786 seconds 7.5
+ready 2100 bytes 357265657 seconds 7.9
+ready 2200 bytes 374314853 seconds 8.3
+ready 2300 bytes 392664615 seconds 8.7
+ready 2400 bytes 410003051 seconds 9.1
+ready 2500 bytes 427179031 seconds 9.5
+ready 2600 bytes 444197330 seconds 9.9
+ready 2700 bytes 461340253 seconds 10.3
+ready 2800 bytes 478398981 seconds 10.6
+ready 2900 bytes 495855498 seconds 11.0
+ready 3000 bytes 512249147 seconds 11.3
+ready 3100 bytes 530123884 seconds 11.7
+ready 3200 bytes 547852338 seconds 12.1
+Final photos 3200 targets 6208 ignore 10303 licenses Counter({1: 1817, 2: 1383}) small or upper 1753 JPEG bytes 547852338 ledger SHA 65cfdf5be4670895271ac59566113d081cf7bf639b4e6b8880d7991882c24847

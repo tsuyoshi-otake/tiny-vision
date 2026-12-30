@@ -1,0 +1,21 @@
+// Verify that the standalone HTML ships the tested model and no sample images.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const crypto = require('node:crypto')
+const html = fs.readFileSync('release/tiny-vision-3k-v8.html', 'utf8')
+const data = JSON.parse(html.split('const bundle=')[1].split(';\n')[0])
+const model = Buffer.from(data.model,'base64')
+assert.deepEqual(model,fs.readFileSync('release/vision-3k-v8.bin'))
+assert.equal(model.length,3026)
+assert.equal(data.scenes.length,0)
+assert.equal(data.gallery,null)
+assert.doesNotMatch(html,/data:image\/(?:webp|jpeg|png);base64,/)
+assert.equal(data.metrics.check8[1].n,412)
+assert.equal(data.metrics.val8[1].n,data.other.n)
+assert.equal(data.other.n,344)
+const sums = fs.readFileSync('results/frozen.sha256','utf8').trimEnd().split('\n')
+for (const line of sums) {
+  const [expected, file] = line.split('  ')
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),expected,file)
+}
+console.log('Verified v8 assets, benchmark inputs and sample-free demo.')

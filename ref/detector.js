@@ -1,0 +1,592 @@
+function iou(a,b){
+ const z=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y))
+ return z/(a.w*a.h+b.w*b.h-z||1)
+}
+function integral(p,w,h){
+ const f=new Float32Array((w+1)*(h+1))
+ for(let y=0,i=0;y<h;y++){
+  let s=0
+  for(let x=1,k=y*(w+1)+1;x<=w;x++,k++,i+=4){
+   s+=(p[i]+p[i+1]*2+p[i+2])*.25
+   f[k+w+1]=s+f[k]
+  }
+ }
+ return f
+}
+function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
+ const U=uc||Math.ceil(w/s)+6,V=vc||Math.ceil(h/s)+4,W=U*5,H=V*5
+ const g=new Float32Array(W*H),a=new Float32Array(U*V*8)
+ const r=(z,max)=>Math.max(0,Math.min(max-1,Math.round(z)))
+ const X=new Int32Array(2*W)
+ for(let x=0;x<W;x++){
+  X[x*2]=r((x/5-3+ox)*s,w)
+  X[x*2+1]=Math.max(X[x*2]+1,r(((x+1)/5-3+ox)*s,w))
+ }
+ for(let y=0;y<H;y++){
+  const b=r((y/5-2+oy)*s,h),d=Math.max(b+1,r(((y+1)/5-2+oy)*s,h)),m=b*(w+1),n=d*(w+1)
+  for(let x=0;x<W;x++){
+   const u=X[2*x],v=X[2*x+1]
+   g[y*W+x]=(f[n+v]-f[n+u]-f[m+v]+f[m+u])/((d-b)*(v-u))
+  }
+ }
+ for(let y=2;y<H-3;y++)for(let x=2;x<W-3;x++){
+  const k=y*W+x,dx=g[k+1]-g[k-1],dy=g[k+W]-g[k-W]
+  const l=Math.sqrt(dx*dx+dy*dy)
+  if(l<1)continue
+  const angle=Math.atan2(dy,dx)*(8/Math.PI)+8
+  const b=angle|0,j0=b&7,j1=(b+1)&7,t=angle-b
+  const col=(x-2)/5,row=(y-2)/5,xx=col|0,yy=row|0,fx=col-xx,fy=row-yy
+  for(let m=0;m<2;m++)for(let n=0;n<2;n++){
+   const e=((yy+m)*U+xx+n)*8,c=l*(n?fx:1-fx)*(m?fy:1-fy)
+   a[e+j0]+=c*(1-t);a[e+j1]+=c*t
+  }
+ }
+ const norm=new Float32Array(U*V),blk=new Float32Array(U*V)
+ for(let i=0;i<a.length;i++)norm[i>>3]+=a[i]*a[i]
+ for(let y=0;y<V-1;y++)for(let x=0;x<U-1;x++){
+  let i=y*U+x
+  blk[i]=1/Math.sqrt(2000+norm[i]+norm[i+1]+norm[i+U]+norm[i+U+1])
+ }
+ const z=new Uint8Array(a.length)
+ for(let i=U+1;i<U*(V-1)-1;i++)for(let k=i*8;k<i*8+8;k++){
+  const u=a[k]
+  z[k]=Math.round(127*(Math.min(.25,u*blk[i])+Math.min(.25,u*blk[i-1])+Math.min(.25,u*blk[i-U])+Math.min(.25,u*blk[i-U-1])))
+ }
+ // Additional channels preserve edges, luminance, chroma and image position.
+ const m=new Uint8Array(U*V*15)
+ const clip=x=>Math.min(255,Math.max(0,Math.round(x)))
+ for(let y=0,i=0;y<V;y++)for(let x=0;x<U;x++,i++){
+  const k=i*15
+  for(let j=0;j<8;j++)m[k+j]=z[8*i+j]
+  m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
+  const px=(x-2.5+ox)*s,py=(y-1.5+oy)*s
+  const t=y*5*W+x*5+2*W+2
+  let l=0
+  for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
+  m[k+9]=clip(l/9)
+  const p0=4*(r(py,h)*w+r(px,w))
+  m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
+  m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
+  m[k+12]=clip(175+52*Math.log2(12*s/h))
+  m[k+13]=clip(64+128*py/h)
+  m[k+14]=clip(350*Math.abs(px/w-.5))
+ }
+ return {U,V,m,s}
+}
+const tileCode='AGFzbQEAAAABDAFgCH9/f39/f39/AAMCAQAFAwEAAQcRAgZtZW1vcnkCAARsaW5lAAAKpwUBpAUCBH8VewNAIAT9AAQAIREgBP0ABBAhEiAE/QAEICETIAT9AAQwIRQgBP0ABAAhFSAE/QAEECEWIAT9AAQgIRcgBP0ABDAhGCAE/QAEACEZIAT9AAQQIRogBP0ABCAhGyAE/QAEMCEcIAT9AAQAIR0gBP0ABBAhHiAE/QAEICEfIAT9AAQwISAgAyEKIAAhCEEDIQsDQCAIIQkDQCAK/QAEACENIAr9AAQQIQ4gCv0ABCAhDyAK/QAEMCEQIAkgBUEAbGr9CQIAIQwgESAMIA395gH95AEhESASIAwgDv3mAf3kASESIBMgDCAP/eYB/eQBIRMgFCAMIBD95gH95AEhFCAJIAVBAWxq/QkCACEMIBUgDCAN/eYB/eQBIRUgFiAMIA795gH95AEhFiAXIAwgD/3mAf3kASEXIBggDCAQ/eYB/eQBIRggCSAFQQJsav0JAgAhDCAZIAwgDf3mAf3kASEZIBogDCAO/eYB/eQBIRogGyAMIA/95gH95AEhGyAcIAwgEP3mAf3kASEcIAkgBUEDbGr9CQIAIQwgHSAMIA395gH95AEhHSAeIAwgDv3mAf3kASEeIB8gDCAP/eYB/eQBIR8gICAMIBD95gH95AEhICAKQcAAaiEKIAlBBGohCSAJIAggBSAHbGpJDQALIAggBmohCCALQQFrIgsNAAsgASAR/QsEACABIBL9CwQQIAEgE/0LBCAgASAU/QsEMCABIBX9CwRAIAEgFv0LBFAgASAX/QsEYCABIBj9CwRwIAEgGf0LBIABIAEgGv0LBJABIAEgG/0LBKABIAEgHP0LBLABIAEgHf0LBMABIAEgHv0LBNABIAEgH/0LBOABIAEgIP0LBPABIAAgBUEEbGohACABQYACaiEBIAEgAkkNAAsL'
+// Half of each set of filters is stored. The second half is its reflected image.
+const shifts=[44,44,44,44,44,44,44,44,137,115,142,124,94,128,90]
+const divisors=[37,37,37,37,37,37,37,37,42,64,54,45,60,64,81]
+const reversed=[0,7,6,5,4,3,2,1,8,9,10,11,12,13,14]
+function readWeights(bytes){
+ if(bytes.length!==2035)throw Error('Expected 2035 unpacked bytes')
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+ function fp(i){
+  let a=view.getUint16(i,true),e=a>>10&31,r=a&1023
+  return (a&32768?-1:1)*(e?2**(e-15)*(1+r/1024):r*2**-24)
+ }
+ const conv=[]
+ for(let i=0,k=0;i<5;i++){
+  const c=i?16:15,kw=i===4?1:3,weights=new Float32Array(3*kw*c*16),bias=new Float32Array(16)
+  for(let j=0;j<8;j++){
+   const off=1845+(8*i+j)*4,scale=fp(off)
+   bias[j]=bias[j+8]=fp(off+2)
+   for(let t=0;t<c;t++)for(let p=0;p<3*kw;p++,k+=3){
+    let z=(view.getUint16(k>>>3,true)>>>(k&7))&7
+    z=(z>=4?z-8:z)*scale
+    const r=i?(t^8):reversed[t],pos=p+kw-1-2*(p%kw)
+    weights[(p*c+t)*16+j]=weights[(pos*c+r)*16+j+8]=z
+   }
+  }
+  conv.push({c,kw,weights,bias,d:[1,1,1,2,2][i]})
+ }
+ const head=new Float32Array(80),bias=new Float32Array(5)
+ for(let i=0;i<5;i++){
+  let s=2**((bytes[2025+i]-128)/16)
+  bias[i]=view.getInt8(2030+i)/48
+  for(let j=0;j<8;j++){
+   let b=i*8+j,v=(bytes[2005+(b>>1)]>>((b&1)*4))&15
+   head[i*16+j]=(v>=8?v-16:v)*s
+   head[i*16+j+8]=head[i*16+j]*(i===1?-1:1)
+  }
+ }
+ return {conv,head,bias}
+}
+class GridNet {
+ constructor(bytes,simd=true){
+  Object.assign(this,readWeights(bytes))
+  if(simd)try{
+   const bin=Uint8Array.from(atob(tileCode),x=>x.charCodeAt(0))
+   this.wasm=new WebAssembly.Instance(new WebAssembly.Module(bin)).exports
+  }catch(e){}
+ }
+ allocate(n){
+  if(this.capacity>=n)return
+  const total=10000+2*n
+  if(this.wasm){
+   const m=this.wasm.memory
+   if(m.buffer.byteLength<total*4)m.grow(Math.ceil((total*4-m.buffer.byteLength)/65536))
+   this.a=new Float32Array(m.buffer)
+  }else this.a=new Float32Array(total)
+  this.capacity=n
+  let off=0
+  for(let l of this.conv){
+   l.wp=off;this.a.set(l.weights,off);off+=l.weights.length
+   l.bp=off;this.a.set(l.bias,off);off+=16
+  }
+ }
+ run(grid){
+  let {m,U:W,V:H}=grid
+  this.allocate(W*H*16+128)
+  const a=this.a
+  let src=10000,dst=src+this.capacity
+  for(let k=0;k<m.length;k+=15)for(let j=0;j<15;j++)a[src+k+j]=(m[k+j]-shifts[j])/divisors[j]
+  for(let {d,c,kw,wp,bp,weights,bias} of this.conv){
+   const u=W-kw+1,v=H-2*d
+   if(this.wasm){
+    const line=this.wasm.line
+    for(let y=0;y<v;y++)line(4*(src+y*W*c),4*(dst+y*u*16),4*(dst+(y+1)*u*16),4*wp,4*bp,4*c,4*d*W*c,kw)
+   }else{
+    for(let y=0;y<v;y++)for(let x=0;x<u;x++)for(let j=0;j<16;j++){
+     let s=bias[j],t=j
+     for(let h=0;h<3;h++){
+      let b=src+((y+h*d)*W+x)*c
+      for(let i=b;i<b+kw*c;i++,t+=16)s+=a[i]*weights[t]
+     }
+     a[dst+(y*u+x)*16+j]=s
+    }
+   }
+   for(let i=dst,end=i+u*v*16;i<end;i++)a[i]=a[i]/(1+Math.exp(-a[i]))
+   let b=src;src=dst;dst=b;W=u;H=v
+  }
+  const out=new Float32Array(W*H*5)
+  out.fm=new Float32Array(W*H*12)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const u=y*W+x,k=src+u*16
+   for(let j=0;j<8;j++){
+    out.fm[u*12+j]=(a[k+j]+a[k+j+8])*.5
+    if(j<4)out.fm[u*12+8+j]=Math.abs(a[k+j]-a[k+j+8])*.5
+   }
+   for(let j=0;j<5;j++){
+    let s=this.bias[j]
+    for(let i=0;i<16;i++)s+=a[k+i]*this.head[j*16+i]
+    out[u*5+j]=s
+   }
+  }
+  return out
+ }
+}
+// rANS. First 7 of 8 frequencies are stored, total 256. State always fits uint32.
+function expandDetector(bytes) {
+ const f=Array.from(bytes.subarray(0,7))
+ f.push(256-f.reduce((a,b)=>a+b,0))
+ const table=new Uint8Array(256),start=[]
+ for(let i=0,n=0;i<8;i++){
+  if(f[i]<=0)throw Error('Invalid rANS table')
+  start.push(n);table.fill(i,n,n+f[i]);n+=f[i]
+ }
+ let state=new DataView(bytes.buffer,bytes.byteOffset).getUint32(7,true),p=11
+ const dst=new Uint8Array(2035)
+ for(let k=0;k<14760;k+=3){
+  let b=state&255,v=table[b],j=k>>3,s=k&7
+  dst[j]|=v<<s
+  if(s>5)dst[j+1]|=v>>(8-s)
+  state=(state>>>8)*f[v]+b-start[v]
+  while(state<8388608){
+   if(p>=bytes.length)throw Error('Truncated detector')
+   state=state*256+bytes[p++]
+  }
+ }
+ if(state!==8388608)throw Error('Bad rANS end state')
+ if(p+190>bytes.length)throw Error('Truncated weights')
+ dst.set(bytes.subarray(p,p+190),1845)
+ return {raw:dst,length:p+190}
+}
+// Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
+function cluster(raw,W,H){
+ let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
+ const out=[]
+ while(z.length&&out.length<15){
+  const b=z[0]
+  let x=0,y=0,w=0,h=0,t=0
+  for(let e of z){
+   const u=iou(e,b)
+   if(u>.45){
+    const k=Math.exp(4*(e.score-b.score))*u**3
+    t+=k;x+=k*(e.x+e.w*.5);y+=k*(e.y+e.h*.5);w+=k*e.w;h+=k*e.h
+   }
+  }
+  x/=t;y/=t;w/=t;h/=t
+  const d={x:x-.5*w,y:y-.5*h,w,h,cx:x,cy:y,label:'person'}
+  const scale=new Map(),rem=[]
+  const q=new Float64Array(12),qq=new Float64Array(12)
+  let g=0,dx=0,dy=0,dh=0,dr=0,dl=0,ds=0,as=0,sx=0,sy=0,tw=0,spread=0,peak=0,left=0,right=0,up=0,down=0
+  for(let e of z){
+   const u=iou(e,d)
+   if(u>=.4){
+    const a=e.score-b.score,v=Math.exp(a)*u**3
+    if(v>(scale.get(e.s)||0))scale.set(e.s,v)
+    const k=Math.exp(2*a)*u**2
+    const rx=(e.x+e.w*.5-x)/w,ry=(e.y+e.h*.5-y)/h
+    const rz=Math.log(e.s*12/h)
+    g+=k;dx+=k*rx*rx;dy+=k*ry*ry;dh+=k*Math.log(e.h/h)**2;dr+=k*Math.log(e.w*h/e.h/w)**2
+    dl+=k*a;ds+=k*rz*rz;as+=k*rz
+    sx+=k*rx*rz;sy+=k*ry*rz;tw+=k*k;spread+=k*(1-u);peak+=k*u**6
+    left+=k*(rx<-.04);right+=k*(rx>.04);up+=k*(ry<-.025);down+=k*(ry>.025)
+    if(e.f)for(let j=0;j<12;j++){q[j]+=e.f[j]*k;qq[j]+=e.f[j]*e.f[j]*k}
+   }
+   if(u<.35&&e!==b)rem.push(e)
+  }
+  if(!(g>0)||!scale.size||!(tw>0)){z=rem;continue}
+  let support=0,sharp=0
+  for(let v of scale.values()){support+=v;sharp+=v*v}
+  const S=Math.log(Math.max(.001,support)),T=Math.log(t)
+  const lr=Math.log(h/H/.4),cy=Math.abs(y/H-.55)
+  const la=Math.log(w/h/.37),top=d.y/H,bot=(d.y+h)/H
+  const edge=Math.min(d.x,W-d.x-w)/h
+  d.pre=b.score+S+.2*lr-.5*cy+.12*T
+  d.xf=[b.score,S,T,d.pre,lr,cy*4,Math.abs(x/W-.5)*3,(y/H-.5)*3,
+   Math.log(h/160),la*3,Math.abs(la)*3,Math.min(0,la)*4,
+   Math.min(edge,.1)*10,Math.min(top,.1)*10,Math.min(1-bot,.1)*10,Math.abs(bot-.8)*3,
+   Math.log(b.s*12/h)*6,Math.abs(Math.log(b.s*12/h))*6,Math.abs(b.x+b.w*.5-x)/w*20,Math.abs(b.y+b.h*.5-y)/h*30,
+   Math.log(g),scale.size/4,sharp/support,Math.log(g*g/tw),
+   Math.sqrt(dx/g)*10,Math.sqrt(dy/g)*15,Math.sqrt(dh/g)*8,Math.sqrt(dr/g)*6,
+   dl/g*2,Math.sqrt(ds/g)*6,as/g*8,sx/g*100,sy/g*100,
+   spread/g*5,peak/g*4,Math.min(left,right)/g*5,Math.min(up,down)/g*5,
+   Math.abs(left-right)/g*3,Math.abs(up-down)/g*3,Math.log(t/g)*2]
+  for(let j=0;j<12;j++)d.xf.push(q[j]/g*3)
+  for(let j=0;j<12;j++)d.xf.push(Math.sqrt(Math.max(0,qq[j]/g-(q[j]/g)**2))*6)
+  out.push(d);z=rem
+ }
+ for(let d of out){
+  let mass=0,head=0,feet=0,any=0,same=0,center=0,upper=0,lower=0
+  let large=0,small=0,near=0,all=0,num=0,ov=0,max=-3
+  for(let e of out){
+   if(e===d)continue
+   max=Math.max(max,e.pre);num+=e.pre>d.pre
+   const span=Math.max(d.h,e.h),dx=Math.abs(d.cx-e.cx)/span,dy=(d.cy-e.cy)/span,rel=Math.log(d.h/e.h)
+   const m=1/(1+Math.exp(4*(1-e.pre)))
+   const a=1/(1+Math.exp(3*(.25-e.pre)))
+   all+=a;any+=m
+   ov+=a*iou(e,d)
+   if(dx<.22){
+    center+=a
+    upper+=a*(dy>.15)
+    lower+=a*(dy<-.15)
+    large+=a*(rel<-.35)
+    small+=a*(rel>.35)
+   }else{
+    const dh=(d.h-e.h)/span
+    mass+=Math.exp(-100*dy*dy-rel*rel)*m
+    head+=Math.exp(-50*(dy-.45*dh)**2-rel*rel)*a
+    feet+=Math.exp(-50*(dy+.45*dh)**2-rel*rel)*a
+    same+=a*Math.exp(-6*rel*rel)
+    near+=a*Math.exp(-2*dx*dx-10*dy*dy)
+   }
+  }
+  d.score=d.pre+.4*Math.log1p(mass)
+  d.xf.push(Math.log1p(mass),Math.log1p(head),Math.log1p(feet),Math.log1p(same),
+   Math.log1p(near),Math.log1p(any),Math.log1p(all),Math.log1p(center),
+   Math.log1p(upper),Math.log1p(lower),Math.log1p(large),Math.log1p(small),
+   Math.log1p(ov)*2,Math.log1p(num),max,d.pre-max,d.score)
+ }
+ out.sort((a,b)=>b.score-a.score)
+ for(let i=0;i<out.length;i++){
+   const d=out[i]
+   d.xf.push(+(i===0),Math.log1p(i),d.score-out[0].score)
+   if(i===0)d.score+=.6
+ }
+ return out
+}
+function appearance(d,p,W,H){
+ const g=[]
+ for(let j=0;j<16;j++){
+  const a=[]
+  for(let i=0;i<10;i++){
+   const q=[0,0,0]
+   for(let v=0;v<2;v++)for(let u=0;u<2;u++){
+    const x=Math.min(W-1,Math.max(0,Math.floor(d.cx+d.w*(i+u*.5-4.75)/6)))
+    const y=Math.min(H-1,Math.max(0,Math.floor(d.y+d.h*(j+v*.5-1.75)/12)))
+    const k=(x+y*W)*4
+    for(let c=0;c<3;c++)q[c]+=p[k+c]*.25
+   }
+   a.push(q)
+  }
+  g.push(a)
+ }
+ function dist(a,b){return Math.log1p((Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]))/60)}
+ for(let k=0;k<4;k++){
+  let mirror=0,inner=0,outer=0,edge=0,tex=0,red=0
+  for(let j=k*3+2;j<k*3+5;j++){
+   let a=g[j]
+   mirror+=dist(a[3],a[6])+dist(a[4],a[5])
+   inner+=dist(a[0],a[4])+dist(a[5],a[9])
+   outer+=dist(a[0],a[9])
+   edge+=dist(a[1],a[2])+dist(a[7],a[8])
+   tex+=dist(a[4],g[j+1][4])+dist(a[5],g[j+1][5])
+   red+=a[4][0]+a[5][0]-a[4][2]-a[5][2]
+  }
+  d.xf.push(mirror/3,inner/3,outer/1.5,edge/3,tex/3,red/240)
+ }
+ return d.xf
+}
+// 2 x (108 signed int4 weights + three half precision calibration values).
+class PostHead {
+ constructor(bytes,threshold=.8){
+  if(![120,240,300].includes(bytes.length))throw Error('Invalid post weights')
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+  function half(k){
+   const a=v.getUint16(k,true),e=(a>>10)&31,m=a&1023
+   return (a&32768?-1:1)*(e?2**(e-15)*(1+m/1024):m*2**-24)
+  }
+  this.units=[]
+  this.threshold=threshold
+  for(let offset=0;offset<bytes.length;offset+=60){
+   const w=new Int8Array(108)
+   for(let i=0;i<108;i++){
+    const z=(bytes[offset+(i>>1)]>>(4*(i&1)))&15
+    w[i]=z>=8?z-16:z
+   }
+   this.units.push({w,scale:half(offset+54),bias:half(offset+56),out:half(offset+58)})
+  }
+ }
+ predict(x){
+  let value=0
+  for(let m of this.units){
+   let s=0
+   for(let j=0;j<108;j++)s+=m.w[j]*x[j]
+   value+=Math.tanh(s*m.scale+m.bias)*m.out
+  }
+  return value
+ }
+ detect(raw,p,W,H,limit=.7){
+  const out=[]
+  for(let d of cluster(raw,W,H)){
+   const score=this.predict(appearance(d,p,W,H))+.7-this.threshold
+   if(score>=limit)out.push({x:d.x,y:d.y,w:d.w,h:d.h,score,pad:d.xf[65]<Math.LN2?d.w/32:0,label:'person'})
+  }
+  return out.sort((a,b)=>b.score-a.score)
+ }
+}
+// Symmetric HOG at a refined candidate, plus transverse color contrasts.
+function patchDescriptor(p,W,H,b){
+ const dims=5,U=10,V=16,w=U*dims,h=V*dims,n=U*V,g=new Float32Array(w*h*3)
+ const x=b.x+b.w*.5,s=b.h/12,t=s/5
+ const x0=x-5*s,y0=b.y-2*s
+ for(let y=0,k=0;y<h;y++)for(let i=0;i<w;i++){
+  const j=4*(Math.min(H-1,Math.max(0,Math.floor(y0+t*(y+.5))))*W+Math.min(W-1,Math.max(0,Math.floor(x0+t*(i+.5)))))
+  g[k++]=p[j];g[k++]=p[j+1];g[k++]=p[j+2]
+ }
+ const hist=new Float32Array(n*8),spectra=new Float32Array(n*3)
+ for(let y=2;y<h-3;y++)for(let i=2;i<w-3;i++){
+  let z=3*(y*w+i),mag=0,dx=0,dy=0
+  for(let c=0;c<3;c++){
+   const a=g[z+c+3]-g[z+c-3],d=g[z+c+3*w]-g[z+c-3*w],m=a*a+d*d
+   if(m>mag){mag=m;dx=a;dy=d}
+  }
+  mag=Math.sqrt(mag)
+  const angle=Math.atan2(dy,dx)*8/Math.PI+8,bin=angle|0,f=angle-bin
+  const xx=(i-2)/dims,yy=(y-2)/dims,u=xx|0,v=yy|0,px=xx-u,py=yy-v
+  for(let z1=0;z1<2;z1++)for(let z2=0;z2<2;z2++){
+   const j=(v+z1)*U+u+z2,q=(z1?py:1-py)*(z2?px:1-px)
+   hist[j*8+(bin&7)]+=q*mag*(1-f)
+   hist[j*8+((bin+1)&7)]+=q*mag*f
+   for(let c=0;c<3;c++)spectra[3*j+c]+=q*g[z+c]/25
+  }
+ }
+ const pow=new Float32Array(n),norm=new Float32Array(n)
+ for(let j=0;j<hist.length;j++)pow[j>>3]+=hist[j]*hist[j]
+ for(let j=0;j<n-U-1;j++)norm[j]=1/Math.sqrt(2000+pow[j]+pow[j+1]+pow[j+U]+pow[j+U+1])
+ const a=new Float32Array(448+14*8)
+ for(let j=1;j<15;j++){
+  const q=j*10
+  for(let i=1;i<=8;i++){
+   const pos=q+i
+   for(let b=0;b<8;b++){
+    const z=hist[pos*8+b]
+    const k=(j-1)*32+(i<5?i-1:8-i)*8+(i<5?b:(-b)&7)
+    a[k]+=Math.min(.25,z*norm[pos])+Math.min(.25,z*norm[pos-1])+Math.min(.25,z*norm[pos-U])+Math.min(.25,z*norm[pos-U-1])
+   }
+  }
+  const dist=(l,r)=>{let s=0;for(let c=0;c<3;c++)s+=Math.abs(spectra[3*(q+l)+c]-spectra[3*(q+r)+c]);return Math.log1p(s/50)}
+  const m=448+(j-1)*8
+  a[m]=dist(4,5);a[m+1]=dist(3,6);a[m+2]=dist(2,7);a[m+3]=dist(1,8)
+  a[m+4]=dist(1,4)+dist(8,5);a[m+5]=dist(2,4)+dist(7,5)
+  a[m+6]=(spectra[(q+4)*3]+spectra[(q+5)*3]-spectra[(q+4)*3+2]-spectra[(q+5)*3+2])/80
+  a[m+7]=Math.log1p((pow[q+4]+pow[q+5])/(5000+pow[q+2]+pow[q+7]))
+ }
+ return a
+}
+// Input bytes: 120 for existing first stage, 112 signed 4-bit pairs,
+// 3 little-endian halfs (scale, gain, intercept), threshold+128 and strength.
+function patchVector(p,w,h,d){
+ const a=patchDescriptor(p,w,h,d),v=new Float32Array(224)
+ let k=0
+ for(let j=0;j<448;j+=8){
+  v[k++]=a[j]
+  v[k++]=a[j+4]
+  v[k++]=a[j+1]+a[j+7]-a[j+3]-a[j+5]
+ }
+ for(let j=448;j<560;j+=8){
+  v[k++]=a[j]
+  v[k++]=a[j+1]
+  v[k++]=a[j+4]
+  v[k++]=a[j+6]
+ }
+ return v
+}
+class PatchHead extends PostHead {
+ constructor(bytes){
+  const off=bytes.length-120
+  if(![120,240,300].includes(off))throw Error('Bad patch weights')
+  super(bytes.subarray(0,off),(bytes[off+118]-128)/100)
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  function half(k){
+   const a=v.getUint16(k,true),e=(a>>10)&31,m=a&1023
+   return (a&32768?-1:1)*(e?2**(e-15)*(1+m/1024):m*2**-24)
+  }
+  this.w=new Int8Array(224)
+  for(let j=0;j<224;j++){
+   const q=(bytes[off+(j>>1)]>>(4*(j&1)))&15
+   this.w[j]=q>=8?q-16:q
+  }
+  this.scale=half(off+112)
+  this.gain=half(off+114)
+  this.intercept=half(off+116)
+  this.strength=bytes[off+119]/100
+ }
+ score(p,w,h,d,q){
+  const x=patchVector(p,w,h,d)
+  let sum=0
+  for(let i=0;i<224;i++)sum+=this.w[i]*x[i]
+  return this.scale*sum+this.gain*q+this.intercept
+ }
+ detect(raw,p,W,H,limit=.7){
+  const out=[]
+  for(let d of cluster(raw,W,H)){
+   const q=this.predict(appearance(d,p,W,H))
+   const score=this.score(p,W,H,d,q)+.7-this.threshold
+   if(score>=limit)out.push({x:d.x,y:d.y,w:d.w,h:d.h,score,pad:d.xf[65]<Math.LN2?d.w/32:0,label:'person'})
+  }
+  return out.sort((a,b)=>b.score-a.score)
+ }
+}
+// Refine only the horizontal extent of each accepted detection.
+// The mask and post head always see the original unpadded box.
+function refineX(box,raw){
+ let x=0,w=0,sum=0
+ for(const b of raw){
+   const overlap=iou(box,b)
+   if(overlap<=.6)continue
+   const v=overlap*Math.exp(2*b.score)
+   x+=v*b.x;w+=v*b.w;sum+=v
+ }
+ if(sum===0)return box
+ w/=sum
+ return {...box,x:x/sum,w,pad:box.pad?w/32:0}
+}
+// Mean absolute unsmoothed logit in the uncertain part of the learned shape
+// prior. Evaluate just these pixels with the existing mask weights.
+function contourEvidence(mask,rgba,w,h,box) {
+ const p=new Uint8Array(8192)
+ for(let i=0;i<2048;i++){
+   const x=Math.max(0,Math.min(w-1,Math.floor(box.x+(i%32+.5)*box.w/32)))
+   const y=Math.max(0,Math.min(h-1,Math.floor(box.y+((i>>5)+.5)*box.h/64)))
+   const j=(y*w+x)*4
+   p[i*4]=rgba[j];p[i*4+1]=rgba[j+1];p[i*4+2]=rgba[j+2]
+ }
+ const X=mask.features(p)
+ let count=0,sum=0
+ for(let i=0;i<2048;i++){
+   if(Math.abs(mask.P[i])>=1)continue
+   let s=0
+   for(let j=0;j<68;j++)s+=mask.W[j]*X[i*68+j]
+   if(mask.hidden)for(let k=0;k<12;k++){
+      let t=0
+      for(let j=0;j<68;j++)t+=mask.hidden[k*68+j]*X[i*68+j]
+      s+=mask.out[k]*Math.tanh(t)
+   }
+   count++;sum+=Math.abs(s)
+ }
+ return sum/count
+}
+function contourRank(mask,rgba,w,h,candidates,limit=.7,strength=.8,raw){
+ const out=[]
+ for(const b of candidates){
+   if(b.score<limit-.5)continue
+   const evidence=contourEvidence(mask,rgba,w,h,b)
+   const score=b.score+Math.max(-.5,Math.min(.5,strength*Math.log(Math.max(1e-10,evidence)/72)))
+   if(score>=limit){
+     const {pad,...a}=raw?refineX(b,raw):b
+     out.push({...a,x:a.x-pad,w:a.w+2*pad,score})
+   }
+ }
+ return out.sort((a,b)=>b.score-a.score)
+}
+// Match detections from different grid phases. A single phase gets at most one vote.
+function fuse(views,overlap=.45,weight=.5,floor=-1.7){
+ const all=views.flatMap((a,i)=>a.map(b=>({...b,i}))).sort((a,b)=>b.score-a.score)
+ let out=[]
+ while(all.length){
+   const seed=all[0],v=new Map()
+   for(let b of all)if(!v.has(b.i)&&iou(b,seed)>=overlap)v.set(b.i,b)
+   for(let j=all.length-1;j>=0;j--)if(v.get(all[j].i)===all[j])all.splice(j,1)
+   let sum=0,x=0,y=0,w=0,h=0,score=0
+   for(let b of v.values()){
+     let t=Math.exp(weight*(b.score-seed.score))
+     sum+=t;x+=t*b.x;y+=t*b.y;w+=t*b.w;h+=t*b.h;score+=b.score
+   }
+   out.push({x:x/sum,y:y/sum,w:w/sum,h:h/sum,score:(score+(views.length-v.size)*floor)/views.length,label:'person'})
+ }
+ return out.sort((a,b)=>b.score-a.score)
+}
+const phases=[[1,0,0],[1/Math.sqrt(1.18),.5,-.5],[1.18**-.25,-.5,.25],[1.18**.25,.25,.5]]
+// Convert regressions relative to the anchor and keep the strongest hypotheses per level.
+function cells(z,U,s,ox=0,oy=0,stretch=1) {
+ const a=[]
+ for(let i=0,k=0;i<z.length;i+=5,k++){
+  const h=s*12*Math.exp(Math.max(-1.5,Math.min(1.5,z[i+4]))/4)
+  const w=h*.37*Math.exp(Math.max(-1.35,Math.min(1.35,z[i+3]))/2.25)*stretch
+  const x=s*(k%(U-8)+1.5+ox+z[i+1])*stretch
+  const y=s*(Math.floor(k/(U-8))+5.5+oy+1.5*z[i+2])
+  a.push({x:x-w/2,y:y-h/2,w,h,score:z[i],s,k})
+ }
+ const selected=a.sort((a,b)=>b.score-a.score).slice(0,60)
+ for(let b of selected)b.f=z.fm.slice(b.k*12,b.k*12+12)
+ return selected
+}
+class BodyDetector{
+ constructor(bytes,mask){
+  const {raw,length}=expandDetector(bytes)
+  if(bytes.length>2298)throw Error('Model exceeds size limit')
+  this.net=new GridNet(raw)
+  const post=bytes.subarray(length)
+  if(post.length===245||post.length===365){
+   this.mix=post.subarray(-5)
+   if(this.mix[0]<2||this.mix[0]>4||this.mix[1]<1||this.mix[1]>100)throw Error('Invalid grid parameters')
+  }
+  this.head=new PatchHead(this.mix?post.subarray(0,-5):post)
+  this.mask=mask
+  this.strength=this.head.strength
+ }
+ raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0]){
+  const f=integral(p,w,h),raw=[]
+  for(let s=minH*1.125/12*factor;s<h/9.6;s*=step){
+    const g=layer(f,w,h,s,p,ox,oy)
+    if(g.U<9||g.V<15)continue
+    raw.push(...cells(this.net.run(g,flip),g.U,s,ox,oy))
+  }
+  return raw
+ }
+ detect(p,w,h,limit=.7,minH=64){
+  if(!this.mix)return this.single(p,w,h,limit,minH)
+  const [n,overlap,weight,floor,cut]=this.mix
+  const views=phases.slice(0,n).map(phase=>this.single(p,w,h,-1.7,minH,phase))
+  return fuse(views,overlap/100,weight/100,-floor/100).map(b=>({...b,score:b.score-(cut-100)/100+.7})).filter(b=>b.score>=limit)
+ }
+ single(p,w,h,limit,minH,phase){
+  const raw=this.raw(p,w,h,minH,1.18,true,phase)
+  const a=this.head.detect(raw,p,w,h,limit-.5)
+  return contourRank(this.mask,p,w,h,a,limit,this.strength,raw.sort((a,b)=>b.score-a.score).slice(0,350))
+ }
+}

@@ -1,0 +1,86 @@
+crowd 2 0 350 0.1
+crowd 0 0 351 0.08
+crowd 1 0 351 0.11
+dev4-0 150
+dev-0 49
+crowd 1 100 351 7.52
+crowd 0 100 351 7.61
+crowd 2 100 350 8.43
+dev5-0 250
+crowd 0 200 351 14.5
+bgdev6-0 180
+crowd 1 200 351 15.25
+crowd 2 200 350 15.63
+crowd 0 300 351 21.02
+crowd 1 300 351 22.31
+crowd 2 300 350 23.27
+train6 0 0 217 0.07
+train6 1 0 217 0.05
+train6 2 0 216 0.09
+train6 0 100 217 6.64
+train6 1 100 217 6.51
+crowd-0 351
+train6 2 100 216 6.11
+train6 0 200 217 12.91
+neg6 0 0 367 0.08
+train6 2 200 216 12.16
+crowd-1 351
+train6 1 200 217 13.25
+neg6 1 0 367 0.05
+neg6 2 0 366 0.06
+neg6 0 100 367 7.31
+neg6 1 100 367 6.41
+crowd-2 350
+neg6 2 100 366 7.14
+train6-0 217
+neg6 0 200 367 14.05
+neg6 1 200 367 13.22
+neg6 2 200 366 14.32
+train6-1 217
+neg6 0 300 367 20.09
+neg6 1 300 367 18.85
+train6-2 216
+neg6 2 300 366 19.91
+train5 0 0 634 0.06
+train5 1 0 633 0.06
+train5 2 0 633 0.04
+train5 0 100 634 6.09
+train5 1 100 633 6.71
+neg6-0 367
+train5 2 100 633 6.37
+train5 0 200 634 12.65
+train5 1 200 633 13.86
+train5 2 200 633 13.15
+neg6-1 367
+train5 0 300 634 19.22
+train5 1 300 633 20.66
+neg6-2 366
+train5 2 300 633 20.25
+train5 0 400 634 25.92
+train5 1 400 633 26.47
+train5 2 400 633 27.65
+train5 0 500 634 32.13
+train5 1 500 633 33.46
+train5 2 500 633 34.76
+train5 0 600 634 38.55
+train5 1 600 633 39.04
+train5 2 600 633 42.12
+train5-0 634
+train5-1 633
+train5-2 633
+fit candidates 65575 positive 7708
+dev4 GT 202 TP 143 FP 53 F1 71.859
+dev GT 249 TP 194 FP 35 F1 81.172
+dev5 GT 339 TP 263 FP 128 F1 72.055
+through dev5 74.72
+bgdev6 GT 0 TP 0 FP 101 F1 -
+through bgdev6 70.299
+candidates 65575 positives 7708 bytes 240
+fit candidates 65575 positive 7708
+dev4 GT 202 TP 154 FP 94 F1 68.444
+dev GT 249 TP 206 FP 59 F1 80.156
+dev5 GT 339 TP 283 FP 204 F1 68.523
+through dev5 71.844
+bgdev6 GT 0 TP 0 FP 160 F1 -
+through bgdev6 65.949
+candidates 65575 positives 7708 bytes 360

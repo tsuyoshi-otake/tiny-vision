@@ -1,0 +1,25 @@
+# Local training inputs, personal samples and evaluation caches
+/data/
+/scenes/
+/street.webp
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.mp4
+*.webm
+*.avi
+*.onnx
+*.rgba
+*.raw
+*.vec
+*.feat
+*.so
+*.pyc
+__pycache__/
+*.jsonl
+.env
+.env.*
+.venv/
+node_modules/
+.DS_Store

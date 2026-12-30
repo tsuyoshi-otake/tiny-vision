@@ -1,0 +1,6 @@
+group,n,v7,v8,strict,both,gained,lost,missed_both
+all,412,303,301,281,294,7,9,102
+small,88,51,52,46,51,1,0,36
+upper,61,36,35,33,34,1,2,24
+small_or_upper,131,78,78,70,76,2,2,51
+others,281,225,223,211,218,5,7,51

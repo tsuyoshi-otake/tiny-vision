@@ -1,0 +1,3 @@
+Screened prior IDs, images 10220 10220
+No repeated COCO image IDs, target annotation IDs, Flickr photo IDs, JPEGs or size-prefixed RGB.
+prior IDs, prior image hashes, validation images, validation targets, full 13420 13420 200 344 False
