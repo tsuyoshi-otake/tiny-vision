@@ -1,0 +1,10 @@
+# Preserve the exact bytes used for the reproducibility manifests.
+* -text
+*.bin binary
+*.wasm binary
+*.pth binary
+*.js linguist-language=JavaScript
+release/*.js linguist-generated=true
+release/*.html linguist-generated=true
+person/detector.js linguist-generated=true
+results/* linguist-generated=true
