@@ -14,7 +14,7 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
-from pose11 import TRUTH, match, percent, predictions, selected, validate
+from pose11 import BOX_MODELS, TRUTH, match, percent, predictions, selected, validate
 from report11 import ROOT, overlap, read
 
 LABELS = ROOT / 'groups11-labels.json'
@@ -158,7 +158,7 @@ def main():
         return
     models = ['v8', 'v11wide']
     if not args.baseline_only:
-        models.extend(['v11plus', 'v12', 'v13', 'v131.2', 'v14', 'v141.2', 'v15', 'v151.2', 'v16', 'v161.2', 'v17', 'v171.2', 'v18', 'v181.2', 'v19', 'v191.2', 'v20', 'v201.2', 'v21', 'v211.2', 'v21support', 'v22', 'v221.2', 'v22support', 'v22off', 'v23', 'v231.2', 'v22fast', 'v23fast'])
+        models.extend(['v11plus', 'v12', *BOX_MODELS])
     text = summary(truth, labels, models)
     if args.check:
         if SUMMARY.read_text() != text:

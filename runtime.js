@@ -1,8 +1,16 @@
-// v23 retains the v13 detector, then adds two grids and their classifiers.
+// v24 adds a photo-only check for separate people in overlapping boxes.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(input){
-  if(!(input instanceof Uint8Array)||input.length!==4832)throw Error('Invalid TinyVision weights')
+  if(!(input instanceof Uint8Array)||input.length!==4917)throw Error('Invalid TinyVision weights')
+  // A second person must have independent support and a retained neighbour.
+  const pair=this.pair=input.subarray(-85)
+  const pairView=new DataView(pair.buffer,pair.byteOffset,pair.byteLength)
+  if(!Number.isFinite(pairView.getFloat32(74,true))||pairView.getFloat32(74,true)<=0||
+     !Number.isFinite(pairView.getFloat32(78,true))||!pair[82]||pair[82]>=100||
+     !pair[83]||pair[83]>=100||!pair[84]||pair[84]>100)
+   throw Error('Invalid overlap settings')
+  input=input.subarray(0,-85)
   // Video A-grid level stride, minimum group size, and agreement margin.
   const video=this.video=input.subarray(-3)
   if(!video[0]||!video[1]||video[2]>100)throw Error('Invalid video settings')

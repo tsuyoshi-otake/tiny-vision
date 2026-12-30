@@ -131,8 +131,11 @@ function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
   const add=peers22(model,p,w,h,base,evidence,detail,merged,model.peerWeights,verify==='support'?null:model.scene)
   if(add.length)merged=mergeScale(merged,add,overlap)
  }
- return merged.filter(b=>
+ const kept=merged.filter(b=>
   !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence,verify==='support'))
+ if(verify==='support')return kept
+ const pairs=overlap24(w,h,boxes,evidence,detail,kept,overlap,model.pair)
+ return pairs.length?mergeScale(kept,pairs,overlap):kept
 }
 
 // A and the base network have identical first three convolutions.

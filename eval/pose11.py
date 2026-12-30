@@ -16,7 +16,17 @@ from pathlib import Path
 from report11 import ROOT, overlap, read, verify
 
 SIZES = {'val8': 200, 'check8': 300, 'bgtest8': 150}
-MODELS = ('v8', 'v11', 'v11fast', 'v11wide', 'v11wide1.2', 'v11plus', 'v11plus1.2', 'v12', 'v121.2', 'v13', 'v131.2', 'v14', 'v141.2', 'v15', 'v151.2', 'v16', 'v161.2', 'v17', 'v171.2', 'v18', 'v181.2', 'v19', 'v191.2', 'v20', 'v201.2', 'v21', 'v211.2', 'v21support', 'v22', 'v221.2', 'v22support', 'v22off', 'v23', 'v231.2', 'v22fast', 'v23fast')
+# From v13 on, the saved rows contain boxes only. Both reports use these
+# presets. v24 keeps v23fast and the earlier support/off results unchanged.
+BOX_MODELS = (
+    'v13', 'v131.2', 'v14', 'v141.2', 'v15', 'v151.2', 'v16', 'v161.2',
+    'v17', 'v171.2', 'v18', 'v181.2', 'v19', 'v191.2', 'v20', 'v201.2',
+    'v21', 'v211.2', 'v21support', 'v22', 'v221.2', 'v22support', 'v22off',
+    'v23', 'v231.2', 'v24', 'v241.2', 'v22fast', 'v23fast',
+)
+BOX_TAGS = {model.removesuffix('1.2') for model in BOX_MODELS}
+MODELS = ('v8', 'v11', 'v11fast', 'v11wide', 'v11wide1.2', 'v11plus', 'v11plus1.2',
+          'v12', 'v121.2', *BOX_MODELS)
 GROUPS = ('small', 'near', 'seated', 'standing')
 TRUTH = ROOT / 'pose11-boxes.json'
 SUMMARY = ROOT / 'pose11-summary.csv'
@@ -93,7 +103,7 @@ def predictions(split, model):
         assert metrics['name'] == tag
     else:
         assert (metrics['set'], metrics['tag']) == (split, tag)
-        if tag in ('v13', 'v14', 'v15', 'v16', 'v17', 'v18', 'v19', 'v20', 'v21', 'v21support', 'v22', 'v22support', 'v22off', 'v23', 'v22fast', 'v23fast'):
+        if tag in BOX_TAGS:
             assert not {'IoU', 'oracle'}.intersection(metrics)
     return doc
 
@@ -118,7 +128,7 @@ def measure(split, model, truth):
             boxes = [[b[k] for k in ('x', 'y', 'w', 'h', 'score')] for b in boxes]
         else:
             # Verify the saved upright-only counts, then reassign from scratch.
-            verify(row, original[i], boxes_only=tag in ('v13', 'v14', 'v15', 'v16', 'v17', 'v18', 'v19', 'v20', 'v21', 'v21support', 'v22', 'v22support', 'v22off', 'v23', 'v22fast', 'v23fast'))
+            verify(row, original[i], boxes_only=tag in BOX_TAGS)
         boxes = selected(boxes, model)
         if controls:
             counts['bg_positive'] += bool(boxes)

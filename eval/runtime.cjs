@@ -4,13 +4,13 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const read=name=>fs.readFileSync(path.join(root,name))
-const bundle='release/tiny-vision-5k-v23.js'
+const bundle='release/tiny-vision-5k-v24.js'
 const code=read(bundle).toString()
 const TinyVision=require(path.join(root,bundle))
-const model=read('release/vision-5k-v23.bin')
+const model=read('release/vision-5k-v24.bin')
 const pack21=require('../pack21.cjs')
-const expanded=Buffer.from(pack21.expand21(model.subarray(0,-111)))
-const repack=buf=>Buffer.concat([pack21(buf),model.subarray(-111)])
+const expanded=Buffer.from(pack21.expand21(model.subarray(0,-196)))
+const repack=buf=>Buffer.concat([pack21(buf),model.subarray(-196)])
 const [stage,packed,score,detail]=['stage','post','score','detail'].map(k=>read('person/'+k+'.bin'))
 const post=packed.subarray(0,-7)
 const previous=read('release/vision-5k-v13.bin')
@@ -58,7 +58,7 @@ for(const [ix,value,pattern] of [[2255,0,/Invalid size reference/],[2247,1,/Inva
  const rebuilt=repack(bad)
  // Changing a field may change the encoded size. Test the expanded
  // validation in all cases using the same runtime constructor.
- const Inspect=Function('module',code.replace('input.length!==4832','input.length!=='+rebuilt.length)+';return TinyVision')()
+ const Inspect=Function('module',code.replace('input.length!==4917','input.length!=='+rebuilt.length)+';return TinyVision')()
  assert.throws(()=>new Inspect(rebuilt),pattern)
 }
 // Header/length validation does not authenticate arbitrary learned values.
@@ -191,5 +191,5 @@ assert.equal(last.id,1)
 assert.equal(last.trail.length,20)
 a.reset()
 assert.deepEqual(a.tracker.a,[])
-console.log('OK v23',model.length,'bytes, stage',length,'post',post.length,
+console.log('OK v24',model.length,'bytes, stage',length,'post',post.length,
             a.person.net.wasm?'WASM + JS':'JS fallback','people, fast mode, tracking')

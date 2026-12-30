@@ -1,13 +1,13 @@
 {
   "name": "tiny-vision-5k",
-  "version": "23.0.0",
+  "version": "24.0.0",
   "private": true,
   "description": "Browser pedestrian detection and tracking in up to 5,000 bytes",
-  "main": "./release/tiny-vision-5k-v23.js",
+  "main": "./release/tiny-vision-5k-v24.js",
   "scripts": {
     "pages": "node build.cjs --pages",
     "build": "node build.cjs --blank",
-    "test": "node eval/runtime.cjs && node eval/scale14.cjs && node eval/focus15.cjs && node eval/rice.cjs && node eval/region16.cjs && node eval/refine17.cjs && node eval/compact18.cjs && node eval/twins19.cjs && node eval/patch19.cjs && node eval/filter20.cjs && node eval/compact21.cjs && node eval/empty22.cjs && node eval/peers22.cjs && node eval/scene23.cjs && node eval/video23.cjs && node eval/activation.cjs && node eval/bytes.cjs && node eval/coverage.cjs && node eval/detail.cjs && node eval/motion.cjs && node eval/smooth21.cjs && node eval/video.cjs && node eval/sample.cjs && node eval/still.cjs && node --test track/test.cjs && node eval/release.cjs && node --test eval/test9.cjs && node eval/release9.cjs && node --test eval/test10.cjs && node eval/release10.cjs",
+    "test": "node eval/runtime.cjs && node eval/scale14.cjs && node eval/focus15.cjs && node eval/rice.cjs && node eval/region16.cjs && node eval/refine17.cjs && node eval/compact18.cjs && node eval/twins19.cjs && node eval/patch19.cjs && node eval/filter20.cjs && node eval/compact21.cjs && node eval/empty22.cjs && node eval/peers22.cjs && node eval/scene23.cjs && node eval/video23.cjs && node eval/overlap24.cjs && node eval/activation.cjs && node eval/bytes.cjs && node eval/coverage.cjs && node eval/detail.cjs && node eval/motion.cjs && node eval/smooth21.cjs && node eval/video.cjs && node eval/sample.cjs && node eval/still.cjs && node --test track/test.cjs && node eval/release.cjs && node --test eval/test9.cjs && node eval/release9.cjs && node --test eval/test10.cjs && node eval/release10.cjs",
     "detect": "node cli.cjs"
   },
   "dependencies": {

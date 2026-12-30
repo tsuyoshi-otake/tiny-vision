@@ -114,6 +114,8 @@ function controls(){
  $('extended').checked=extended&&!playing
  $('verify').disabled=!people||playing||!extended
  $('verifyHint').hidden=$('verify').disabled
+ const hint=$('verify').selectedOptions[0].dataset.hint
+ if($('verifyHint').textContent!==hint)$('verifyHint').textContent=hint
  $('coverageHint').hidden=$('farHint').hidden=playing
  $('playingHint').hidden=!playing
  for(let k of ['threshold','restore','strict'])$(k).disabled=!people
@@ -527,7 +529,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v23.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v24.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('byte-link').onclick=()=>{$('model-size').open=true}
 if(location.hash==='#model-size')$('model-size').open=true

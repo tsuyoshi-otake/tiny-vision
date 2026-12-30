@@ -6,7 +6,7 @@ const cap=5000
 function layout(model){
  // Positions below refer to stored bytes. Compare the components only
  // after restoring the fixed layout of the original v20 detector.
- const fixed=Buffer.from(require('./pack21.cjs').expand21(model.subarray(0,-111)))
+ const fixed=Buffer.from(require('./pack21.cjs').expand21(model.subarray(0,4721)))
  const rows=[],totals={weights:0,settings:0,header:0,reserved:0}
  let pos=0
  const add=(label,size,description,kind='weights')=>{
@@ -87,6 +87,10 @@ function layout(model){
  settings('遠景・混雑の再採点条件',10,'高さ75画素、許容幅0.40、基本枠3人、採用基準30%と35%、混合比50%、高さ補正用の90画素と50画素、得点の下限−6と上限4を各1 Bで保存')
  settings('写真の小さな人物と誤検出の再確認',2,'基本枠が2人以上の写真で小さな人物を再採点。頭や周囲の裏付けが弱い基本枠にも使う採用基準35%と合わせて各1 B')
  settings('動画再生時の混雑対策',3,'追加検出Aを実行する縮尺の間隔2、採用に必要な基本枠3人、基本枠との一致を調べる得点幅0.20を各1 Bで保存')
+ assert.equal(pos,4832)
+ add('重なって見える人の再判定',74,'枠の位置や得点など34項目と、5系統の候補との一致度など各8項目。計74個の8ビット係数')
+ add('重なりの再判定用の倍率とバイアス',8,'32ビット浮動小数点2個で、各4 B')
+ settings('隣の人の枠を追加する条件',3,'採用基準20%、候補と基本枠の重なりの上限0.55、再確認後の枠と基本枠の一致度の下限0.90を各1 Bで保存')
  assert.equal(pos,model.length,'unaccounted or overlapping model bytes')
  assert.ok(pos<=cap)
  return {rows,totals,total:pos}
@@ -96,7 +100,8 @@ function describe(model){
  const groups=[['weights','重み・係数'],['settings','判定設定'],['header','圧縮ヘッダー'],['reserved','予約領域']]
  const summary=groups.map(([k,label])=>label+' '+fmt(totals[k])+' B').join(' ＋ ')
  const notes=[
-  '先頭4,717 Bは、位置0〜3の初期状態、4〜7のCRC-32、8〜4716の符号列です。展開後の4,973 BをCRC-32で検査します。位置4717〜4826には設定8 Bと遠景・混雑の追加判定用の102 Bをそのまま保存します。位置4827〜4831の5 Bは写真用2 Bと動画用3 Bです。末尾の合計115 BはCRC-32の検査範囲外です。',
+  '先頭4,717 Bは、位置0〜3の初期状態、4〜7のCRC-32、8〜4716の符号列です。展開後の4,973 BをCRC-32で検査します。位置4717〜4826には設定8 Bと遠景・混雑の追加判定用の102 Bをそのまま保存します。位置4827〜4831の5 Bは写真用2 Bと動画用3 Bです。位置4832〜4916の85 Bは重なって見える人の再判定に使います。末尾の合計200 BはCRC-32の検査範囲外です。',
+  '写真と一時停止中の映像で追加検出を有効にし、枠の再確認を「標準」にすると、基本枠との重なり（IoU）が0.36以上0.55未満の候補を調べます。再確認後も基本枠とIoUが0.90以上の枠が残り、隣の人と判断できた場合に、元の枠を残して枠を追加します。',
   '適応型rANSの頻度表は、復号済みの値から逐次更新します。表の容量は各項目の復号時に実際に読み込むバイト数です。左右反転で復元するフィルターは重複して保存しません。',
   '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。保存する差分の基準は、Aでは基本の重み、BではAの重みです。',
   '追加検出A・Bの再判定は、それぞれ位置関係など45個と候補の特徴108個を使います。見逃し候補、追加検出A・B、頭部と基本枠の再判定用の8ビット係数は、Rice符号（k＝5）で元の値を完全に復元できる形に圧縮しました。各組の倍率とバイアスは32ビット浮動小数点です。',
@@ -115,7 +120,7 @@ function describe(model){
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v23.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-v24.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
   position,'',
   '| 位置 | 用途 | 容量 | 保存する内容 |','|---:|---|---:|---|',
@@ -125,7 +130,7 @@ function describe(model){
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v23.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v24.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')
