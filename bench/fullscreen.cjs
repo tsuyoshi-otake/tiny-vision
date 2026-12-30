@@ -1,4 +1,4 @@
-// Default v13 timing ends at detected boxes. Use --boxes v12 v13 for a
+// Default v14 timing ends at detected boxes. Use --boxes v13 v14 for a
 // like-for-like comparison. Earlier models keep their original full-screen
 // foreground mask benchmark unless --boxes is selected.
 const fs = require('node:fs'), assert = require('node:assert/strict')
@@ -8,11 +8,12 @@ const base = (process.env.TEACH || '/tmp/teach') + '/eval/'
 const records = JSON.parse(text(base+'val8.json'))
 const args=process.argv.slice(2),load=require('../eval/model.cjs')
 const tags=args.filter(tag=>tag!=='--boxes')
-for (const tag of tags.length?tags:['v13']) {
+for (const tag of tags.length?tags:['v14']) {
   const sample = JSON.parse(text('results/' + tag + '-val8.json')).rows
   const net = load(tag), {source,options} = load.preset(tag)
-  const boxesOnly=source==='v13'||args.includes('--boxes')
-  const runOptions=source==='v13'?options:{...options,masks:!boxesOnly}
+  const detectorOnly=source==='v13'||source==='v14'
+  const boxesOnly=detectorOnly||args.includes('--boxes')
+  const runOptions=detectorOnly?options:{...options,masks:!boxesOnly}
   function infer(p,w,h) {
     const boxes = net.run(p,w,h,runOptions)
     if(boxesOnly)return {boxes}
@@ -52,7 +53,7 @@ for (const tag of tags.length?tags:['v13']) {
   const pct=q=>{const z=(times.length-1)*q,i=Math.floor(z);return times[i]+(times[i+1]-times[i])*(z-i)}
   const metrics={tag,images:rows.length,warmup:3,median_ms:pct(.5),p95_ms:pct(.95),node:process.version,simd:!!net.person.net.wasm}
   metrics.endpoint=boxesOnly?'boxes':'foreground-mask'
-  const suffix=boxesOnly?'-boxes-v13.json':'-full-v11.json'
+  const suffix=source==='v14'?'-boxes-v14.json':boxesOnly?'-boxes-v13.json':'-full-v11.json'
   fs.writeFileSync('results/'+tag+suffix,JSON.stringify({metrics,rows}))
   console.log(metrics)
 }

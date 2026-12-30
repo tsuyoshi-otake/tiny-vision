@@ -1012,3 +1012,169 @@ class BodyDetector{
   return voteRank(this,raw,p,w,h,limit)
  }
 }
+// Gradient descriptor centered on the head, with the shoulder line below.
+// Horizontal reflection shares the same coefficients.
+function headPatch(p,w,h,x,y,scale){
+ const W=30,H=36,n=120,a=new Float32Array(W*H),hist=new Float32Array(n*8)
+ const u=new Int32Array(W)
+ for(let i=0;i<W;i++)u[i]=Math.max(0,Math.min(w-1,Math.floor(x+(i-14.5)*scale/15)))
+ for(let j=0;j<H;j++){
+  const base=w*Math.max(0,Math.min(h-1,Math.floor(y+(j-12)*scale/15)))
+  for(let i=0;i<W;i++){
+   const q=(base+u[i])*4
+   a[j*W+i]=(p[q]+2*p[q+1]+p[q+2])*.25
+  }
+ }
+ for(let j=1;j<H-2;j++)for(let i=1;i<W-2;i++){
+  const z=j*W+i,dx=a[z+1]-a[z-1],dy=a[z+W]-a[z-W],mag=Math.sqrt(dx*dx+dy*dy)
+  if(mag<1)continue
+  const t=Math.atan2(dy,dx)*8/Math.PI+8,k=t|0
+  const cx=(i-1)/3,cy=(j-1)/3,ix=cx|0,iy=cy|0,fx=cx-ix,fy=cy-iy
+  for(let v=0;v<2;v++)for(let b=0;b<2;b++){
+   const q=((iy+v)*10+ix+b)*8,d=mag*(v?fy:1-fy)*(b?fx:1-fx)
+   hist[q+(k&7)]+=d*(1-(t-k))
+   hist[q+((k+1)&7)]+=d*(t-k)
+  }
+ }
+ const norm=new Float32Array(n),pow=new Float32Array(n)
+ for(let i=0;i<8*n;i++)pow[i>>3]+=hist[i]*hist[i]
+ for(let i=0;i<n-11;i++)norm[i]=1/Math.sqrt(1200+pow[i]+pow[i+1]+pow[i+10]+pow[i+11])
+ const out=new Float32Array(360)
+ for(let j=1;j<=10;j++)for(let i=1;i<=8;i++){
+  const q=j*10+i,d=(j-1)*4+(i<5?i-1:8-i)
+  for(let k=0;k<8;k++){
+   const z=hist[8*q+k]
+   out[8*d+(i<5?k:(-k)&7)]+=Math.min(.25,z*norm[q])+Math.min(.25,z*norm[q-1])+Math.min(.25,z*norm[q-10])+Math.min(.25,z*norm[q-11])
+  }
+  out[320+d]+=Math.log1p(pow[q]/1000)
+ }
+ return out
+}
+function headSamples(p,w,h,b,visit){
+ const x=b.x+.5*b.w,z=.12*b.h+.16*b.w,y=b.y+.54*z
+ visit(x,y,z)
+ for(const dx of [-1,1])visit(x+dx*.42*z,y,z)
+ visit(x,y+.36*z,z*1.24)
+ visit(x,y-.22*z,z*.83)
+}
+
+function headLikelihood(p,w,h,b,params){
+ const d=new DataView(params.buffer,params.byteOffset,372)
+ let best=-Infinity
+ headSamples(p,w,h,b,(x,y,s)=>{
+  const f=headPatch(p,w,h,x,y,s)
+  let a=0,t=0
+  for(let i=0;i<320;i++)a+=f[i]*d.getInt8(i)
+  for(let i=320;i<360;i++)t+=f[i]*d.getInt8(i)
+  const z=a*d.getFloat32(360,true)+t*d.getFloat32(364,true)+d.getFloat32(368,true)
+  best=Math.max(best,z)
+ })
+ return best
+}
+// Collect a supplemental proposal for each distinct peak in a full-height scan.
+function scalePeaks(detector,p,w,h,raw,minW=5,minH=24){
+ const out=[]
+ for(const d of cluster(raw,w,h)){
+  const q=detector.head.predict(appearance(d,p,w,h)),z=detector.head.score(p,w,h,d,q)
+  const b=clipPerson({x:d.x,y:d.y,w:d.w,h:d.h,score:z+.7-detector.head.threshold,label:'person'},w,h)
+  if(b.w>=minW&&b.h>=minH)out.push({b,q,x:d.xf})
+ }
+ return out
+}
+function peakVector(p,w,h,b,peak,pyramid,base){
+ const context=extraFeatures(b,3,[],[],[[],[]],base,p,w,h)
+ const row=context.slice(2,24).concat(context.slice(32))
+ const x=b.x+b.w/2,y=b.y+b.h/2
+ let other=-8,top=-8,near=0,close=0,align=0,above=0
+ for(const e of pyramid)if(e!==peak){
+  const a=e.b,dy=(y-a.y-a.h/2)/b.h,dx=(x-a.x-a.w/2)/b.h,dh=Math.log(a.h/b.h)
+  const prob=1/(1+Math.exp(-a.score))
+  top=Math.max(top,a.score)
+  if(Math.abs(dx)<.25)above=Math.max(above,prob)
+  if(iou(b,a)>.2){other=Math.max(other,a.score);continue}
+  const sim=prob*Math.exp(-2*dx*dx-4*dh*dh)
+  near+=sim;close=Math.max(close,sim)
+  align+=sim*Math.exp(-30*dy*dy)
+ }
+ row.push(other,top,above,Math.log1p(near),close,Math.log1p(align),peak.q)
+ return row.concat(peak.x,...patchDescriptor(p,w,h,b))
+}
+// The first 3 convolutions use the original grid weights. Only the
+// last 1536 three-bit codes, 16 scale/bias pairs and output head differ.
+function alternateGrid(bytes,tail){
+ const {raw}=expandDetector(bytes)
+ raw.set(tail.subarray(0,576),1269)
+ raw.set(tail.subarray(576,670),1941)
+ return new GridNet(raw)
+}
+
+// One pass on the original pixels. Scales are independent of the main
+// pass so an image with no accepted detection still gets a second look.
+function scanPyramid(grid,p,w,h,cfg){
+ const f=integral(p,w,h),raw=[]
+ for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
+  const g=layer(f,w,h,s,p)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(grid.run(g),g.U,s))
+ }
+ return raw
+}
+
+// Separate int8 scales for context, cluster statistics, gradients and color.
+function scaleScore(x,weights){
+ const view=new DataView(weights.buffer,weights.byteOffset,733)
+ let i=0,z=view.getFloat32(729,true)
+ for(const [end,at] of [[45,713],[153,717],[601,721],[713,725]]){
+  let sum=0
+  for(;i<end;i++)sum+=x[i]*view.getInt8(i)
+  z+=sum*view.getFloat32(at,true)
+ }
+ return z
+}
+
+function mergeScale(base,candidates,overlap){
+ const found=[]
+ for(const b of candidates.sort((a,b)=>b.score-a.score)){
+  if(!found.some(e=>iou(b,e)>=overlap))found.push(b)
+ }
+ // Keep the original weak detections available when lowering the cutoff.
+ return base.filter(b=>b.score>=.7||!found.some(e=>iou(b,e)>=overlap))
+   .concat(found).sort((a,b)=>b.score-a.score)
+}
+
+function scaleAdditions(model,p,w,h,boxes){
+ const {config:c,person,second,rank,headWeights}=model
+ const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
+ const raw=scanPyramid(second,p,w,h,c)
+ const peaks=scalePeaks(person,p,w,h,raw,c[12],c[13])
+ const candidates=[]
+ for(const peak of peaks){
+  const b=peak.b
+  if(base.some(a=>iou(a,b)>=overlap))continue
+  const x=peakVector(p,w,h,b,peak,peaks,base)
+  let z=scaleScore(x,rank)+c[4]/100
+  // A missing head never reduces a person's score. Skip the patch scan
+  // if even the largest possible bonus cannot change the decision.
+  if(z<-(c[5]/100)*c[7])continue
+  if(c[5]){
+   const head=headLikelihood(p,w,h,b,headWeights)
+   z+=c[5]/100*Math.max(0,Math.min(c[7],head-c[6]/100))
+  }
+  if(z>=0)candidates.push({...b,score:.7+z})
+ }
+ return mergeScale(boxes,candidates,overlap)
+}
+
+// Spend the saved patch shifts on two finer scales in the middle band.
+// Grid coordinates stay relative to the full frame, including at the edges.
+function smallVideo(net,p,w,h,limit,c){
+ const f=integral(p,w,h),raw=[]
+ for(const s of [c[8]/10,c[9]/10]){
+  if(s>=h/9.6)continue
+  const oy=Math.max(0,Math.floor(c[10]/100*h/s)-5)
+  const end=Math.min(Math.ceil(c[11]/100*h/s)+10,Math.ceil(h/s)+4)
+  const g=layer(f,w,h,s,p,0,oy,0,end-oy)
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,0,oy))
+ }
+ raw.push(...net.raw(p,w,h,64,1.18,true,[1,0,0],f))
+ return net.combine([voteRank(net,raw,p,w,h,-1.7,true)],h,limit)
+}

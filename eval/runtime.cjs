@@ -1,26 +1,30 @@
-// Run directly with Node. Only the shipped v13 module, binary components and
+// Run directly with Node. Only the shipped modules, binary components and
 // small synthetic RGBA buffers are needed. This script never writes a file.
 'use strict'
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const read=name=>fs.readFileSync(path.join(root,name))
-const bundle='release/tiny-vision-5k-v13.js'
+const bundle='release/tiny-vision-5k-v14.js'
 const code=read(bundle).toString()
 const TinyVision=require(path.join(root,bundle))
-const model=read('release/vision-5k-v13.bin')
+const model=read('release/vision-5k-v14.bin')
 const [stage,packed,score,detail]=['stage','post','score','detail'].map(k=>read('person/'+k+'.bin'))
 const post=packed.subarray(0,-7)
-const previous=read('release/vision-5k-v12.bin')
+const previous=read('release/vision-5k-v13.bin')
+const legacy=read('release/vision-5k-v12.bin')
+const Previous=require('../release/tiny-vision-5k-v13.js')
+const v13=new Previous(previous)
 assert.equal(post.length,360)
-assert.equal(model.length,3045)
-assert.ok(model.length<=5000)
+assert.equal(previous.length,3045)
+assert.ok(model.length>previous.length&&model.length<=5000)
+assert.deepEqual(model.subarray(0,previous.length),previous)
 assert.deepEqual(Buffer.concat([stage,packed]),read('person/detector.bin'))
 assert.deepEqual(model.subarray(0,2247),Buffer.concat([stage,post]))
-assert.equal(previous.length,3545)
-assert.deepEqual(model.subarray(0,2393),previous.subarray(0,2393))
+assert.equal(legacy.length,3545)
+assert.deepEqual(model.subarray(0,2393),legacy.subarray(0,2393))
 assert.deepEqual(model.subarray(2325,2393),score)
 assert.deepEqual(model.subarray(2393,3020),detail)
-assert.deepEqual(model.subarray(3020),previous.subarray(3020,-500))
+assert.deepEqual(previous.subarray(3020),legacy.subarray(3020,-500))
 assert.doesNotMatch(code,/CarDetector|Portrait|\bcars\b|HumanMask|contourEvidence|contourRank|\.strength\b/)
 
 // Evaluate the browser branch once without WebAssembly to exercise fallback.
@@ -62,19 +66,20 @@ offset.set(model)
 const unaligned=new TinyVision(offset)
 assert.deepEqual([...a.person.mix],[...model.subarray(2247,2254)])
 assert.deepEqual([...a.person.calibration],[...model.subarray(2254,2260)])
-assert.deepEqual([...a.coverage],[...model.subarray(2260)])
+assert.deepEqual([...a.coverage.subarray(0,v13.coverage.length)],[...previous.subarray(2260)])
 for(const net of [a,b,unaligned]){
  for(const obj of [net,net.person,net.person.head]){
   assert.ok(!('mask' in obj))
   assert.ok(!('strength' in obj))
  }
 }
-assert.throws(()=>new TinyVision(previous),/Invalid TinyVision weights/)
+for(const older of [legacy,previous])
+ assert.throws(()=>new TinyVision(older),/Invalid TinyVision weights/)
 assert.ok(!('car' in a)&&!('portrait' in a))
 assert.throws(()=>new TinyVision(read('release/vision-3k-v8.bin')),/Invalid TinyVision weights/)
 assert.equal(a.person.head.units.length,(post.length-120)/60)
 assert.equal(a.person.head.threshold,(post.at(-2)-128)/100)
-// The final patch-head byte is reserved in v13.
+// The final patch-head byte is reserved.
 const reserved=Buffer.from(model)
 reserved[length+post.length-1]^=255
 const altered=new TinyVision(reserved)
@@ -109,7 +114,11 @@ for(let i=0;i<rawA.length;i++){
  for(let k=0;k<12;k++)close(d.f[k],e.f[k],'cell feature')
 }
 const detections=a.run(image,w,h,{threshold:-20})
-assert.ok(detections.length>0&&detections.length<=15*(a.person.mix?.[0]||1))
+assert.ok(detections.length>0)
+const basic={threshold:-20,extended:false}
+const original=v13.run(image,w,h,basic)
+assert.ok(original.length>0&&original.length<=15*v13.person.mix[0])
+assert.deepEqual(a.run(image,w,h,basic),original,'disabling the extra passes retains the original photo path')
 assert.ok(detections.every((d,i)=>valid(d,'person')&&!('mask'in d)&&(!i||d.score<=detections[i-1].score)))
 const fallback=b.run(image,w,h,{threshold:-20})
 assert.equal(fallback.length,detections.length)
@@ -130,9 +139,17 @@ assert.deepEqual(a.run(image,w,h,{minHeight:2*h}),[])
 assert.deepEqual(a.run(image,w,h,{threshold,cars:true}),people)
 const fastOptions={fast:true,threshold:-20}
 const fast=a.run(image,w,h,fastOptions)
-assert.ok(fast.length>0&&fast.length<=15)
-assert.ok(fast.every(d=>!('mask' in d)))
-assert.deepEqual(fast,a.person.combine([a.person.single(image,w,h,-1.7,64)],h,-20))
+const oldFast=v13.run(image,w,h,fastOptions)
+assert.ok(oldFast.length>0&&oldFast.length<=15)
+assert.deepEqual(oldFast,v13.person.combine([v13.person.single(image,w,h,-1.7,64)],h,-20))
+assert.ok(fast.length>0)
+assert.ok(fast.every((d,i)=>valid(d,'person')&&!('mask' in d)&&(!i||d.score<=fast[i-1].score)))
+assert.deepEqual(fast,unaligned.run(image,w,h,fastOptions))
+const fastFallback=b.run(image,w,h,fastOptions)
+assert.equal(fastFallback.length,fast.length)
+for(let i=0;i<fast.length;i++)
+ for(const k of ['x','y','w','h','score'])close(fast[i][k],fastFallback[i][k],'fast '+k)
+assert.deepEqual(a.run(image,w,h,{fast:true}),fast.filter(q=>q.score>=.7))
 assert.deepEqual(a.run(image,w,h,fastOptions),fast)
 assert.deepEqual(a.run(image,w,h,{threshold}),people,'scratch reuse must not change detections')
 // Force more than 60 tied maxima to check stable raster ordering.
@@ -164,5 +181,5 @@ assert.equal(last.id,1)
 assert.equal(last.trail.length,20)
 a.reset()
 assert.deepEqual(a.tracker.a,[])
-console.log('OK v13',model.length,'bytes, stage',length,'post',post.length,
+console.log('OK v14',model.length,'bytes, stage',length,'post',post.length,
             a.person.net.wasm?'WASM + JS':'JS fallback','people, fast mode, tracking')

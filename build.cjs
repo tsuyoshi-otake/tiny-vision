@@ -1,5 +1,5 @@
 const fs=require('fs'),f=p=>fs.readFileSync(p),s=p=>f(p).toString(),b=p=>f(p).toString('base64')
-const detector=['grid','simd','network','compress','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect'].map(n=>s('person/'+n+'.js')).join('')
+const detector=['grid','simd','network','compress','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','scale'].map(n=>s('person/'+n+'.js')).join('')
 fs.writeFileSync('person/detector.js',detector)
 const code=['person/detector.js','track/track.js','runtime.js'].map(s).join('\n')
 // Keep v8's learned parameters. Replace its seven fusion settings and pack
@@ -21,12 +21,20 @@ const score=f('person/score.bin'),detail=f('person/detail.bin')
 const steps=[125,156,196,245,306,382]
 const config=Buffer.from([164,200,52,78,...steps.map(x=>x&255),...steps.map(x=>x>>8),220,7,25,46,48,160,32,55,120])
 if(score.length!==68||detail.length!==627||config.length!==25)throw Error('Unexpected classifier size')
-const model=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,score,detail,config])
-if(model.length>5000||base.length!==2254||model.length!==3045||
+const v13=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,score,detail,config])
+// Reuse the first three convolutions. Include all learned scales and
+// calibration settings in the size limit, including the video preset.
+const alternate=f('person/scale.bin'),rank=f('person/peaks.bin'),heads=f('person/head.bin')
+// First cell, step, overlap, area cap, margin, head gain/floor/cap,
+// two video scales, vertical band and minimum visible width and height.
+const extra=Buffer.from([32,127,36,120,65,20,80,2,42,50,31,69,5,24])
+const model=Buffer.concat([v13,alternate,rank,heads,extra])
+if(model.length>5000||alternate.length!==670||rank.length!==733||heads.length!==372||
+   base.length!==2254||!v13.equals(f('release/vision-5k-v13.bin'))||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v13.js',code)
-fs.writeFileSync('release/vision-5k-v13.bin',model)
+fs.writeFileSync('release/tiny-vision-5k-v14.js',code)
+fs.writeFileSync('release/vision-5k-v14.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
 const pages=process.argv.includes('--pages')
@@ -51,5 +59,5 @@ const page=s('demo/index.html')
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v13.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v14.html',page)
 console.log('HTML',Buffer.byteLength(page))

@@ -4,18 +4,20 @@ import json
 
 import numpy as np
 
-from pose11 import GROUPS, TRUTH, match, validate
-from report11 import ROOT, read
+from pose11 import GROUPS, TRUTH, match, predictions, selected, validate
+from report11 import ROOT
 
 
 def pairs(truth, split, reference, model):
-    old, new = (read(name+'-'+split)['rows'] for name in (reference, model))
+    old, new = (predictions(split, name)['rows'] for name in (reference, model))
     counts = []
     for a, b, r in zip(old, new, truth[split], strict=True):
         assert a['key'] == b['key'] == f"{split}{r['id']:012d}"
         gt = r['gt']
-        (before, ig1), (after, ig2) = [match(p['boxes'], gt, r['ignore']) for p in (a,b)]
-        row = [len(gt), len(before), len(a['boxes'])-ig1, len(after), len(b['boxes'])-ig2]
+        left, right = selected(a['boxes'], reference), selected(b['boxes'], model)
+        before, ig1 = match(left, gt, r['ignore'])
+        after, ig2 = match(right, gt, r['ignore'])
+        row = [len(gt), len(before), len(left)-ig1, len(after), len(right)-ig2]
         for i in range(len(GROUPS)):
             members = {j for j, g in enumerate(gt) if g[4] & (1 << i)}
             row.extend([len(members), len(members & (after-before)), len(members & (before-after))])
@@ -40,7 +42,10 @@ def report():
         writer.writerow('model reference metric gained lost delta_pp p025 p975'.split())
         for model, reference in [('v11wide', 'v8'), ('v11wide', 'v11'),
                                  ('v11plus', 'v8'), ('v11plus', 'v11wide'),
-                                 ('v12', 'v8'), ('v12', 'v11plus'), ('v13', 'v12')]:
+                                 ('v12', 'v8'), ('v12', 'v11plus'), ('v13', 'v12'),
+                                 ('v14', 'v13'), ('v141.2', 'v131.2'),
+                                 ('v14', 'v14off'), ('v14strong', 'v14off'),
+                                 ('v14strong', 'v14')]:
             rng = np.random.default_rng(9)
             combined = draws = 0
             for split in ['val8','check8']:

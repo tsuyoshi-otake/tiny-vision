@@ -3,10 +3,14 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads')
 const rows=JSON.parse(fs.readFileSync('results/val8-boxes.json')).slice(0,64)
-// --v11 replays the original v11.0 vs v11.1 comparison.
-const versions=isMainThread
- ? (process.argv.includes('--v11')?['v11wide','v11plus']:process.argv.includes('--v13')?['v12','v13']:['v11plus','v12'])
- : workerData.versions
+// Keep the original unversioned v12 replay. Use --v14 for v13 vs v14.
+const comparisons={
+ '--v11':['v11wide','v11plus'],'--v12':['v11plus','v12'],
+ '--v13':['v12','v13'],'--v14':['v13','v14'],'--v141.2':['v131.2','v141.2']
+}
+const flags=process.argv.slice(2).filter(arg=>arg.startsWith('--'))
+if(isMainThread)assert.ok(flags.length<=1&&flags.every(flag=>Object.hasOwn(comparisons,flag)),'Unknown or conflicting version flags')
+const versions=isMainThread?comparisons[flags[0]||'--v12']:workerData.versions
 const cases=['crop','bar']
 assert.equal(rows.length,64)
 assert.ok(process.env.RGBA,'Set RGBA to the folder of decoded val8 photos')
@@ -37,9 +41,13 @@ if(isMainThread){
  })
 }else{
  const load=require(path.resolve('eval/model.cjs'))
- // For v13 replay, use the saved v12 IoUs for the same inputs and transforms.
- const previous=versions[1]==='v13'?JSON.parse(fs.readFileSync('results/visibility12.json')):null
- if(previous)assert.deepEqual(previous.versions,['v11plus','v12'])
+ // Reuse recorded IoUs only for matching presets, images and transforms.
+ const reuse=['v13','v14'].includes(versions[1])
+ const previous=reuse?JSON.parse(fs.readFileSync('results/visibility'+versions[0].slice(1)+'.json')):null
+ if(previous){
+   assert.deepEqual(previous.versions,comparisons['--'+versions[0]])
+   assert.equal(previous.results.length,rows.length)
+ }
  const models=versions.map((name,i)=>!i&&previous?null:load(name))
  const iou=Function(fs.readFileSync('person/grid.js','utf8')+';return iou')()
  const gray=Buffer.from([128,128,128,255])
@@ -50,14 +58,15 @@ if(isMainThread){
   const rgba=fs.readFileSync(path.join(process.env.RGBA,key+'.rgba'))
   assert.equal(rgba.length,4*W*H)
   function score(p,height,target,kind){
-   return models.map(m=>{
+   return models.map((m,i)=>{
     if(!m){
      const baseline=previous.results[index]
      assert.equal(baseline.key,key)
      assert.equal(baseline.bottom,bottom)
      return baseline[kind][1]
     }
-    const boxes=m.run(p,W,height,{masks:false,extended:true,threshold:.7})
+    const {source,options}=load.preset(versions[i])
+    const boxes=m.run(p,W,height,['v13','v14'].includes(source)?options:{...options,masks:false})
     return Math.max(0,...boxes.map(b=>iou(b,target)))
    })
   }

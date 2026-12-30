@@ -14,7 +14,7 @@ from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
-from pose11 import TRUTH, match, percent, validate
+from pose11 import TRUTH, match, percent, predictions, selected, validate
 from report11 import ROOT, overlap, read
 
 LABELS = ROOT / 'groups11-labels.json'
@@ -95,15 +95,14 @@ def check_labels(labels, truth):
 
 
 def measure(split, model, truth, labels):
-    doc = read(model+'-'+split)
-    m = doc['metrics']
-    assert (m['set'], m['tag'], m['images']) == (split, model, len(truth))
+    doc = predictions(split, model)
+    assert doc['metrics']['images'] == len(truth)
     counts = {name: Counter() for name in GROUPS}
     for pred, ref, row in zip(doc['rows'], truth, labels, strict=True):
         assert pred['key'] == f"{split}{ref['id']:012d}"
         # Match once against all people. A detection can never satisfy both
         # members of a pair, even if the predicted box overlaps both.
-        found, _ = match(pred['boxes'], ref['gt'], ref['ignore'])
+        found, _ = match(selected(pred['boxes'], model), ref['gt'], ref['ignore'])
         for name, c in counts.items():
             if name in PAIRS:
                 members = set()
@@ -159,7 +158,7 @@ def main():
         return
     models = ['v8', 'v11wide']
     if not args.baseline_only:
-        models.extend(['v11plus', 'v12', 'v13'])
+        models.extend(['v11plus', 'v12', 'v13', 'v131.2', 'v14', 'v141.2'])
     text = summary(truth, labels, models)
     if args.check:
         if SUMMARY.read_text() != text:
