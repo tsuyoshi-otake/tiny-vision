@@ -159,7 +159,7 @@ def main():
         return
     models = ['v8', 'v11wide']
     if not args.baseline_only:
-        models.extend(['v11plus', 'v12'])
+        models.extend(['v11plus', 'v12', 'v13'])
     text = summary(truth, labels, models)
     if args.check:
         if SUMMARY.read_text() != text:

@@ -80,7 +80,13 @@ class GridNet {
      a[dst+(y*u+x)*16+j]=s
     }
    }
-   for(let i=dst,end=i+u*v*16;i<end;i++)a[i]=a[i]/(1+Math.exp(-a[i]))
+   // Every output grid cell has 16 channels. Run adjacent activations
+   // independently without changing the Float32 rounding point.
+   for(let i=dst,end=i+u*v*16;i<end;i+=2){
+    const x=a[i],y=a[i+1]
+    const ex=Math.exp(-x),ey=Math.exp(-y)
+    a[i]=x/(1+ex);a[i+1]=y/(1+ey)
+   }
    let b=src;src=dst;dst=b;W=u;H=v
   }
   const out=new Float32Array(W*H*5)

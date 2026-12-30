@@ -16,20 +16,12 @@ function frameDetector(model){
   let saved=cache.get(key)
   const reused=!!saved&&saved.limit<=limit
   if(!reused){
-   const boxes=model.run(data,w,h,{...opts,time:null,masks:false,threshold:limit})
-   saved={boxes,limit,masks:new Map()}
+   const boxes=model.run(data,w,h,{...opts,time:null,threshold:limit})
+   saved={boxes,limit}
    cache.set(key,saved)
   }
-  const boxes=[]
-  for(const b of saved.boxes){
-   if(b.score<opts.threshold)continue
-   const item={...b}
-   if(opts.masks){
-    if(!saved.masks.has(b))saved.masks.set(b,model.mask.predict(data,w,h,b))
-    item.mask=saved.masks.get(b)
-   }
-   boxes.push(item)
-  }
+  // The tracker and renderer may change their copies of the boxes.
+  const boxes=saved.boxes.filter(b=>b.score>=opts.threshold).map(b=>({...b}))
   return {boxes,reused}
  }
 }

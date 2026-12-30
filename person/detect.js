@@ -25,7 +25,7 @@ function cells(z,U,s,ox=0,oy=0,stretch=1) {
  return a
 }
 class BodyDetector{
- constructor(bytes,mask){
+ constructor(bytes){
   const {raw,length}=expandDetector(bytes)
   if(bytes.length>2570)throw Error('Model exceeds size limit')
   this.net=new GridNet(raw)
@@ -39,8 +39,6 @@ class BodyDetector{
    if(this.mix[0]<2||this.mix[0]>4||this.mix[1]<1||this.mix[1]>100)throw Error('Invalid grid parameters')
   }
   this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
-  this.mask=mask
-  this.strength=this.head.strength
  }
  raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
   const raw=[]

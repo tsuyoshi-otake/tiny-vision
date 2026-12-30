@@ -1,9 +1,9 @@
 {
   "name": "tiny-vision-5k",
-  "version": "12.0.0",
+  "version": "13.0.0",
   "private": true,
-  "description": "Browser pedestrian detection, masks and tracking in up to 5,000 bytes",
-  "main": "./release/tiny-vision-5k-v12.js",
+  "description": "Browser pedestrian detection and tracking in up to 5,000 bytes",
+  "main": "./release/tiny-vision-5k-v13.js",
   "scripts": {
     "pages": "node build.cjs --pages",
     "build": "node build.cjs --blank",

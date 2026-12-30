@@ -55,7 +55,7 @@ function patchDescriptor(p,W,H,b){
  return a
 }
 // Input bytes: 120 for existing first stage, 112 signed 4-bit pairs,
-// 3 little-endian halfs (scale, gain, intercept), threshold+128 and strength.
+// 3 little-endian halfs (scale, gain, intercept), threshold+128 and one unused byte.
 function patchVector(p,w,h,d){
  const a=patchDescriptor(p,w,h,d),v=new Float32Array(224)
  let k=0
@@ -90,7 +90,6 @@ class PatchHead extends PostHead {
   this.scale=half(off+112)
   this.gain=half(off+114)
   this.intercept=half(off+116)
-  this.strength=bytes[off+119]/100
  }
  score(p,w,h,d,q){
   const x=patchVector(p,w,h,d)

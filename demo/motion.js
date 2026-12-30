@@ -1,5 +1,5 @@
 // Bridge an asynchronous detection to the displayed frame. Coordinates are in
-// the small video surface. Cache only translations, never copy an old mask.
+// the small video surface. Cache only translations between sampled frames.
 class FrameMotion {
  constructor(){this.reset()}
  reset(){this.frames=[];this.w=this.h=0}

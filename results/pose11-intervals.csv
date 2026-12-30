@@ -29,3 +29,8 @@ v12,v11plus,small_recall,12,0,1.6238,0.7278,2.6135
 v12,v11plus,near_recall,0,2,-0.6667,-1.6724,0.0
 v12,v11plus,seated_recall,0,0,0.0,0.0,0.0
 v12,v11plus,standing_recall,2,1,0.1323,-0.2736,0.5548
+v13,v12,F1,,,0.219,-0.274,0.7427
+v13,v12,small_recall,7,0,0.9472,0.2328,1.9185
+v13,v12,near_recall,2,0,0.6667,0.0,1.7648
+v13,v12,seated_recall,3,0,2.439,0.0,5.5556
+v13,v12,standing_recall,5,3,0.2646,-0.4208,1.039

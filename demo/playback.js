@@ -27,7 +27,7 @@ class PlaybackOverlay {
   // not the older frame timestamp used to look up optical flow.
   for(const [id,t] of this.tracks){
    if(!t.confirmed||next.has(id))continue
-   next.set(id,{...t,box:{...t.box,mask:undefined},missed:now,confirmed:false})
+   next.set(id,{...t,missed:now,confirmed:false})
   }
   this.tracks=next
  }

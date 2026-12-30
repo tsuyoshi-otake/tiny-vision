@@ -48,7 +48,7 @@ function zoomPeople(net,p,w,h,normal,base,cfg,scans){
 
 // Mirror the edge into a small margin so anchors can straddle the frame.
 // Only return the visible intersection. The reflected pixels never enter
-// the mask or tracker, and duplicate reflections are suppressed below.
+// the tracker, and duplicate reflections are suppressed below.
 function borderView(net,p,w,h,cfg){
  const [scale,side,top,bottom,anchor]=cfg,factor=scale/100
  const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)

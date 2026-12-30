@@ -1,7 +1,7 @@
-// Use in the scope of cluster(), iou(), appearance() and contourEvidence().
+// Use in the scope of cluster(), iou() and appearance().
 // No weight changes. A slow and a fast option share the same geometry.
 function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
- const head=net.head,mask=net.mask,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
+ const head=net.head,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const scored=[]
  for(let d of cluster(sorted,W,H)){
    let q=0
@@ -11,10 +11,7 @@ function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
    }
    q/=fast?1:3
    const extra=.5*(Math.max(0,.4-d.cy/H)+Math.max(0,.3-d.h/H))
-   let score=q+.7-head.threshold+extra
-   if(score<limit-.5)continue
-   const e=contourEvidence(mask,p,W,H,d)
-   score+=Math.max(-.5,Math.min(.5,net.strength*Math.log(Math.max(1e-10,e)/72)))
+   const score=q+.7-head.threshold+extra
    if(score<limit)continue
    let x=0,y=0,w=0,h=0,sum=0
    for(let b of sorted){

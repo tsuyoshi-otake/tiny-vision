@@ -1,10 +1,10 @@
 const fs=require('fs'),f=p=>fs.readFileSync(p),s=p=>f(p).toString(),b=p=>f(p).toString('base64')
-const detector=['grid','simd','network','compress','post','patchrank','refine','rerank','vote','peer','fuse','coverage','context','score','detail','detect'].map(n=>s('person/'+n+'.js')).join('')
+const detector=['grid','simd','network','compress','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect'].map(n=>s('person/'+n+'.js')).join('')
 fs.writeFileSync('person/detector.js',detector)
-const code=['person/detector.js','mask/mask.js','track/track.js','runtime.js'].map(s).join('\n')
+const code=['person/detector.js','track/track.js','runtime.js'].map(s).join('\n')
 // Keep v8's learned parameters. Replace its seven fusion settings and pack
 // all new calibration values in the distribution, including the video preset.
-const base=f('person/detector.bin'),mask=f('mask/mask.bin')
+const base=f('person/detector.bin')
 const mix=Buffer.from([2,40,100,80,185,80,88,30,45,210,40,68,90])
 // Horizontal scale, bottom padding, anchor, min visible height, overlap,
 // support, cutoff, size gain, pivot, isolated penalty, weak cutoff, padding.
@@ -15,19 +15,18 @@ const far=Buffer.from([61,41,85,50,34,42,55,80,30,55,35])
 const zoom=Buffer.from([68,60,75,95,120,2,120,90,25,20,35,25,50,55])
 const border=Buffer.from([55,15,14,28,61,50,16,40,36,26,3,32,25,100,200])
 const support=Buffer.from([30,250,65,18,20,45,75,100,45,40,50,35,28])
-const curve=Buffer.from([50,135,40,75])
 const score=f('person/score.bin'),detail=f('person/detail.bin')
 // View, six grid sizes in twentieths (low then high bytes), candidate
 // cutoffs, minimum visible fractions, duplicate threshold and area limit.
 const steps=[125,156,196,245,306,382]
 const config=Buffer.from([164,200,52,78,...steps.map(x=>x&255),...steps.map(x=>x>>8),220,7,25,46,48,160,32,55,120])
 if(score.length!==68||detail.length!==627||config.length!==25)throw Error('Unexpected classifier size')
-const model=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,score,detail,config,mask,curve])
-if(model.length>5000||base.length!==2254||mask.length!==496||
+const model=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,score,detail,config])
+if(model.length>5000||base.length!==2254||model.length!==3045||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v12.js',code)
-fs.writeFileSync('release/vision-5k-v12.bin',model)
+fs.writeFileSync('release/tiny-vision-5k-v13.js',code)
+fs.writeFileSync('release/vision-5k-v13.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
 const pages=process.argv.includes('--pages')
@@ -52,5 +51,5 @@ const page=s('demo/index.html')
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v12.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v13.html',page)
 console.log('HTML',Buffer.byteLength(page))

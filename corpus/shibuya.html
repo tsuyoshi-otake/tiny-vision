@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渋谷交差点の人物枠 | tiny-vision</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#182926;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1140px;margin:auto;padding:22px 18px}h1{font-size:clamp(21px,4vw,28px);margin:0 0 2px}
+p{margin:4px 0 15px;color:#495b57}nav,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{margin:20px 0 12px}button,select{font:inherit;border:1px solid #bdcec8;background:white;color:inherit;border-radius:7px;min-height:40px;padding:6px 12px;cursor:pointer}
+select{max-width:100%;flex:1}button:hover{background:#e0ede9}#count{font-variant-numeric:tabular-nums;margin-left:6px}
+.toolbar{gap:8px 16px;margin:12px 0}label{cursor:pointer;display:flex;align-items:center;gap:4px}
+input{accent-color:#086963;width:17px;height:17px}i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid #0004}
+figure{margin:0;background:#12221f;border-radius:10px;overflow:hidden}
+svg{display:block;width:100%;max-height:69vh}rect{vector-effect:non-scaling-stroke;stroke-width:2px;cursor:pointer}
+rect:hover,rect:focus{stroke:#fff;stroke-width:3px;outline:none}text{font-weight:700;font-size:14px;fill:white;stroke:#162826;stroke-width:3px;paint-order:stroke;pointer-events:none}
+figcaption{padding:10px 14px;color:white;font-size:14px}footer{margin-top:18px;border-top:1px solid #c6d5cf;padding:14px 0;font-size:13px;color:#485f58}a{color:#086963}
+</style>
+<main>
+<h1>渋谷スクランブル交差点の人物枠</h1>
+<p id="summary"></p>
+<nav><button id="prev" aria-label="前の画像">←</button><select id="file" aria-label="写真と動画フレーム"></select><button id="next" aria-label="次の画像">→</button><button id="flip">左右反転</button><span id="count"></span></nav>
+<div class="toolbar">
+<label><input id="boxes" type="checkbox" checked>人物枠</label>
+<label><input id="hide" type="checkbox" checked><i style="background:#ffb03b"></i>遮蔽</label>
+<label><input id="edge" type="checkbox" checked><i style="background:#df97ff"></i>画面端</label>
+<label><input id="normal" type="checkbox" checked><i style="background:#26e4c6"></i>その他</label>
+<label><input id="ignore" type="checkbox">保留領域</label>
+<label><input id="ids" type="checkbox">番号</label>
+</div>
+<figure><svg id="picture" xmlns="http://www.w3.org/2000/svg" aria-label="人物枠を重ねた画像"></svg><figcaption id="caption" aria-live="polite"></figcaption></figure>
+<footer>枠を選ぶと位置と属性を表示します。画面端と遮蔽の両方に該当する人は紫で表示します。点線の保留領域は人物と背景の判別が難しい部分です。動画の時刻はデモ再生開始からの秒数です。<br>
+映像 Japan Travel Rec（CC BY 3.0）・写真 Hyppolyte de Saint-Rambert（CC BY-SA 4.0）、Dick Thomas Johnson（CC BY 2.0）。<a href="CREDITS.md">原作品と利用条件</a></footer>
+</main>
+<script>
+const data=/* DATA */
+const $=s=>document.getElementById(s)
+const names={'qfront.webp':'写真　QFRONT 前','station.webp':'写真　駅前','rain.webp':'写真　雨の交差点'}
+const tag={edge:'画面端',occluded:'遮蔽',seated:'座位'}
+let pos=0
+for(const [i,x] of data.images.entries()){
+ const name=data.images[x.original_id-1].file_name.split('/').pop()
+ $('file').add(new Option((x.flipped?'反転　':'')+(names[name]||'動画　'+x.seconds+' 秒　／　フレーム '+x.frame),i))
+}
+const originals=data.images.filter(x=>!x.flipped)
+const n=originals.filter(x=>x.frame!==undefined).length
+$('summary').textContent='写真'+(originals.length-n)+'枚と動画'+n+'フレーム。'+(originals.length<data.images.length?'左右反転を含めて':'')+'学習用の人物枠は延べ'+data.annotations.length.toLocaleString('ja-JP')+'件です。'
+$('flip').hidden=originals.length===data.images.length
+$('flip').onclick=()=>show(pos+originals.length)
+function svg(kind,attrs){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',kind)
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
+ $('picture').append(el)
+ return el
+}
+function show(i){
+ pos=(i+data.images.length)%data.images.length
+ $('file').selectedIndex=pos
+ const item=data.images[pos], w=item.width,h=item.height
+ $('picture').replaceChildren()
+ $('picture').setAttribute('viewBox','0 0 '+w+' '+h)
+ svg('image',{width:w,height:h,href:item.file_name})
+ if($('ignore').checked)for(const r of data.ignore_regions)if(r.image_id===item.id){
+   const [x,y,width,height]=r.bbox
+   svg('rect',{x,y,width,height,fill:'#eee3',stroke:'white','stroke-dasharray':'5 4','pointer-events':'none'})
+ }
+ const a=data.annotations.filter(b=>b.image_id===item.id)
+ let count=0
+ if($('boxes').checked)a.forEach((r,j)=>{
+  const e=r.attributes.includes('edge'),o=r.attributes.includes('occluded')
+  if(!(e&&$('edge').checked||o&&$('hide').checked||!e&&!o&&$('normal').checked))return
+  const [x,y,width,height]=r.bbox,stroke=e?'#df97ff':o?'#ffb03b':'#26e4c6'
+  const box=svg('rect',{x,y,width,height,stroke,fill:stroke+'09',tabindex:0,role:'button','aria-label':'人物 '+(j+1)})
+  const info=()=>{
+   const wrist=data.wrist_overlap.some(p=>p.includes(r.id))
+   $('caption').textContent=['人物 '+(j+1),...r.attributes.map(k=>tag[k]),'左上 ('+x+', '+y+')　'+width+' × '+height+' px',wrist?'手首が重なって見える場面。手つなぎは未確認':''].filter(Boolean).join('　／　')
+  }
+  box.onclick=box.onfocus=info
+  if($('ids').checked)svg('text',{x:x+2,y:y+14}).textContent=j+1
+  count++
+ })
+ $('count').textContent=(pos+1)+' / '+data.images.length
+ $('caption').textContent='人物枠 '+count+' / '+a.length+' 件　　'+w+' × '+h+' px'
+}
+$('file').onchange=()=>show($('file').selectedIndex)
+$('prev').onclick=()=>show(pos-1)
+$('next').onclick=()=>show(pos+1)
+for(const x of document.querySelectorAll('input'))x.onchange=()=>show(pos)
+document.addEventListener('keydown',ev=>{
+ if(ev.target.tagName==='SELECT')return
+ if(ev.key==='ArrowRight')show(pos+1)
+ if(ev.key==='ArrowLeft')show(pos-1)
+})
+show(0)
+</script>
+</html>

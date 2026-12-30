@@ -1,7 +1,7 @@
 ;(()=>{
 const $=id=>document.getElementById(id),unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 const model=unpack(bundle.model),engine=new TinyVision(model)
-$('detectorBytes').textContent=(model.length-500).toLocaleString('en-US')
+$('detectorBytes').textContent=model.length.toLocaleString('en-US')
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true}),over=$('marked'),pen=over.getContext('2d')
 const fg='#bdff69'
 // Remember the photo / paused preference while playback uses the fast path.
@@ -68,7 +68,7 @@ function processFrame(data,opts){
  worker.postMessage({frame:data,opts,revision,floor},playing?[data.data.buffer]:[])
 }
 function infer(data,time){
- const opts={fast:playing,extended:extended&&!playing,masks:$('mask').checked,threshold:+$('threshold').value,time}
+ const opts={fast:playing,extended:extended&&!playing,threshold:+$('threshold').value,time}
  if(!workerFailed){
   try{processFrame(data,opts);return}catch{cancelInference();workerFailed=true}
  }
@@ -85,9 +85,9 @@ function controls(){
  $('trail').disabled=!people||!video
  $('extended').disabled=!people||playing
  $('extended').checked=extended&&!playing
- $('coverageHint').hidden=playing
+ $('coverageHint').hidden=$('farHint').hidden=playing
  $('playingHint').hidden=!playing
- for(let k of ['mask','threshold','restore','strict'])$(k).disabled=!people
+ for(let k of ['threshold','restore','strict'])$(k).disabled=!people
  $('num').textContent=(+$('threshold').value).toFixed(2)
  $('pause').textContent=playing?'一時停止':'再生'
  $('caption').textContent=info
@@ -102,25 +102,8 @@ function badge(x,y,str){
  x=Math.min(Math.max(x,0),canvas.width-w);y=Math.max(0,y-16)
  pen.fillStyle=fg;pen.fillRect(x,y,w,16);pen.fillStyle='#101c1d';pen.fillText(str,x+4,y+12)
 }
-// Cache each immutable 32x64 prediction. Moving a mask costs one drawImage
-// call per refresh, with no pixel uploads until a new prediction arrives.
-const masks=new WeakMap()
-function maskSurface(mask){
- if(!masks.has(mask)){
-  const image=document.createElement('canvas')
-  image.width=32;image.height=64
-  const c=image.getContext('2d'),cells=c.createImageData(32,64)
-  for(let j=0;j<2048;j++)if(mask[j]){
-   const p=4*j;cells.data[p]=177;cells.data[p+1]=255;cells.data[p+2]=86;cells.data[p+3]=86
-  }
-  c.putImageData(cells,0,0)
-  masks.set(mask,image)
- }
- return masks.get(mask)
-}
 function render(res){
  pen.clearRect(0,0,canvas.width,canvas.height)
- if($('mask').checked)for(let d of res)if(d.mask)pen.drawImage(maskSurface(d.mask),d.x,d.y,d.w,d.h)
  let count=0
  const trail=$('trail').checked
  for(let [i,d] of res.entries()){
@@ -411,7 +394,6 @@ $('pause').onclick=async()=>{
 $('seek').oninput=()=>{if(video&&Number.isFinite(video.duration))video.currentTime=+$('seek').value*video.duration/1000}
 $('cam').onclick=()=>{if(live){stop();info='カメラ停止中';controls()}else openMedia(null,false,true)}
 $('person').oninput=()=>{clearTracks();predict()}
-$('mask').oninput=()=>predict()
 function changeThreshold(delay=0){
  if(playing){
   const score=+$('threshold').value
@@ -445,7 +427,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v12.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v13.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
 function enlarge(on){

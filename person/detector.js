@@ -88,7 +88,7 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
  }
  return {U,V,m,s}
 }
-const tileCode='AGFzbQEAAAABDAFgCH9/f39/f39/AAMCAQAFAwEAAQcRAgZtZW1vcnkCAARsaW5lAAAKpwUBpAUCBH8VewNAIAT9AAQAIREgBP0ABBAhEiAE/QAEICETIAT9AAQwIRQgBP0ABAAhFSAE/QAEECEWIAT9AAQgIRcgBP0ABDAhGCAE/QAEACEZIAT9AAQQIRogBP0ABCAhGyAE/QAEMCEcIAT9AAQAIR0gBP0ABBAhHiAE/QAEICEfIAT9AAQwISAgAyEKIAAhCEEDIQsDQCAIIQkDQCAK/QAEACENIAr9AAQQIQ4gCv0ABCAhDyAK/QAEMCEQIAkgBUEAbGr9CQIAIQwgESAMIA395gH95AEhESASIAwgDv3mAf3kASESIBMgDCAP/eYB/eQBIRMgFCAMIBD95gH95AEhFCAJIAVBAWxq/QkCACEMIBUgDCAN/eYB/eQBIRUgFiAMIA795gH95AEhFiAXIAwgD/3mAf3kASEXIBggDCAQ/eYB/eQBIRggCSAFQQJsav0JAgAhDCAZIAwgDf3mAf3kASEZIBogDCAO/eYB/eQBIRogGyAMIA/95gH95AEhGyAcIAwgEP3mAf3kASEcIAkgBUEDbGr9CQIAIQwgHSAMIA395gH95AEhHSAeIAwgDv3mAf3kASEeIB8gDCAP/eYB/eQBIR8gICAMIBD95gH95AEhICAKQcAAaiEKIAlBBGohCSAJIAggBSAHbGpJDQALIAggBmohCCALQQFrIgsNAAsgASAR/QsEACABIBL9CwQQIAEgE/0LBCAgASAU/QsEMCABIBX9CwRAIAEgFv0LBFAgASAX/QsEYCABIBj9CwRwIAEgGf0LBIABIAEgGv0LBJABIAEgG/0LBKABIAEgHP0LBLABIAEgHf0LBMABIAEgHv0LBNABIAEgH/0LBOABIAEgIP0LBPABIAAgBUEEbGohACABQYACaiEBIAEgAkkNAAsL'
+const tileCode='AGFzbQEAAAABDAFgCH9/f39/f39/AAMCAQAFAwEAAQcRAgZtZW1vcnkCAARsaW5lAAAKkwMBkAMCBH8NewNAIAT9AAQAIREgBP0ABBAhEiAE/QAEICETIAT9AAQwIRQgBP0ABAAhFSAE/QAEECEWIAT9AAQgIRcgBP0ABDAhGCADIQogACEIQQMhCwNAIAghCQNAIAr9AAQAIQ0gCv0ABBAhDiAK/QAEICEPIAr9AAQwIRAgCSAFQQBsav0JAgAhDCARIAwgDf3mAf3kASERIBIgDCAO/eYB/eQBIRIgEyAMIA/95gH95AEhEyAUIAwgEP3mAf3kASEUIAkgBUEBbGr9CQIAIQwgFSAMIA395gH95AEhFSAWIAwgDv3mAf3kASEWIBcgDCAP/eYB/eQBIRcgGCAMIBD95gH95AEhGCAKQcAAaiEKIAlBBGohCSAJIAggBSAHbGpJDQALIAggBmohCCALQQFrIgsNAAsgASAR/QsEACABIBL9CwQQIAEgE/0LBCAgASAU/QsEMCABIBX9CwRAIAEgFv0LBFAgASAX/QsEYCABIBj9CwRwIAAgBUECbGohACABQYABaiEBIAEgAkkNAAsL'
 // Half of each set of filters is stored. The second half is its reflected image.
 const shifts=[44,44,44,44,44,44,44,44,137,115,142,124,94,128,90]
 const divisors=[37,37,37,37,37,37,37,37,42,64,54,45,60,64,81]
@@ -171,7 +171,13 @@ class GridNet {
      a[dst+(y*u+x)*16+j]=s
     }
    }
-   for(let i=dst,end=i+u*v*16;i<end;i++)a[i]=a[i]/(1+Math.exp(-a[i]))
+   // Every output grid cell has 16 channels. Run adjacent activations
+   // independently without changing the Float32 rounding point.
+   for(let i=dst,end=i+u*v*16;i<end;i+=2){
+    const x=a[i],y=a[i+1]
+    const ex=Math.exp(-x),ey=Math.exp(-y)
+    a[i]=x/(1+ex);a[i+1]=y/(1+ey)
+   }
    let b=src;src=dst;dst=b;W=u;H=v
   }
   const out=new Float32Array(W*H*5)
@@ -440,7 +446,7 @@ function patchDescriptor(p,W,H,b){
  return a
 }
 // Input bytes: 120 for existing first stage, 112 signed 4-bit pairs,
-// 3 little-endian halfs (scale, gain, intercept), threshold+128 and strength.
+// 3 little-endian halfs (scale, gain, intercept), threshold+128 and one unused byte.
 function patchVector(p,w,h,d){
  const a=patchDescriptor(p,w,h,d),v=new Float32Array(224)
  let k=0
@@ -475,7 +481,6 @@ class PatchHead extends PostHead {
   this.scale=half(off+112)
   this.gain=half(off+114)
   this.intercept=half(off+116)
-  this.strength=bytes[off+119]/100
  }
  score(p,w,h,d,q){
   const x=patchVector(p,w,h,d)
@@ -493,55 +498,10 @@ class PatchHead extends PostHead {
   return out.sort((a,b)=>b.score-a.score)
  }
 }
-// Refine only the horizontal extent of each accepted detection.
-// The mask and post head always see the original unpadded box.
-function refineX(box,raw){
- let x=0,w=0,sum=0
- for(const b of raw){
-   const overlap=iou(box,b)
-   if(overlap<=.6)continue
-   const v=overlap*Math.exp(2*b.score)
-   x+=v*b.x;w+=v*b.w;sum+=v
- }
- if(sum===0)return box
- w/=sum
- return {...box,x:x/sum,w,pad:box.pad?w/32:0}
-}
-// Mean absolute unsmoothed logit in the uncertain part of the learned shape
-// prior. Evaluate just these pixels with the existing mask weights.
-function contourEvidence(mask,rgba,w,h,box) {
- const p=new Uint8Array(8192)
- for(let i=0;i<2048;i++){
-   const x=Math.max(0,Math.min(w-1,Math.floor(box.x+(i%32+.5)*box.w/32)))
-   const y=Math.max(0,Math.min(h-1,Math.floor(box.y+((i>>5)+.5)*box.h/64)))
-   const j=(y*w+x)*4
-   p[i*4]=rgba[j];p[i*4+1]=rgba[j+1];p[i*4+2]=rgba[j+2]
- }
- const X=mask.scoreFeatures(p,true)
- let count=0,sum=0
- for(let i=0;i<2048;i++){
-   if(Math.abs(mask.P[i])>=1)continue
-   count++;sum+=Math.abs(mask.logit(X,i))
- }
- return sum/count
-}
-function contourRank(mask,rgba,w,h,candidates,limit=.7,strength=.8,raw){
- const out=[]
- for(const b of candidates){
-   if(b.score<limit-.5)continue
-   const evidence=contourEvidence(mask,rgba,w,h,b)
-   const score=b.score+Math.max(-.5,Math.min(.5,strength*Math.log(Math.max(1e-10,evidence)/72)))
-   if(score>=limit){
-     const {pad,...a}=raw?refineX(b,raw):b
-     out.push({...a,x:a.x-pad,w:a.w+2*pad,score})
-   }
- }
- return out.sort((a,b)=>b.score-a.score)
-}
-// Use in the scope of cluster(), iou(), appearance() and contourEvidence().
+// Use in the scope of cluster(), iou() and appearance().
 // No weight changes. A slow and a fast option share the same geometry.
 function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
- const head=net.head,mask=net.mask,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
+ const head=net.head,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const scored=[]
  for(let d of cluster(sorted,W,H)){
    let q=0
@@ -551,10 +511,7 @@ function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
    }
    q/=fast?1:3
    const extra=.5*(Math.max(0,.4-d.cy/H)+Math.max(0,.3-d.h/H))
-   let score=q+.7-head.threshold+extra
-   if(score<limit-.5)continue
-   const e=contourEvidence(mask,p,W,H,d)
-   score+=Math.max(-.5,Math.min(.5,net.strength*Math.log(Math.max(1e-10,e)/72)))
+   const score=q+.7-head.threshold+extra
    if(score<limit)continue
    let x=0,y=0,w=0,h=0,sum=0
    for(let b of sorted){
@@ -742,7 +699,7 @@ function zoomPeople(net,p,w,h,normal,base,cfg,scans){
 
 // Mirror the edge into a small margin so anchors can straddle the frame.
 // Only return the visible intersection. The reflected pixels never enter
-// the mask or tracker, and duplicate reflections are suppressed below.
+// the tracker, and duplicate reflections are suppressed below.
 function borderView(net,p,w,h,cfg){
  const [scale,side,top,bottom,anchor]=cfg,factor=scale/100
  const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)
@@ -1003,7 +960,7 @@ function cells(z,U,s,ox=0,oy=0,stretch=1) {
  return a
 }
 class BodyDetector{
- constructor(bytes,mask){
+ constructor(bytes){
   const {raw,length}=expandDetector(bytes)
   if(bytes.length>2570)throw Error('Model exceeds size limit')
   this.net=new GridNet(raw)
@@ -1017,8 +974,6 @@ class BodyDetector{
    if(this.mix[0]<2||this.mix[0]>4||this.mix[1]<1||this.mix[1]>100)throw Error('Invalid grid parameters')
   }
   this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
-  this.mask=mask
-  this.strength=this.head.strength
  }
  raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
   const raw=[]

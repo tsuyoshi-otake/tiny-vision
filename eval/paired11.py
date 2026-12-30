@@ -40,7 +40,7 @@ def report():
         writer.writerow('model reference metric gained lost delta_pp p025 p975'.split())
         for model, reference in [('v11wide', 'v8'), ('v11wide', 'v11'),
                                  ('v11plus', 'v8'), ('v11plus', 'v11wide'),
-                                 ('v12', 'v8'), ('v12', 'v11plus')]:
+                                 ('v12', 'v8'), ('v12', 'v11plus'), ('v13', 'v12')]:
             rng = np.random.default_rng(9)
             combined = draws = 0
             for split in ['val8','check8']:

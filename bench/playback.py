@@ -91,14 +91,14 @@ INIT="""
    data.start=quality()
    active={...data,v}
    requestAnimationFrame(tick);v.requestVideoFrameCallback(onFrame)
-   const events=[[1200,'mask'],[2350,'mask'],[3800,'threshold',.75],[3880,'threshold',.8],[3960,'threshold',.85],[4040,'threshold',.9],[5900,'restore']]
+   const events=[[1200,'threshold',.65],[2350,'threshold',.70],[3800,'threshold',.75],[3880,'threshold',.8],[3960,'threshold',.85],[4040,'threshold',.9],[5900,'restore']]
    if(controls)for(const [at,key,value] of events)setTimeout(()=>{
      if(!playing())return
      const st=offset()
-     if(value){
+     if(value!==undefined){
        get(key).value=value;get(key).dispatchEvent(new Event('input',{bubbles:true}))
      }else get(key).click()
-     data.inputs.push([st,key,value||null,offset()-st,st-at])
+     data.inputs.push([st,key,value??null,offset()-st,st-at])
    },at)
    return done
  }

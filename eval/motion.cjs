@@ -55,17 +55,17 @@ times.sort((a,b)=>a-b)
 console.log('OK motion, 15 boxes at 256x144, 120 ticks, median',times[60].toFixed(3),'ms, p95',times[114].toFixed(3),'ms')
 
 // The UI bridges changes in detector resolution without changing the input
-// box, mask or the tracker history. A seek must drop the last overlay too.
+// box or the tracker history. A seek must drop the last overlay too.
 const Playback=Function('FrameMotion',require('node:fs').readFileSync('demo/playback.js','utf8')+';return PlaybackOverlay')(Motion)
 const view=new Playback()
-const person={id:1,x:a.x*2,y:a.y*2,w:a.w*2,h:a.h*2,mask:new Uint8Array(2048),trail:[[7,8]]}
+const person={id:1,x:a.x*2,y:a.y*2,w:a.w*2,h:a.h*2,trail:[[7,8]]}
 const copy=structuredClone(person)
 view.motion.push(left,W,H,0)
 view.motion.push(right,W,H,.04)
 view.observe([person],0,.5,.5)
 const projected=view.frame(.04)[0]
 assert.equal(projected.x,person.x+2)
-assert.equal(projected.mask,person.mask)
+assert.deepEqual(projected.trail,person.trail)
 view.observe([{...person,x:person.x+10}],.04,.5,.5)
 const next=view.frame(.06)[0]
 assert.ok(next.x>projected.x&&next.x<person.x+10)
@@ -85,7 +85,6 @@ view.frame(.08)
 view.observe([],.12,.5,.5,.36)
 const ghost=view.frame(.36)[0]
 assert.equal(ghost.id,known.id)
-assert.equal(ghost.mask,undefined)
 assert.ok(ghost.estimateAlpha>0&&ghost.estimateAlpha<1)
 view.motion.push(right,W,H,.16)
 const faded=view.frame(.46)[0]
@@ -93,11 +92,10 @@ assert.ok(faded.x>ghost.x)
 assert.ok(faded.estimateAlpha>0&&faded.estimateAlpha<ghost.estimateAlpha)
 assert.deepEqual(view.frame(.56),[])
 assert.equal(view.tracks.size,0)
-assert.equal(known.mask,person.mask)
 assert.deepEqual(known.trail,[[5,8],[7,8]])
 
 // A second miss ends the bridge immediately. Reacquiring the ID restores
-// the real mask and removes the dashed box without creating another ID.
+// the solid box without creating another ID.
 view.reset()
 view.observe([known],0,.5,.5)
 view.observe([],.04,.5,.5)
@@ -131,7 +129,7 @@ const people={},render=Function('pen','$','canvas','fg','badge',draw+';return re
  pen,id=>id==='people'?people:{checked:id!=='trail'},{},'green',()=>badges++)
 render([ghost])
 assert.equal(people.textContent,'0')
-render([{...person,mask:undefined},ghost])
+render([person,ghost])
 assert.equal(people.textContent,'1')
 assert.equal(dashed,2)
 assert.equal(badges,1)

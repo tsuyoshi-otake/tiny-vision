@@ -20,9 +20,12 @@ def overlap(a, b):
     return area / (w*h + s*t - area or 1)
 
 
-def verify(row, truth):
+def verify(row, truth, *, boxes_only=False):
     assert row['key'] == truth['key'] and row['n'] == len(truth['gt'])
-    assert 0 <= row['inter'] <= row['union'] <= truth['width'] * truth['height']
+    if boxes_only:
+        assert not {'inter', 'union', 'oracle'}.intersection(row)
+    else:
+        assert 0 <= row['inter'] <= row['union'] <= truth['width'] * truth['height']
     hits, fp, ignored = set(), 0, 0
     last = float('inf')
     for box in row['boxes']:

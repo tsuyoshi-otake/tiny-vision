@@ -1,14 +1,22 @@
-// Use the same endpoint as the ONNX benchmark: one full-size foreground mask.
+// Default v13 timing ends at detected boxes. Use --boxes v12 v13 for a
+// like-for-like comparison. Earlier models keep their original full-screen
+// foreground mask benchmark unless --boxes is selected.
 const fs = require('node:fs'), assert = require('node:assert/strict')
 const dat = process.env.RGBA || '/tmp/t8/rgba'
 const text = file => fs.readFileSync(file, 'utf8')
-const records = JSON.parse(text((process.env.TEACH || '/tmp/teach') + '/eval/val8.json'))
-const tags=process.argv.slice(2),load=require('../eval/model.cjs')
-for (const tag of tags.length?tags:['v12']) {
+const base = (process.env.TEACH || '/tmp/teach') + '/eval/'
+const records = JSON.parse(text(base+'val8.json'))
+const args=process.argv.slice(2),load=require('../eval/model.cjs')
+const tags=args.filter(tag=>tag!=='--boxes')
+for (const tag of tags.length?tags:['v13']) {
   const sample = JSON.parse(text('results/' + tag + '-val8.json')).rows
-  const net = load(tag), {options} = load.preset(tag)
+  const net = load(tag), {source,options} = load.preset(tag)
+  const boxesOnly=source==='v13'||args.includes('--boxes')
+  const runOptions=source==='v13'?options:{...options,masks:!boxesOnly}
   function infer(p,w,h) {
-    const boxes = net.run(p,w,h,{...options,masks:true}), mask = new Uint8Array(w*h)
+    const boxes = net.run(p,w,h,runOptions)
+    if(boxesOnly)return {boxes}
+    const mask = new Uint8Array(w*h)
     for(const b of boxes) {
       const y1 = Math.max(0,Math.ceil(b.y-.5)), x1 = Math.max(0,Math.ceil(b.x-.5))
       for(let y=y1; y<Math.min(h,b.y+b.h-.5); y++) {
@@ -28,7 +36,11 @@ for (const tag of tags.length?tags:['v12']) {
     rows.push({key:r.key, ms:performance.now()-t})
     assert.equal(sample[i].key,r.key)
     assert.deepEqual(boxes.map(b=>[b.x,b.y,b.w,b.h,b.score]),sample[i].boxes)
-    const gt=fs.readFileSync((process.env.TEACH||'/tmp/teach')+'/eval/'+r.key+'.raw')
+    if(boxesOnly) {
+      assert.ok(boxes.every(b=>!('mask' in b)))
+      continue
+    }
+    const gt=fs.readFileSync(base+r.key+'.raw')
     let inter=0,union=0
     for (let k=0;k<mask.length;k++) if (gt[k]!==255) {
       inter += +(gt[k] && mask[k] || 0)
@@ -39,6 +51,8 @@ for (const tag of tags.length?tags:['v12']) {
   const times=rows.map(x=>x.ms).sort((a,b)=>a-b)
   const pct=q=>{const z=(times.length-1)*q,i=Math.floor(z);return times[i]+(times[i+1]-times[i])*(z-i)}
   const metrics={tag,images:rows.length,warmup:3,median_ms:pct(.5),p95_ms:pct(.95),node:process.version,simd:!!net.person.net.wasm}
-  fs.writeFileSync('results/'+tag+'-full-v11.json',JSON.stringify({metrics,rows}))
+  metrics.endpoint=boxesOnly?'boxes':'foreground-mask'
+  const suffix=boxesOnly?'-boxes-v13.json':'-full-v11.json'
+  fs.writeFileSync('results/'+tag+suffix,JSON.stringify({metrics,rows}))
   console.log(metrics)
 }

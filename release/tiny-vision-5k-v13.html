@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v12 | 3,545 B</title>
+<title>tiny-vision 5K v13 | 3,045 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -48,10 +48,10 @@ output{font:700 15px var(--mono);color:var(--green)}
 h3{font-size:14px;color:var(--ink);margin-bottom:6px}
 details p{color:var(--muted);margin:12px 0;line-height:1.8}
 #error:not(:empty){padding:14px;background:#fff5d0;color:#752900}
-details{margin:18px 0}summary{font-weight:600;cursor:pointer}.stack{display:grid;grid-template-columns:1fr 1fr;margin:15px 0}.stack span{padding:11px;background:#155546;color:white;font-weight:bold}.stack span:last-child{background:#d5eed9;color:#1a594a}
+details{margin:18px 0}summary{font-weight:600;cursor:pointer}
 footer{padding:10px 0 30px;font-size:12px;color:var(--muted)}
-@media(max-width:1000px){.panel{display:block}aside{margin-top:12px}.tog{display:grid;grid-template-columns:repeat(3,1fr);gap:0 30px}#gallery{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:670px){.wrap{width:94%}.bar{height:58px}.brand{font-size:21px}.local{font-size:10px}.heading{flex-wrap:wrap;margin:13px 0}.actions button{font-size:12px;padding:7px 11px}.actions{gap:14px}.foot,.viewbar{gap:11px;padding:10px 12px;font-size:12px}.viewbar{font-size:10px}.foot strong{font-size:15px}#speed{font-size:11px}#gallery{gap:5px}#gallery button div{padding:3px 0;display:block;font-size:11px}#gallery small{display:block;text-align:center;margin-top:4px}.explain{grid-template-columns:1fr;gap:18px}.section-title span{display:none}aside{padding:14px}#bytes{padding:6px}.tog{font-size:13px;gap:0 10px;grid-template-columns:1fr}.tog input{margin-right:0}.stack{font-size:11px}h1{font-size:19px}.tog small{display:none}}
+@media(max-width:1000px){.panel{display:block}aside{margin-top:12px}.tog{display:grid;grid-template-columns:repeat(2,1fr);gap:0 30px}#gallery{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:670px){.wrap{width:94%}.bar{height:58px}.brand{font-size:21px}.local{font-size:10px}.heading{flex-wrap:wrap;margin:13px 0}.actions button{font-size:12px;padding:7px 11px}.actions{gap:14px}.foot,.viewbar{gap:11px;padding:10px 12px;font-size:12px}.viewbar{font-size:10px}.foot strong{font-size:15px}#speed{font-size:11px}#gallery{gap:5px}#gallery button div{padding:3px 0;display:block;font-size:11px}#gallery small{display:block;text-align:center;margin-top:4px}.explain{grid-template-columns:1fr;gap:18px}.section-title span{display:none}aside{padding:14px}#bytes{padding:6px}.tog{font-size:13px;gap:0 10px;grid-template-columns:1fr}.tog input{margin-right:0}h1{font-size:19px}.tog small{display:none}}
 
 .version{padding:2px 6px;border-radius:4px;color:#005340;background:#daefdd;font:700 12px var(--mono);letter-spacing:.5px}
 #strict,#restore{background:#ebf3ee;border:0;color:#155f50;font-size:12px;padding:7px;border-radius:6px}#hint{color:#5a6a64;font-size:12px;line-height:1.5;margin:8px 0 0}#strict:disabled,#restore:disabled{opacity:.45}
@@ -94,7 +94,7 @@ body.expanded{overflow:hidden}
 #credit a{display:inline-block}
 </style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v12</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">3,545 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v13</b></div><span class="local">研究用・端末内で実行</span><button id="bytes">3,045 B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -109,7 +109,6 @@ body.expanded{overflow:hidden}
 <aside>
 <h2>表示する結果</h2>
 <div class="tog"><label>人物検出<input id="person" type="checkbox" checked></label>
-<label>人物マスク<input id="mask" type="checkbox" checked></label>
 <label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label>
 <div class="coverage">
 <label>見逃しを減らす追加検出<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
@@ -127,14 +126,13 @@ body.expanded{overflow:hidden}
 <div id="selection"><div class="section-title"><h2>渋谷スクランブル交差点</h2><span>サンプルを切り替える</span></div>
 <div id="gallery"></div></div>
 <div class="explain">
-<div><h3>緑の枠とマスク</h3><p>検出した人を枠で囲み、枠内を32×64点に分けて推定した人物の輪郭を重ねます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。</p></div>
-<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠とマスクの位置を補正します。一時的に見失った人の推定位置を最長0.2秒間、点線で示します。点線の枠は人数に含めません。一時停止すると、その場面を再検出します。</p></div>
+<div><h3>緑の枠と人数</h3><p>実線の枠で囲んだ人を数えます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。動画で一時的に見失った人の推定位置は、最長0.2秒間だけ点線で示します。点線の枠は人数に含めません。</p></div>
+<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠の位置を補正します。一時停止すると、その場面を再検出します。</p></div>
 </div>
 </section>
 <div id="error" role="alert"></div>
-<details><summary>v12の重みの内訳</summary>
-<div class="stack"><span>人物検出 <b id="detectorBytes"></b> B</span><span>マスク 500 B</span></div>
-<p>人物検出とマスクの重み・判定設定を合わせて3,545 Bです。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
+<details><summary>v13のモデル容量</summary>
+<p>人物検出の重みと判定設定は合わせて <b id="detectorBytes">3,045</b> B です。追跡には位置と速度を使うため、追加の重みは必要ありません。</p>
 <p>推論コード、実行時メモリ、画像や動画は容量に含めていません。</p>
 <p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
@@ -229,7 +227,7 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
  }
  return {U,V,m,s}
 }
-const tileCode='AGFzbQEAAAABDAFgCH9/f39/f39/AAMCAQAFAwEAAQcRAgZtZW1vcnkCAARsaW5lAAAKpwUBpAUCBH8VewNAIAT9AAQAIREgBP0ABBAhEiAE/QAEICETIAT9AAQwIRQgBP0ABAAhFSAE/QAEECEWIAT9AAQgIRcgBP0ABDAhGCAE/QAEACEZIAT9AAQQIRogBP0ABCAhGyAE/QAEMCEcIAT9AAQAIR0gBP0ABBAhHiAE/QAEICEfIAT9AAQwISAgAyEKIAAhCEEDIQsDQCAIIQkDQCAK/QAEACENIAr9AAQQIQ4gCv0ABCAhDyAK/QAEMCEQIAkgBUEAbGr9CQIAIQwgESAMIA395gH95AEhESASIAwgDv3mAf3kASESIBMgDCAP/eYB/eQBIRMgFCAMIBD95gH95AEhFCAJIAVBAWxq/QkCACEMIBUgDCAN/eYB/eQBIRUgFiAMIA795gH95AEhFiAXIAwgD/3mAf3kASEXIBggDCAQ/eYB/eQBIRggCSAFQQJsav0JAgAhDCAZIAwgDf3mAf3kASEZIBogDCAO/eYB/eQBIRogGyAMIA/95gH95AEhGyAcIAwgEP3mAf3kASEcIAkgBUEDbGr9CQIAIQwgHSAMIA395gH95AEhHSAeIAwgDv3mAf3kASEeIB8gDCAP/eYB/eQBIR8gICAMIBD95gH95AEhICAKQcAAaiEKIAlBBGohCSAJIAggBSAHbGpJDQALIAggBmohCCALQQFrIgsNAAsgASAR/QsEACABIBL9CwQQIAEgE/0LBCAgASAU/QsEMCABIBX9CwRAIAEgFv0LBFAgASAX/QsEYCABIBj9CwRwIAEgGf0LBIABIAEgGv0LBJABIAEgG/0LBKABIAEgHP0LBLABIAEgHf0LBMABIAEgHv0LBNABIAEgH/0LBOABIAEgIP0LBPABIAAgBUEEbGohACABQYACaiEBIAEgAkkNAAsL'
+const tileCode='AGFzbQEAAAABDAFgCH9/f39/f39/AAMCAQAFAwEAAQcRAgZtZW1vcnkCAARsaW5lAAAKkwMBkAMCBH8NewNAIAT9AAQAIREgBP0ABBAhEiAE/QAEICETIAT9AAQwIRQgBP0ABAAhFSAE/QAEECEWIAT9AAQgIRcgBP0ABDAhGCADIQogACEIQQMhCwNAIAghCQNAIAr9AAQAIQ0gCv0ABBAhDiAK/QAEICEPIAr9AAQwIRAgCSAFQQBsav0JAgAhDCARIAwgDf3mAf3kASERIBIgDCAO/eYB/eQBIRIgEyAMIA/95gH95AEhEyAUIAwgEP3mAf3kASEUIAkgBUEBbGr9CQIAIQwgFSAMIA395gH95AEhFSAWIAwgDv3mAf3kASEWIBcgDCAP/eYB/eQBIRcgGCAMIBD95gH95AEhGCAKQcAAaiEKIAlBBGohCSAJIAggBSAHbGpJDQALIAggBmohCCALQQFrIgsNAAsgASAR/QsEACABIBL9CwQQIAEgE/0LBCAgASAU/QsEMCABIBX9CwRAIAEgFv0LBFAgASAX/QsEYCABIBj9CwRwIAAgBUECbGohACABQYABaiEBIAEgAkkNAAsL'
 // Half of each set of filters is stored. The second half is its reflected image.
 const shifts=[44,44,44,44,44,44,44,44,137,115,142,124,94,128,90]
 const divisors=[37,37,37,37,37,37,37,37,42,64,54,45,60,64,81]
@@ -312,7 +310,13 @@ class GridNet {
      a[dst+(y*u+x)*16+j]=s
     }
    }
-   for(let i=dst,end=i+u*v*16;i<end;i++)a[i]=a[i]/(1+Math.exp(-a[i]))
+   // Every output grid cell has 16 channels. Run adjacent activations
+   // independently without changing the Float32 rounding point.
+   for(let i=dst,end=i+u*v*16;i<end;i+=2){
+    const x=a[i],y=a[i+1]
+    const ex=Math.exp(-x),ey=Math.exp(-y)
+    a[i]=x/(1+ex);a[i+1]=y/(1+ey)
+   }
    let b=src;src=dst;dst=b;W=u;H=v
   }
   const out=new Float32Array(W*H*5)
@@ -581,7 +585,7 @@ function patchDescriptor(p,W,H,b){
  return a
 }
 // Input bytes: 120 for existing first stage, 112 signed 4-bit pairs,
-// 3 little-endian halfs (scale, gain, intercept), threshold+128 and strength.
+// 3 little-endian halfs (scale, gain, intercept), threshold+128 and one unused byte.
 function patchVector(p,w,h,d){
  const a=patchDescriptor(p,w,h,d),v=new Float32Array(224)
  let k=0
@@ -616,7 +620,6 @@ class PatchHead extends PostHead {
   this.scale=half(off+112)
   this.gain=half(off+114)
   this.intercept=half(off+116)
-  this.strength=bytes[off+119]/100
  }
  score(p,w,h,d,q){
   const x=patchVector(p,w,h,d)
@@ -634,55 +637,10 @@ class PatchHead extends PostHead {
   return out.sort((a,b)=>b.score-a.score)
  }
 }
-// Refine only the horizontal extent of each accepted detection.
-// The mask and post head always see the original unpadded box.
-function refineX(box,raw){
- let x=0,w=0,sum=0
- for(const b of raw){
-   const overlap=iou(box,b)
-   if(overlap<=.6)continue
-   const v=overlap*Math.exp(2*b.score)
-   x+=v*b.x;w+=v*b.w;sum+=v
- }
- if(sum===0)return box
- w/=sum
- return {...box,x:x/sum,w,pad:box.pad?w/32:0}
-}
-// Mean absolute unsmoothed logit in the uncertain part of the learned shape
-// prior. Evaluate just these pixels with the existing mask weights.
-function contourEvidence(mask,rgba,w,h,box) {
- const p=new Uint8Array(8192)
- for(let i=0;i<2048;i++){
-   const x=Math.max(0,Math.min(w-1,Math.floor(box.x+(i%32+.5)*box.w/32)))
-   const y=Math.max(0,Math.min(h-1,Math.floor(box.y+((i>>5)+.5)*box.h/64)))
-   const j=(y*w+x)*4
-   p[i*4]=rgba[j];p[i*4+1]=rgba[j+1];p[i*4+2]=rgba[j+2]
- }
- const X=mask.scoreFeatures(p,true)
- let count=0,sum=0
- for(let i=0;i<2048;i++){
-   if(Math.abs(mask.P[i])>=1)continue
-   count++;sum+=Math.abs(mask.logit(X,i))
- }
- return sum/count
-}
-function contourRank(mask,rgba,w,h,candidates,limit=.7,strength=.8,raw){
- const out=[]
- for(const b of candidates){
-   if(b.score<limit-.5)continue
-   const evidence=contourEvidence(mask,rgba,w,h,b)
-   const score=b.score+Math.max(-.5,Math.min(.5,strength*Math.log(Math.max(1e-10,evidence)/72)))
-   if(score>=limit){
-     const {pad,...a}=raw?refineX(b,raw):b
-     out.push({...a,x:a.x-pad,w:a.w+2*pad,score})
-   }
- }
- return out.sort((a,b)=>b.score-a.score)
-}
-// Use in the scope of cluster(), iou(), appearance() and contourEvidence().
+// Use in the scope of cluster(), iou() and appearance().
 // No weight changes. A slow and a fast option share the same geometry.
 function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
- const head=net.head,mask=net.mask,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
+ const head=net.head,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const scored=[]
  for(let d of cluster(sorted,W,H)){
    let q=0
@@ -692,10 +650,7 @@ function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
    }
    q/=fast?1:3
    const extra=.5*(Math.max(0,.4-d.cy/H)+Math.max(0,.3-d.h/H))
-   let score=q+.7-head.threshold+extra
-   if(score<limit-.5)continue
-   const e=contourEvidence(mask,p,W,H,d)
-   score+=Math.max(-.5,Math.min(.5,net.strength*Math.log(Math.max(1e-10,e)/72)))
+   const score=q+.7-head.threshold+extra
    if(score<limit)continue
    let x=0,y=0,w=0,h=0,sum=0
    for(let b of sorted){
@@ -883,7 +838,7 @@ function zoomPeople(net,p,w,h,normal,base,cfg,scans){
 
 // Mirror the edge into a small margin so anchors can straddle the frame.
 // Only return the visible intersection. The reflected pixels never enter
-// the mask or tracker, and duplicate reflections are suppressed below.
+// the tracker, and duplicate reflections are suppressed below.
 function borderView(net,p,w,h,cfg){
  const [scale,side,top,bottom,anchor]=cfg,factor=scale/100
  const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)
@@ -1144,7 +1099,7 @@ function cells(z,U,s,ox=0,oy=0,stretch=1) {
  return a
 }
 class BodyDetector{
- constructor(bytes,mask){
+ constructor(bytes){
   const {raw,length}=expandDetector(bytes)
   if(bytes.length>2570)throw Error('Model exceeds size limit')
   this.net=new GridNet(raw)
@@ -1158,8 +1113,6 @@ class BodyDetector{
    if(this.mix[0]<2||this.mix[0]>4||this.mix[1]<1||this.mix[1]>100)throw Error('Invalid grid parameters')
   }
   this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
-  this.mask=mask
-  this.strength=this.head.strength
  }
  raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
   const raw=[]
@@ -1197,204 +1150,6 @@ class BodyDetector{
   const raw=this.raw(p,w,h,minH,1.18,true,phase,f)
   return voteRank(this,raw,p,w,h,limit)
  }
-}
-
-// Spatial prior and pixel classifier packed into 66 independently chosen byte seeds.
-class HumanMask {
-  constructor(bytes){
-    if(bytes.length===500){
-      // Minimum crop width as a percentage of height, then vertical calibration.
-      this.crop=bytes[496]/100
-      if(!(this.crop>0))throw Error('Invalid mask crop')
-      this.curve=Uint8Array.from(bytes.subarray(497))
-      bytes=bytes.subarray(0,496)
-    }
-    if(bytes.length!==66&&bytes.length!==496)throw Error('Expected 496 or 66 mask bytes')
-    const a=[]
-    for(let j=0;j<66;j++)for(let k=11;k<(j<32?14:13);k++)
-      a.push(Number(BigInt.asIntN(64,BigInt(bytes[j])**BigInt(k))>>57n))
-    this.W=a.slice(96)
-    if(bytes.length===496){
-      const expand=z=>[11,12].map(k=>Number(BigInt.asIntN(64,BigInt(z)**BigInt(k))>>57n))
-      const units=Array.from(bytes.slice(66,474),expand).flat()
-      this.hidden=Float32Array.from(units,(v,i)=>v/bytes[474+Math.floor(i/68)])
-      const scale=new DataView(bytes.buffer,bytes.byteOffset).getFloat32(492,true)
-      this.out=Float32Array.from(Array.from(bytes.slice(486,492),expand).flat(),v=>v*scale)
-    }
-    this.P=Float32Array.from({length:2048},(_,i)=>{
-      const x=Math.max(0,Math.min(5,(Math.min(i%32,31-i%32)+.5)*6/16-.5))
-      const y=Math.max(0,Math.min(15,((i>>5)+.5)/4-.5))
-      const u=x|0,v=y|0,dx=x-u,dy=y-v
-      const row=j=>a[j*6+u]*(1-dx)+a[j*6+Math.min(u+1,5)]*dx
-      return (row(v)*(1-dy)+row(Math.min(15,v+1))*dy)/14
-    })
-  }
-  // During reranking only the uncertain strip is scored. Keep full-image
-  // distances and colour histograms, but skip unused feature projections.
-  features(p,contour=false,X=new Float32Array(2048*68)){
-    const n=2048,P=this.P
-    const diff=(i,j)=>Math.abs(p[4*i]-p[4*j])+Math.abs(p[4*i+1]-p[4*j+1])+Math.abs(p[4*i+2]-p[4*j+2])
-    const L=new Float32Array(n),U=new Float32Array(n)
-    for(let i=0;i<n;i++){
-      const x=i%32,y=i>>5,z=i*68,r=p[i*4],g=p[i*4+1],b=p[i*4+2]
-      const gray=(r+g+b)/765,sat=(Math.max(r,g,b)-Math.min(r,g,b))/128
-      const l=L[i]=x?diff(i,i-1):0,u=U[i]=y?diff(i,i-32):0
-      if(contour&&Math.abs(P[i])>=1)continue
-      X[z]=1;X[z+1]=P[i];X[z+2]=Math.abs(x-15.5)/16;X[z+3]=y/64
-      X[z+4]=gray;X[z+5]=sat;X[z+6]=(r-g)/100;X[z+7]=(b-g)/100
-      X[z+8]=gray*P[i];X[z+9]=sat*P[i];X[z+10]=l/300;X[z+11]=u/300
-      X[z+12]=l*P[i]/300;X[z+13]=u*P[i]/300;X[z+14]=+(y<12);X[z+15]=+(y>=40)
-    }
-    // Horizontal intervening contours, similar-color references and boundary evidence.
-    for(let y=0;y<64;y++)for(let step of [1,-1]){
-      const from=32*y+(step<0?31:0)
-      let hi=0,total=0
-      for(let k=0;k<32;k++){
-        const j=from+k*step,z=j*68+16+(k<16?0:6),d=k?L[step>0?j:j+1]:0
-        hi=Math.max(hi,d);total+=d
-        if(contour&&Math.abs(P[j])>=1)continue
-        let ds=1000
-        for(let s=0;s<4;s++)ds=Math.min(ds,diff(j,from+step*s))
-        X[z]=hi/300;X[z+1]=total/600;X[z+2]=ds/300
-        X[z+3]=Math.exp(-ds/50);X[z+4]=Math.exp(-hi/90)
-        X[z+5]=P[j]*Math.exp(-ds/60)
-      }
-      hi=total=0
-      for(let k=15;k>=0;k--){
-        let j=from+k*step,z=j*68+28,d=k<15?L[step>0?j+1:j]:0
-        hi=Math.max(hi,d);total+=d
-        if(contour&&Math.abs(P[j])>=1)continue
-        let ds=1000
-        for(let s=12;s<20;s++)ds=Math.min(ds,diff(j,from+step*s))
-        X[z]=hi/300;X[z+1]=total/600;X[z+2]=ds/300;X[z+3]=Math.exp(-ds/50)
-      }
-    }
-    // For each edge cost, propagate both seed pairs in the same raster sweep.
-    const A=new Float32Array(n),B=new Float32Array(n),C=new Float32Array(n),D=new Float32Array(n)
-    for(let k=0;k<2;k++){
-      for(let i=0;i<n;i++){
-        const x=Math.abs(i%32-15.5)
-        A[i]=x>13?0:1e5; B[i]=x<3?0:1e5
-        C[i]=P[i]<-1.5?0:1e5; D[i]=P[i]>1.5?0:1e5
-      }
-      for(let t=0;t<4;t++){
-        const d=t%2===0?1:-1
-        for(let i=d>0?0:n-1;i>=0&&i<n;i+=d){
-          if((d>0?i%32:31-i%32)>0){
-            const j=i-d,v=L[d>0?i:j],w=k===0?v+2:Math.min(128,(v*v)/90+1)
-            A[i]=Math.min(A[i],A[j]+w);B[i]=Math.min(B[i],B[j]+w)
-            C[i]=Math.min(C[i],C[j]+w);D[i]=Math.min(D[i],D[j]+w)
-          }
-          const j=i-32*d
-          if(j>=0&&j<n){
-            const v=U[d>0?i:j],w=k===0?v+2:Math.min(128,(v*v)/90+1)
-            A[i]=Math.min(A[i],A[j]+w);B[i]=Math.min(B[i],B[j]+w)
-            C[i]=Math.min(C[i],C[j]+w);D[i]=Math.min(D[i],D[j]+w)
-          }
-        }
-      }
-      for(let i=0;i<n;i++){
-        if(contour&&Math.abs(P[i])>=1)continue
-        const z=i*68+32+k*4
-        X[z]=Math.log1p(A[i]/80);X[z+1]=Math.log1p(B[i]/80)
-        X[z+2]=(A[i]-B[i])/(A[i]+B[i]+30)
-        X[z+3]=Math.exp(-A[i]/120)-Math.exp(-B[i]/120)
-        X[z+8]=Math.log1p(C[i]/80);X[z+9]=Math.log1p(D[i]/80)
-        X[z+10]=(C[i]-D[i])/(C[i]+D[i]+30)
-        X[z+11]=Math.exp(-C[i]/120)-Math.exp(-D[i]/120)
-      }
-    }
-    // Sample foreground and background colors from the learned prior.
-    const key=new Int32Array(n),F=new Float32Array(16384),G=new Float32Array(16384)
-    for(let k=0;k<5;k++){
-      const shift=[6,5,4,5,4][k],local=k>2,size=1<<(8-shift)
-      const bins=size**3
-      const count=bins*(local?4:1)
-      if(k){F.fill(0,0,count);G.fill(0,0,count)}
-      for(let i=0;i<n;i++){
-        const j=key[i]=((p[4*i]>>shift)*size+(p[4*i+1]>>shift))*size+(p[4*i+2]>>shift)+(local?(i>>9)*bins:0)
-        if(P[i]>0)F[j]+=Math.min(1,P[i]/2);else G[j]+=Math.min(1,-P[i]/2)
-      }
-      for(let i=0;i<n;i++){
-        if(contour&&Math.abs(P[i])>=1)continue
-        const z=i*68+48+k*4,j=key[i],a=F[j],b=G[j]
-        X[z]=Math.log1p(a);X[z+1]=Math.log1p(b)
-        X[z+2]=(a-b)/(a+b+3);X[z+3]=(a-b)/(a+b+3)*P[i]
-      }
-    }
-    return X
-  }
-  // Only reuse the feature map for synchronous internal scoring. The public
-  // features() method still returns an independent array on each call.
-  scoreFeatures(p,contour){
-    this.work??=new Float32Array(2048*68)
-    return this.features(p,contour,this.work)
-  }
-  // Accumulate four rows alongside each other in the original summation order.
-  logit(X,i){
-    let s=0
-    const base=i*68,W=this.hidden
-    for(let j=0;j<68;j++)s+=this.W[j]*X[base+j]
-    if(W)for(let k=0;k<12;k+=4){
-      let a=0,b=0,c=0,d=0
-      for(let j=0,q=k*68;j<68;j++,q++){
-        const v=X[base+j]
-        a+=W[q]*v;b+=W[q+68]*v;c+=W[q+136]*v;d+=W[q+204]*v
-      }
-      s+=this.out[k]*Math.tanh(a);s+=this.out[k+1]*Math.tanh(b)
-      s+=this.out[k+2]*Math.tanh(c);s+=this.out[k+3]*Math.tanh(d)
-    }
-    return s
-  }
-  predict(rgba,w,h,box){
-    const width=Math.max(box.w,(this.crop||0)*box.h)
-    const left=box.x+(box.w-width)/2
-    const p=new Uint8Array(8192),n=2048
-    for(let i=0;i<n;i++){
-      const x=Math.max(0,Math.min(w-1,Math.floor(left+(i%32+.5)*width/32)))
-      const y=Math.max(0,Math.min(h-1,Math.floor(box.y+((i>>5)+.5)*box.h/64)))
-      const j=(y*w+x)*4
-      p[i*4]=rgba[j];p[i*4+1]=rgba[j+1];p[i*4+2]=rgba[j+2]
-    }
-    const X=this.scoreFeatures(p,false),A=new Float32Array(n),result=new Uint8Array(n)
-    for(let i=0;i<n;i++)A[i]=this.logit(X,i)
-    // Two color-aware message passes favor neighboring pixels across weak edges.
-    let r=A.slice(),b=new Float32Array(n)
-    for(let t=0;t<2;t++){
-      for(let i=0;i<n;i++){
-        let v=0,m=0
-        const x=i%32,y=i>>5
-        const lo=Math.max(-2,-x),hi=Math.min(2,31-x)
-        for(let dy=Math.max(-2,-y);dy<=Math.min(2,63-y);dy++)for(let dx=lo;dx<=hi;dx++){
-          if(!dy&&!dx)continue
-          const j=i+dy*32+dx
-          const e=Math.abs(p[4*i]-p[4*j])+Math.abs(p[4*i+1]-p[4*j+1])+Math.abs(p[4*i+2]-p[4*j+2])
-          const w=1/(1+(e/65)**2)/(dy*dy+dx*dx)
-          v+=w*r[j]/(40+Math.abs(r[j]))
-          m+=w
-        }
-        b[i]=A[i]+190*v/(m+2)
-      }
-      const tmp=r;r=b;b=tmp
-    }
-    if(!this.curve){
-      for(let i=0;i<n;i++)result[i]=+(r[i]>-20)
-      return result
-    }
-    // The learned silhouette expects some background on both sides.
-    // Resample the continuous scores back to the detection box before
-    // thresholding. The returned mask and the tracker keep the original box.
-    const [bias,slope,curvature]=this.curve
-    for(let y=0;y<64;y++){
-      const t=(y+.5)/32-1,offset=bias-slope*t-curvature*t*t
-      for(let x=0;x<32;x++){
-        const u=Math.max(0,Math.min(31,15.5+(x-15.5)*box.w/width)),i=Math.floor(u),frac=u-i
-        const k=y*32+i
-        result[y*32+x]=+(r[k]*(1-frac)+r[y*32+Math.min(31,i+1)]*frac+offset>0)
-      }
-    }
-    return result
-  }
 }
 
 class Tracker {
@@ -1457,13 +1212,12 @@ class Tracker {
   }
 }
 
-// v12: the person detector (including grid settings), then 496 mask weights
-// and four mask settings. All coordinates use the top-left pixel origin.
+// v13 contains the person detector and its grid and scoring settings.
+// Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.length!==3545)throw Error('Invalid TinyVision weights')
-  this.mask=new HumanMask(bytes.subarray(-500))
-  this.coverage=bytes.subarray(2260,-500)
+  if(!(bytes instanceof Uint8Array)||bytes.length!==3045)throw Error('Invalid TinyVision weights')
+  this.coverage=bytes.subarray(2260)
   const c=this.coverage
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
   if(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41])throw Error('Invalid context settings')
@@ -1479,22 +1233,21 @@ class TinyVision{
   if(config[0]<50||config[1]<50||!config[3]||config[3]>100||config[24]>120||
      config.subarray(4,10).some((lo,i)=>lo+256*config[i+10]<80))
    throw Error('Invalid detail settings')
-  this.person=new BodyDetector(bytes.subarray(0,2260),this.mask)
+  this.person=new BodyDetector(bytes.subarray(0,2260))
   this.tracker=new Tracker()
  }
  reset(){this.tracker.reset()}
- run(p,w,h,{people=true,masks=true,threshold=.7,minHeight=64,time=null,fast=false,extended=!fast}={}){
+ run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,extended=!fast}={}){
   if(p.length!==w*h*4||w<1||h<1||!(minHeight>=24))throw Error('Invalid input')
   const a=people?this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null):[]
-  if(masks)for(const b of a)b.mask=this.mask.predict(p,w,h,b)
   return time===null?a:this.tracker.update(a,time)
  }
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=TinyVision
 </script>
-<script>const bundle={"pages":false,"model":"QTEYEQoMHEuYJGy7QefmKxBmzdAmFLvamEnS65bT7GKWYNvEo3CKYm/D7AMhMxLd4S4ALJLrxZHlv4a5aBR33HVaOhuGNZIa9hfZgJnR4JfwC9LlBxVT8RgrV14r4Gm4DGwqmoUIhjBTldhuh+ofPC9gXeUP/bV+S500jTKQNUivljMmXUt9fU9AAUEg6nQ20OgMyWxoz15GJm7LFPzFus7yrMque5pqdJSvIGWDJREBKhNOT/JFAnFz501Y6R5KfCmQ1CeRM0OLaYDXJy38UgHf68gXLU5PE2cb1vctH+4L1fcjCsuITODwcXxVistJO6ZM0xFjspqWoU8i1BQq6iP6aiMuNu/hC2BNSO3AlmiS01Sa2lH40/DL1WDJt0no1zQLjr29i6JpAI47uPrnHicvL/oKKcWpmMyEK4S3UlbKQxW7TEmdckhJNTroq6PeCZOKvy6ezaV5uVNOKDJo5hYeASVPOPLxQlKZcCfCqn43o0uauTr7FpCFAQkAuaWgp+Gx95l7ynTBAhie9GIoVcnIhlRlzzTXQ5+7Fzxy+vXIg3N7PSCDI94JIq+co8+mQVd91vfc5xq/qpq7IzoKKys2Mygq+auu8c1KoI2XzV3RCMHk0KGEW1dL2skvjJgeF2082Z2Zpr8aPngk14n7xO38R88CxOH7cTn4d7fW/6qLXceTfiXqe0UBktR4r+xWrTw2+q0xuSv5kuS0l83LlLHA5UuAYvEHzZuoOnjE1wdYavdlVMdqZJ+ndDq88zq3WCyUPljhr4FjaQVZm00x21bohFEOwdVIsMmntbM7PmlMOHL8di4Dg9dFGExZ56CXRbCxRuS/+fBup2iY4vKqJnn5iOe2m+stx5fdbb+baoTxv/ayyXOYV0WmlE1Qg1dSLAIv19iprh11wKqn/W5mqM6yQaBRs9RLsLy/EJjQe0r12cfxwK4oHHsW79d81w6kK9e6Si9ndltFIocu9Edkd0NBrenGJ53CXzMzGdSG/76raVy5qve8uXpePpAvfH98T39n8s7BnLvosJtMM8djCVZqYxUYe0m1KFjuM/Qkb4YLp9na/NwaOOC0o8StrHT897ZJZs2NflQ03HTKj360/OFZyK1E807NkwQZ7HVE90Qbp/ysoBLJ/IZHW47YuX2e7BroPWQizq6ub0WSWHfTeFRdBivjBSwwE5y+BLokzhOgt7bQbL6vurrGkLmKdbLCSJB66Gn7TxN6VM2/HvswYoBYPvvTyNdItEAosWIDnNtBg1J8+0Mu7MIOOHH6Bl64mjnW2w9V1AYuj05YgINKnMLqr/cErarEDoOkphFmBNmv9uHXJEqe3TVeWgD0r6GwRUMEjDTU3LOJSzF9ZjuDwDH6QV/66vJTdwfqtMWv9wRyIDAcuZKQzc614+BlCVZh3YGGQH7paP59VL47ZYq4gY2WkWIKTS6usDUQlO8P7qHxb2zLoEG7dlWs0533p5iOclRHhZYSdT2wqYjLmB+vhga9syP9LlxnwXgfLMzjmGV1XST8J4AxWcizqehRT5GwirKyaV94e17Ib8A5RJOXOfelKBC3RzvkAj04veV6dYbtmhQTwvID2tsJZzvjYTdGzW2yhsnMwWtji360obxOSoRkIULgIECB4C/wiF7kVO+po5s62QRHCiT8wrjGNFYcQgVY9Usu5p5hAzVNHQO/akERJGAVBKs/et8OeKjrwra2fx1EY3c9Gjg+mxAt8hZDGs4MUqeljfsGn4Fz97pVQDYzJDjKrGfY8nmYqj4SX3XM4+Tbe/QoSlqYVYuVlgv/MZA2hkjeAjxHPIP+M/2q6VF0FJhidnsuy4I+lLpAv+vG2pUxtqGAPHRVV9icVUGcXEgZXXteQHQ5uicU+Stt8AbtU6fyk0qbFzm7UQdZAAmXKl6S5diuWU3qsQzZKvOHF6HnDSKCaINX9fNlJgUYO/I9g1JWlEHagKKsxKRTgf/0XAkOKT28eWWVA78sb7zGD4Ol44xd3yZfzWVG5atJIv54kw8iV+egcQCqnqj3tsBCbJFzXcMnXKdp6jrBpSVRksunwJIyhBqovOdbwo+/lvGxUP5kISavc7xZjqykCI906s37gDU8mFJC/Ze0Df+Dr1Qmtttjzdt4qYzCo+PFJu1AFCr4DNzmCk0MTzyk71AvDXZDmUS3DlcLKCHOF4aHlAzAYp/jRPbP/eqMVaClrUSLwddJSBoCtYunUM8BXCg5H/i1R5XhVxPRYblvJDxM2oxtu6GbklvKENgWs4z/eZqpKq2qyycWM9Aog7YrKpC5nSnRuQQqJLRdLJ64CygAMzQt9rlELjK5Ty/5LqQvwLQKLyK3fSy1tDIvv7T9LRU53CzjM/osGa5qLMIrhiycsXUsxDAsLV6xnyuztSArPDZeLWa12CsIPAUsHLLmKEAqiyykLI0qxjJWKgo4GipKszMtXjTCLryt4S45OEcvazTOLM05SC9cNFEvSCkcLVexjA8TIDInBMDXjrEU0ff13zyEXuZVTjxDQJ4A+wD8j/8BH+4tQPz9zsDxVRPS4x/+EgWDT+7UgP9lMg/tdwf4EQzHUhYe/78v8QABAQDw8AEQDwABGiyvOi+9UBT8IB8DEv3/DzIb7v8KDyIAP+9xTzQvcrwzASMz5/8D6wAaAT4IENHx/vAPEf8PAP/xABAAZiwXv409DvESAB/hMRLxADEOAQH/APDfDuARsf3w6r/88QAPO1KIz8GiN5f45N/w4AEPAPEAEAAeEBARWC2prnu+MxAuHRIvDv0P8REQEgFAHTwfEfW47jIBj9OBBxPxgUN3QMVs35sXLSEQ0BARAfEfEOAwEgFBCCwOwGo98h8OE8/y7g/y9RAe4aAgWeENEEES3bD/7iD17jHzESITYCD4PhLN8rH29A4QJaDVBAHvIfAAEO8UQOIf4N8uDr784c8n0fAYASALQ38P3+8M39Ek8h3ntMJt07Tf0wFQNwM04x3TOf6wHg8P8MDtT0QmADx4v3soAihkULlQWB4t0ihEWkEoeBkZKIzIPDwjDz0pVTIiKjdQHjcjRDxLX3gCeFoZFCMZMjc3Dw4cPTIQKCQaAyAZZMge+kESFC1LZC0oMiMcABEPCv/0AO7eEwv44PAVAeKJFNdNCv/8EPX72iUKEhJLNjn8Ndq0DTDWIf5MBX8NEV2ePDJKPMAySizAZX0vwAAAAD/x9xT+/eb/DvkY0fac7ggR8YoezzkM/f4TAfb9Fg4HEQscf/oNwyIAL5U7/zXxKwzx8e81MfX63BboCxoZAwXP6+UYHxwW9uUF9gfjAR0a8hMG7h0eBDMLFfb6Du/RAwz6/dUXF+/d7bcJBe31MhwGx+n39P/gIA7x1+T33tYSIhT80wy6zu8QIH8jGvbp5vDqKDkN/s/yECEK8vj5Ae7+JCL8+wgnEtD9Jfw6AAYY60FBTO3qBfX9AADw5xQC+/j8Cfb4JxSf1uj07ysjy+jqBExf+wX67PT8B/zzIQYXBjwf5wUR9Mz8BA7bDiD41fEHAgHe9SbnBgkjDN0EHBoKH/nKDRse1uYDG9oUJDXh0RMM0wgaMQEC8BomHxk6BOrwJkcYIUYW6N8ILQf899be3wHvGBkJ1/H4DxMR5ijeBQgiMAUJF8rv4Pkx+hH7z/L7Jifv/vf2AyIN8d/tLQcVJfjtytIO2uD7GfLUCcrY4v3+Bvf6Lh8G9hIY9e8N9urH9fvY6PTdDgsj/cb2zOoIKPAE+/c3Fu7f+RYD9jT8zLbxE8jGBwY1MxPymfL/MxYcFeL66BoBDPbr7PIPOP3n8+HP9Qgg9vL/v8v3//gWCxEPCfzf+Pv5DtjuAPLu2O4M/ggDAOTc6tv99O/tE/UABAb13A///P379gB/SNflFw4IAG4i2K4ADAfUA/Tq2gIe9uQcJ/DWHB7s9hdeDPEeBerkIUUDJRwc6+oPRwAHKSr70CUj6QgeFvXQ+P3w+gADAOUhCwfu+QEBJBv+HB8ACfAeDgwHAvTy/SoeC/L/FAjyC26VhjwiknE68vQ2Or3ScsCkyDROfZzE9TJ+AAAAAAEB3AcZLjCgIDd4k/xunU3P+XJVclVyVXJVJPkk+ST5K/nX+df5GPkX+fyWzNwxfYg8nSjBVADI4PyIYJUo3/r1UrUdix2IiIg8leY814Ko9X0tAHk8MB7PiB+Ix8jC/NcghJVgAIgdrR4bPAAAZMEhhdGIMXnC132IiHpMx48A/CBXi9xSKc//H7UfgR3CPABon8rC1cgAx4g8pTyLjyB91+gjPsjc3IgeAM95ICBglB/IiynRUj5/PJ+dK5WI1x08jyh6en8As9xkHoEenQAAAFIAAI8y8I2Pz9d85uZVAGQe14id1/gA/B/4HQAbAIgAAAA8AB7gO9HReZ8oV9V6yPgAiHFtfR0ebc+0j4g8nRuIPM88PB/8nTzXAB8eHjwAADwAPDwAABsbHQAAABsAAAAbPAAbABsAAFX+49dgIjzXeX0gPOv8iNXoXWx5eFYoiB4bHh0dUgAfAMjgevH5/C4flAB9iDx9sx38AAAbfR0AHfwbAAAfAIgdiJ2I2az8I4hSnU6I/PwAPIt9pNfXi12P3IEAAIE8gQAeHksbz7NN3EwgMfyZHWSzyIi1HzwAfcg+HlKVeY/8Hp1gbTwbPOZ5fSzUAPc8YACdiIgg3AD8AFI8fc9gAGAAPAA8ADwAAB08KzMxJR41JDIiNjEZ/Vb9OpPKpkeAPzKHKEs=","scenes":[]};
+<script>const bundle={"pages":false,"model":"QTEYEQoMHEuYJGy7QefmKxBmzdAmFLvamEnS65bT7GKWYNvEo3CKYm/D7AMhMxLd4S4ALJLrxZHlv4a5aBR33HVaOhuGNZIa9hfZgJnR4JfwC9LlBxVT8RgrV14r4Gm4DGwqmoUIhjBTldhuh+ofPC9gXeUP/bV+S500jTKQNUivljMmXUt9fU9AAUEg6nQ20OgMyWxoz15GJm7LFPzFus7yrMque5pqdJSvIGWDJREBKhNOT/JFAnFz501Y6R5KfCmQ1CeRM0OLaYDXJy38UgHf68gXLU5PE2cb1vctH+4L1fcjCsuITODwcXxVistJO6ZM0xFjspqWoU8i1BQq6iP6aiMuNu/hC2BNSO3AlmiS01Sa2lH40/DL1WDJt0no1zQLjr29i6JpAI47uPrnHicvL/oKKcWpmMyEK4S3UlbKQxW7TEmdckhJNTroq6PeCZOKvy6ezaV5uVNOKDJo5hYeASVPOPLxQlKZcCfCqn43o0uauTr7FpCFAQkAuaWgp+Gx95l7ynTBAhie9GIoVcnIhlRlzzTXQ5+7Fzxy+vXIg3N7PSCDI94JIq+co8+mQVd91vfc5xq/qpq7IzoKKys2Mygq+auu8c1KoI2XzV3RCMHk0KGEW1dL2skvjJgeF2082Z2Zpr8aPngk14n7xO38R88CxOH7cTn4d7fW/6qLXceTfiXqe0UBktR4r+xWrTw2+q0xuSv5kuS0l83LlLHA5UuAYvEHzZuoOnjE1wdYavdlVMdqZJ+ndDq88zq3WCyUPljhr4FjaQVZm00x21bohFEOwdVIsMmntbM7PmlMOHL8di4Dg9dFGExZ56CXRbCxRuS/+fBup2iY4vKqJnn5iOe2m+stx5fdbb+baoTxv/ayyXOYV0WmlE1Qg1dSLAIv19iprh11wKqn/W5mqM6yQaBRs9RLsLy/EJjQe0r12cfxwK4oHHsW79d81w6kK9e6Si9ndltFIocu9Edkd0NBrenGJ53CXzMzGdSG/76raVy5qve8uXpePpAvfH98T39n8s7BnLvosJtMM8djCVZqYxUYe0m1KFjuM/Qkb4YLp9na/NwaOOC0o8StrHT897ZJZs2NflQ03HTKj360/OFZyK1E807NkwQZ7HVE90Qbp/ysoBLJ/IZHW47YuX2e7BroPWQizq6ub0WSWHfTeFRdBivjBSwwE5y+BLokzhOgt7bQbL6vurrGkLmKdbLCSJB66Gn7TxN6VM2/HvswYoBYPvvTyNdItEAosWIDnNtBg1J8+0Mu7MIOOHH6Bl64mjnW2w9V1AYuj05YgINKnMLqr/cErarEDoOkphFmBNmv9uHXJEqe3TVeWgD0r6GwRUMEjDTU3LOJSzF9ZjuDwDH6QV/66vJTdwfqtMWv9wRyIDAcuZKQzc614+BlCVZh3YGGQH7paP59VL47ZYq4gY2WkWIKTS6usDUQlO8P7qHxb2zLoEG7dlWs0533p5iOclRHhZYSdT2wqYjLmB+vhga9syP9LlxnwXgfLMzjmGV1XST8J4AxWcizqehRT5GwirKyaV94e17Ib8A5RJOXOfelKBC3RzvkAj04veV6dYbtmhQTwvID2tsJZzvjYTdGzW2yhsnMwWtji360obxOSoRkIULgIECB4C/wiF7kVO+po5s62QRHCiT8wrjGNFYcQgVY9Usu5p5hAzVNHQO/akERJGAVBKs/et8OeKjrwra2fx1EY3c9Gjg+mxAt8hZDGs4MUqeljfsGn4Fz97pVQDYzJDjKrGfY8nmYqj4SX3XM4+Tbe/QoSlqYVYuVlgv/MZA2hkjeAjxHPIP+M/2q6VF0FJhidnsuy4I+lLpAv+vG2pUxtqGAPHRVV9icVUGcXEgZXXteQHQ5uicU+Stt8AbtU6fyk0qbFzm7UQdZAAmXKl6S5diuWU3qsQzZKvOHF6HnDSKCaINX9fNlJgUYO/I9g1JWlEHagKKsxKRTgf/0XAkOKT28eWWVA78sb7zGD4Ol44xd3yZfzWVG5atJIv54kw8iV+egcQCqnqj3tsBCbJFzXcMnXKdp6jrBpSVRksunwJIyhBqovOdbwo+/lvGxUP5kISavc7xZjqykCI906s37gDU8mFJC/Ze0Df+Dr1Qmtttjzdt4qYzCo+PFJu1AFCr4DNzmCk0MTzyk71AvDXZDmUS3DlcLKCHOF4aHlAzAYp/jRPbP/eqMVaClrUSLwddJSBoCtYunUM8BXCg5H/i1R5XhVxPRYblvJDxM2oxtu6GbklvKENgWs4z/eZqpKq2qyycWM9Aog7YrKpC5nSnRuQQqJLRdLJ64CygAMzQt9rlELjK5Ty/5LqQvwLQKLyK3fSy1tDIvv7T9LRU53CzjM/osGa5qLMIrhiycsXUsxDAsLV6xnyuztSArPDZeLWa12CsIPAUsHLLmKEAqiyykLI0qxjJWKgo4GipKszMtXjTCLryt4S45OEcvazTOLM05SC9cNFEvSCkcLVexjA8TIDInBMDXjrEU0ff13zyEXuZVTjxDQJ4A+wD8j/8BH+4tQPz9zsDxVRPS4x/+EgWDT+7UgP9lMg/tdwf4EQzHUhYe/78v8QABAQDw8AEQDwABGiyvOi+9UBT8IB8DEv3/DzIb7v8KDyIAP+9xTzQvcrwzASMz5/8D6wAaAT4IENHx/vAPEf8PAP/xABAAZiwXv409DvESAB/hMRLxADEOAQH/APDfDuARsf3w6r/88QAPO1KIz8GiN5f45N/w4AEPAPEAEAAeEBARWC2prnu+MxAuHRIvDv0P8REQEgFAHTwfEfW47jIBj9OBBxPxgUN3QMVs35sXLSEQ0BARAfEfEOAwEgFBCCwOwGo98h8OE8/y7g/y9RAe4aAgWeENEEES3bD/7iD17jHzESITYCD4PhLN8rH29A4QJaDVBAHvIfAAEO8UQOIf4N8uDr784c8n0fAYASALQ38P3+8M39Ek8h3ntMJt07Tf0wFQNwM04x3TOf6wHg8P8MDtT0QmADx4v3soAihkULlQWB4t0ihEWkEoeBkZKIzIPDwjDz0pVTIiKjdQHjcjRDxLX3gCeFoZFCMZMjc3Dw4cPTIQKCQaAyAZZMge+kESFC1LZC0oMiMcABEPCv/0AO7eEwv44PAVAeKJFNdNCv/8EPX72iUKEhJLNjn8Ndq0DTDWIf5MBX8NEV2ePDJKPMAySizAZX0vwAAAAD/x9xT+/eb/DvkY0fac7ggR8YoezzkM/f4TAfb9Fg4HEQscf/oNwyIAL5U7/zXxKwzx8e81MfX63BboCxoZAwXP6+UYHxwW9uUF9gfjAR0a8hMG7h0eBDMLFfb6Du/RAwz6/dUXF+/d7bcJBe31MhwGx+n39P/gIA7x1+T33tYSIhT80wy6zu8QIH8jGvbp5vDqKDkN/s/yECEK8vj5Ae7+JCL8+wgnEtD9Jfw6AAYY60FBTO3qBfX9AADw5xQC+/j8Cfb4JxSf1uj07ysjy+jqBExf+wX67PT8B/zzIQYXBjwf5wUR9Mz8BA7bDiD41fEHAgHe9SbnBgkjDN0EHBoKH/nKDRse1uYDG9oUJDXh0RMM0wgaMQEC8BomHxk6BOrwJkcYIUYW6N8ILQf899be3wHvGBkJ1/H4DxMR5ijeBQgiMAUJF8rv4Pkx+hH7z/L7Jifv/vf2AyIN8d/tLQcVJfjtytIO2uD7GfLUCcrY4v3+Bvf6Lh8G9hIY9e8N9urH9fvY6PTdDgsj/cb2zOoIKPAE+/c3Fu7f+RYD9jT8zLbxE8jGBwY1MxPymfL/MxYcFeL66BoBDPbr7PIPOP3n8+HP9Qgg9vL/v8v3//gWCxEPCfzf+Pv5DtjuAPLu2O4M/ggDAOTc6tv99O/tE/UABAb13A///P379gB/SNflFw4IAG4i2K4ADAfUA/Tq2gIe9uQcJ/DWHB7s9hdeDPEeBerkIUUDJRwc6+oPRwAHKSr70CUj6QgeFvXQ+P3w+gADAOUhCwfu+QEBJBv+HB8ACfAeDgwHAvTy/SoeC/L/FAjyC26VhjwiknE68vQ2Or3ScsCkyDROfZzE9TJ+AAAAAAEB3AcZLjCgIDd4","scenes":[]};
 // Bridge an asynchronous detection to the displayed frame. Coordinates are in
-// the small video surface. Cache only translations, never copy an old mask.
+// the small video surface. Cache only translations between sampled frames.
 class FrameMotion {
  constructor(){this.reset()}
  reset(){this.frames=[];this.w=this.h=0}
@@ -1640,7 +1393,7 @@ class PlaybackOverlay {
   // not the older frame timestamp used to look up optical flow.
   for(const [id,t] of this.tracks){
    if(!t.confirmed||next.has(id))continue
-   next.set(id,{...t,box:{...t.box,mask:undefined},missed:now,confirmed:false})
+   next.set(id,{...t,missed:now,confirmed:false})
   }
   this.tracks=next
  }
@@ -1689,20 +1442,12 @@ function frameDetector(model){
   let saved=cache.get(key)
   const reused=!!saved&&saved.limit<=limit
   if(!reused){
-   const boxes=model.run(data,w,h,{...opts,time:null,masks:false,threshold:limit})
-   saved={boxes,limit,masks:new Map()}
+   const boxes=model.run(data,w,h,{...opts,time:null,threshold:limit})
+   saved={boxes,limit}
    cache.set(key,saved)
   }
-  const boxes=[]
-  for(const b of saved.boxes){
-   if(b.score<opts.threshold)continue
-   const item={...b}
-   if(opts.masks){
-    if(!saved.masks.has(b))saved.masks.set(b,model.mask.predict(data,w,h,b))
-    item.mask=saved.masks.get(b)
-   }
-   boxes.push(item)
-  }
+  // The tracker and renderer may change their copies of the boxes.
+  const boxes=saved.boxes.filter(b=>b.score>=opts.threshold).map(b=>({...b}))
   return {boxes,reused}
  }
 }
@@ -1710,7 +1455,7 @@ function frameDetector(model){
 ;(()=>{
 const $=id=>document.getElementById(id),unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 const model=unpack(bundle.model),engine=new TinyVision(model)
-$('detectorBytes').textContent=(model.length-500).toLocaleString('en-US')
+$('detectorBytes').textContent=model.length.toLocaleString('en-US')
 const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true}),over=$('marked'),pen=over.getContext('2d')
 const fg='#bdff69'
 // Remember the photo / paused preference while playback uses the fast path.
@@ -1777,7 +1522,7 @@ function processFrame(data,opts){
  worker.postMessage({frame:data,opts,revision,floor},playing?[data.data.buffer]:[])
 }
 function infer(data,time){
- const opts={fast:playing,extended:extended&&!playing,masks:$('mask').checked,threshold:+$('threshold').value,time}
+ const opts={fast:playing,extended:extended&&!playing,threshold:+$('threshold').value,time}
  if(!workerFailed){
   try{processFrame(data,opts);return}catch{cancelInference();workerFailed=true}
  }
@@ -1794,9 +1539,9 @@ function controls(){
  $('trail').disabled=!people||!video
  $('extended').disabled=!people||playing
  $('extended').checked=extended&&!playing
- $('coverageHint').hidden=playing
+ $('coverageHint').hidden=$('farHint').hidden=playing
  $('playingHint').hidden=!playing
- for(let k of ['mask','threshold','restore','strict'])$(k).disabled=!people
+ for(let k of ['threshold','restore','strict'])$(k).disabled=!people
  $('num').textContent=(+$('threshold').value).toFixed(2)
  $('pause').textContent=playing?'一時停止':'再生'
  $('caption').textContent=info
@@ -1811,25 +1556,8 @@ function badge(x,y,str){
  x=Math.min(Math.max(x,0),canvas.width-w);y=Math.max(0,y-16)
  pen.fillStyle=fg;pen.fillRect(x,y,w,16);pen.fillStyle='#101c1d';pen.fillText(str,x+4,y+12)
 }
-// Cache each immutable 32x64 prediction. Moving a mask costs one drawImage
-// call per refresh, with no pixel uploads until a new prediction arrives.
-const masks=new WeakMap()
-function maskSurface(mask){
- if(!masks.has(mask)){
-  const image=document.createElement('canvas')
-  image.width=32;image.height=64
-  const c=image.getContext('2d'),cells=c.createImageData(32,64)
-  for(let j=0;j<2048;j++)if(mask[j]){
-   const p=4*j;cells.data[p]=177;cells.data[p+1]=255;cells.data[p+2]=86;cells.data[p+3]=86
-  }
-  c.putImageData(cells,0,0)
-  masks.set(mask,image)
- }
- return masks.get(mask)
-}
 function render(res){
  pen.clearRect(0,0,canvas.width,canvas.height)
- if($('mask').checked)for(let d of res)if(d.mask)pen.drawImage(maskSurface(d.mask),d.x,d.y,d.w,d.h)
  let count=0
  const trail=$('trail').checked
  for(let [i,d] of res.entries()){
@@ -2120,7 +1848,6 @@ $('pause').onclick=async()=>{
 $('seek').oninput=()=>{if(video&&Number.isFinite(video.duration))video.currentTime=+$('seek').value*video.duration/1000}
 $('cam').onclick=()=>{if(live){stop();info='カメラ停止中';controls()}else openMedia(null,false,true)}
 $('person').oninput=()=>{clearTracks();predict()}
-$('mask').oninput=()=>predict()
 function changeThreshold(delay=0){
  if(playing){
   const score=+$('threshold').value
@@ -2154,7 +1881,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v12.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v13.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
 function enlarge(on){
