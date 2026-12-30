@@ -944,7 +944,7 @@ function farView(net,p,w,h,base,f,settings){
  return extra
 }
 
-function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[]){
+function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,onDetail){
  const wide=wideView(net,p,w,h,minH,fast,settings)
  const [rel,overlap,weight,cut,boost,pivot,penalty,weakCut,pad]=settings.subarray(3)
  // Use a fixed reference for cross-view support and suppression. Moving
@@ -968,7 +968,7 @@ function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[]){
  let kept=base.slice()
  for(const b of extra.sort((a,b)=>b.score-a.score))
   if(!kept.some(e=>iou(b,e)>overlap/100)&&!normal.some(e=>e.score>b.score&&iou(b,e)>overlap/100))kept.push(b)
- if(!fast&&minH<=64&&settings.length>23)kept=contextPeople(net,p,w,h,normal,wide,views,kept,settings.subarray(23))
+ if(!fast&&minH<=64&&settings.length>23)kept=contextPeople(net,p,w,h,normal,wide,views,kept,settings.subarray(23),onEmpty,onDetail)
  // Retain original weak hypotheses at lower thresholds unless replaced.
  const additions=kept.slice(base.length)
  for(const b of normal)if(b.score<.7&&!additions.some(e=>e.score>=b.score&&iou(b,e)>overlap/100))kept.push(b)
@@ -1091,7 +1091,7 @@ function companions(normal,wide,views,base,w,h,cfg){
  return add
 }
 
-function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
+function contextPeople(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
  const base=kept.filter(b=>b.score>=.7)
  const scans={zoom:[],border:[]}
  const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
@@ -1108,7 +1108,7 @@ function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
  }
  if(learned.length){
   const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
-  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695)))
+  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695),onEmpty,onDetail))
  }
  return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
 }
@@ -1234,9 +1234,9 @@ function detailScore(X,weights){
  return z
 }
 
-function detailSamples(ctx,scans,config,visit){
+function detailSamples(ctx,scans,config,visit,normalOnly=false){
  const {p,w,h,normal,wide,base}=ctx
- const sources=[scans.detail,normal,wide,scans.border,scans.zoom]
+ const sources=normalOnly?[[],normal]:[scans.detail,normal,wide,scans.border,scans.zoom]
  for(let k=0;k<sources.length;k++)for(const box of sources[k]){
   const b=clipPerson(box,w,h)
   if(b.w<config[17]||b.h<config[18]||b.h<box.h*(config[19]/100)||b.w<box.w*(config[20]/100))continue
@@ -1245,13 +1245,19 @@ function detailSamples(ctx,scans,config,visit){
  }
 }
 
-function recoverPeople(net,ctx,scans,weights,config){
+function recoverPeople(net,ctx,scans,weights,config,onEmpty,onDetail){
  const {p,w,h,base}=ctx
- if(!base.length||w*h>config[24]*10000)return []
+ if(w*h>config[24]*10000)return []
+ if(!base.length){
+  // Reuse the normal boxes, geometry and classifier without another grid pass.
+  if(onEmpty)detailSamples(ctx,scans,config,(b,X)=>onEmpty(b,detailScore(X,weights)+config[23]/100),true)
+  return []
+ }
  scans.detail=detailView(net,p,w,h,config)
  const candidates=[],found=[]
  detailSamples(ctx,scans,config,(b,X)=>{
   const z=detailScore(X,weights)+config[23]/100
+  if(onDetail)onDetail(b,z)
   if(z>=0)candidates.push({...b,score:.7+z})
  })
  for(const b of candidates.sort((a,b)=>b.score-a.score))
@@ -1309,14 +1315,14 @@ class BodyDetector{
   }
   return raw
  }
- detect(p,w,h,limit=.7,minH=64,fast=false,settings=null){
+ detect(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail){
   if(!this.mix)return this.single(p,w,h,limit,minH)
   const count=fast&&this.calibration?1:this.mix[0]
   const f=integral(p,w,h)
   const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
   if(!settings||minH>h)return this.combine(views,h,limit)
   const normal=this.combine(views,h,-Infinity)
-  return coverage(this,p,w,h,normal,minH,fast,f,settings,views).filter(b=>b.score>=limit)
+  return coverage(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail).filter(b=>b.score>=limit)
  }
  combine(views,h,limit=.7){
   const [,overlap,weight,floor,cut,gain,scale]=this.mix
@@ -1489,6 +1495,72 @@ function keepBase(model,p,w,h,b,base,pyramids,support=false){
  for(let i=0;i<135;i++)sum+=view.getInt8(i)*x[i]
  return sum*view.getFloat32(135,true)+view.getFloat32(139,true)>=Math.log(cutoff/(100-cutoff))
 }
+// rawDetail contains every detailSamples result, including accepted ones,
+// with b.score replaced by detailScore(X,weights)+config[23]/100.
+function peerVector22(model,p,w,h,q,base,evidence,rawDetail,bytes){
+ const x=baseEvidence(model,p,w,h,q,base,evidence)
+ const [size,,,,,,pivot,span,low,high]=bytes.subarray(92)
+ const limit=model.config[2]/100
+ function support(boxes){
+  let best=0,score=0,max=-high,mass=0,count=0
+  for(const b of boxes){
+   const u=iou(q,b)
+   if(u>best){best=u;score=u*b.score}
+   if(u>=limit){max=Math.max(max,b.score);count++}
+   mass+=u*u/(1+Math.exp(-b.score))
+  }
+  return [best,score,max,mass,count]
+ }
+ const d=support(rawDetail)
+ const small=Math.max(0,Math.min(1,(pivot-q.h)/span))
+ const v=[q.score,Math.log(q.h/size),x[0],...x.slice(20,25),small,small*q.score,
+  Math.log1p(d[4]),d[2],d[3],...x.slice(0,3),...x.slice(6,19),...x.slice(19,27),...x.slice(43,55)]
+ const t=evidence.map(peaks=>support(peaks.map(e=>e.b)))
+ const mean=z=>z.reduce((a,b)=>a+b,0)/z.length
+ const std=z=>{const m=mean(z);return Math.sqrt(mean(z.map(s=>(s-m)**2)))}
+ const col=i=>t.map(a=>a[i])
+ const u=col(0),score=col(1).map(z=>Math.max(-low,Math.min(high,z)))
+ for(let j=0;j<4;j++)v.push(Math.max(...col(j)))
+ for(let j=0;j<4;j++)v.push(mean(col(j)))
+ v.push(std(score),std(u),Math.max(...score)-Math.min(...score))
+ const best=55+8*u.indexOf(Math.max(...u))
+ v.push(...x.slice(best,best+8))
+ for(let j=55;j<63;j++)v.push((x[j]+x[j+8]+x[j+16]+x[j+24])/4)
+ for(let j=55;j<63;j++)v.push(Math.abs(x[j]-x[j+8]))
+ return v
+}
+
+function peerScore22(bytes,v,box,count){
+ const [size,margin,minimum,small,large,blend]=bytes.subarray(92)
+ if(box.h>=size&&count<minimum)return -Infinity
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+ let s=0
+ for(let j=0;j<84;j++)s+=v[j]*d.getInt8(j)
+ const threshold=box.h<size?small:large
+ const z=s*d.getFloat32(84,true)+d.getFloat32(88,true)-Math.log(threshold/(100-threshold))
+ if(box.h>=size)return z
+ const raw=box.score+margin/100
+ return raw+blend/100*Math.max(0,z-raw)
+}
+
+// Call with the four pyramids and merged boxes BEFORE keepBase.
+// Return additions only. The scores of all prior detections stay fixed.
+function peers22(model,p,w,h,base,evidence,rawDetail,merged,bytes){
+ if(bytes.length!==102)throw Error('Invalid peer model')
+ const c=model.config,limit=c[2]/100,kept=merged.filter(b=>b.score>=.7)
+ const candidates=[],found=[]
+ for(const b of rawDetail){
+  const q=clipPerson(b,w,h)
+  if(q.w<c[12]||q.h<c[13]||q.h>=bytes[92]&&base.length<bytes[94])continue
+  if(base.some(a=>iou(q,a)>=limit)||kept.some(a=>iou(q,a)>=limit))continue
+  const v=peerVector22(model,p,w,h,q,base,evidence,rawDetail,bytes)
+  const z=peerScore22(bytes,v,q,base.length)
+  if(z>=0)candidates.push({...q,score:.7+z})
+ }
+ for(const q of candidates.sort((a,b)=>b.score-a.score))
+  if(!found.some(a=>iou(q,a)>=limit))found.push(q)
+ return found
+}
 // Reconstruct two branches from the base detector and the packed deltas.
 function alternateGrids(bytes,deltas){
  const {raw}=expandDetector(bytes)
@@ -1561,7 +1633,7 @@ function fineScore(x,view,c,head){
  return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
 }
 
-function scaleAdditions(model,p,w,h,boxes,verify=true){
+function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  const fine=base.length>=c[26]?person.net:null
@@ -1608,9 +1680,20 @@ function scaleAdditions(model,p,w,h,boxes,verify=true){
  const local=scalePeaks(person,p,w,h,streams[0],c[12],c[13],c[14],nms/100)
  const extra=[]
  rankPeaks(0,local,extra,found.filter(b=>b.score>=.7),penalty/100)
- const merged=mergeScale(found,extra,overlap)
+ let merged=mergeScale(found,extra,overlap)
+ if(!base.length&&empty.length){
+  // Keep the first pass fixed. mergeScale also removes the original
+  // weak boxes replaced by the new candidates at lower display cutoffs.
+  const accepted=merged.filter(b=>b.score>=.7)
+  const add=empty.filter(b=>!accepted.some(a=>iou(a,b)>=overlap))
+  if(add.length)merged=mergeScale(merged,add,overlap)
+ }
  if(!verify)return merged
  const evidence=[...pyramids,local,finePeaks]
+ if(verify==='support'&&detail.length){
+  const add=peers22(model,p,w,h,base,evidence,detail,merged,model.peerWeights)
+  if(add.length)merged=mergeScale(merged,add,overlap)
+ }
  return merged.filter(b=>
   !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence,verify==='support'))
 }

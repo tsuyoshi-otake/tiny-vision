@@ -70,7 +70,7 @@ function fineScore(x,view,c,head){
  return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
 }
 
-function scaleAdditions(model,p,w,h,boxes,verify=true){
+function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  const fine=base.length>=c[26]?person.net:null
@@ -117,9 +117,20 @@ function scaleAdditions(model,p,w,h,boxes,verify=true){
  const local=scalePeaks(person,p,w,h,streams[0],c[12],c[13],c[14],nms/100)
  const extra=[]
  rankPeaks(0,local,extra,found.filter(b=>b.score>=.7),penalty/100)
- const merged=mergeScale(found,extra,overlap)
+ let merged=mergeScale(found,extra,overlap)
+ if(!base.length&&empty.length){
+  // Keep the first pass fixed. mergeScale also removes the original
+  // weak boxes replaced by the new candidates at lower display cutoffs.
+  const accepted=merged.filter(b=>b.score>=.7)
+  const add=empty.filter(b=>!accepted.some(a=>iou(a,b)>=overlap))
+  if(add.length)merged=mergeScale(merged,add,overlap)
+ }
  if(!verify)return merged
  const evidence=[...pyramids,local,finePeaks]
+ if(verify==='support'&&detail.length){
+  const add=peers22(model,p,w,h,base,evidence,detail,merged,model.peerWeights)
+  if(add.length)merged=mergeScale(merged,add,overlap)
+ }
  return merged.filter(b=>
   !source.has(b)||keepBase(model,p,w,h,source.get(b),base,evidence,verify==='support'))
 }

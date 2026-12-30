@@ -1,9 +1,9 @@
-// v21 retains the v13 detector, then adds two grids and their classifiers.
+// v22 retains the v13 detector, then adds two grids and their classifiers.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(input){
-  if(!(input instanceof Uint8Array)||input.length!==4724)throw Error('Invalid TinyVision weights')
-  const bytes=expand21(input.subarray(0,-3))
+  if(!(input instanceof Uint8Array)||input.length!==4827)throw Error('Invalid TinyVision weights')
+  const bytes=expand21(input.subarray(0,-106))
   const c=this.coverage=new Uint8Array(785)
   c.set(bytes.subarray(2260,2393))
   c.set(unpackRank(bytes.subarray(2393,2943),611,16),133)
@@ -42,7 +42,17 @@ class TinyVision{
    throw Error('Invalid peak settings')
   const classifier=unpackRank(bytes.subarray(4849,4973),135,8)
   this.verifier=new DataView(classifier.buffer,classifier.byteOffset,143)
-  const guard=this.guard=input.subarray(-7)
+  const guard=this.guard=input.subarray(-110,-103)
+  const margin=input[input.length-103]
+  if(!margin||margin>40)throw Error('Invalid empty-scene margin')
+  this.emptyMargin=margin/100
+  const peer=this.peerWeights=input.subarray(-102)
+  const pd=new DataView(peer.buffer,peer.byteOffset,102)
+  const step=pd.getFloat32(84,true)
+  if(!(step>0)||!Number.isFinite(step)||!Number.isFinite(pd.getFloat32(88,true))||
+     peer[92]<24||peer[93]>100||!peer[94]||!peer[95]||peer[95]>=100||
+     !peer[96]||peer[96]>=100||peer[97]>100||!peer[98]||!peer[99]||!peer[100]||!peer[101])
+   throw Error('Invalid peer settings')
   if(!guard[0]||guard[0]>100||!guard[1]||guard[1]>=100||guard[2]>100||guard[3]<70||guard[4]<24||!guard[5]||!guard[6]||guard[6]>=100)
    throw Error('Invalid verification settings')
   this.tracker=new Tracker()
@@ -54,8 +64,11 @@ class TinyVision{
   if(people){
    if(fast&&!extended&&minHeight===64)a=smallVideo(this.person,p,w,h,threshold,this.config)
    else if(!fast&&extended&&minHeight<=64&&minHeight<=h&&w*h<=this.config[3]*10000){
-    const boxes=this.person.detect(p,w,h,-Infinity,minHeight,false,this.coverage)
-    a=scaleAdditions(this,p,w,h,boxes,verify).filter(b=>b.score>=threshold)
+    const empty=[],detail=[]
+    const boxes=this.person.detect(p,w,h,-Infinity,minHeight,false,this.coverage,(b,z)=>{
+     if(z>=-this.emptyMargin)empty.push({...b,score:.7+(z+this.emptyMargin)})
+    },verify==='support'?(b,z)=>detail.push({...b,score:z}):null)
+    a=scaleAdditions(this,p,w,h,boxes,verify,empty,detail).filter(b=>b.score>=threshold)
    }else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
   }
   return time===null?a:this.tracker.update(a,time)

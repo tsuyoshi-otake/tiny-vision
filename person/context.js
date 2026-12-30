@@ -115,7 +115,7 @@ function companions(normal,wide,views,base,w,h,cfg){
  return add
 }
 
-function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
+function contextPeople(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
  const base=kept.filter(b=>b.score>=.7)
  const scans={zoom:[],border:[]}
  const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
@@ -132,7 +132,7 @@ function contextPeople(net,p,w,h,normal,wide,views,kept,cfg){
  }
  if(learned.length){
   const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
-  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695)))
+  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695),onEmpty,onDetail))
  }
  return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
 }

@@ -343,8 +343,9 @@ function credit(row){
  c.replaceChildren(link(row.video?'原動画':'原写真',url),'　'+row.author+'　',link('CC '+license,'https://creativecommons.org/licenses/'+row.license+'/'),row.video?'　抜粋・切り出し・無音':'　縮小・WebP変換')
  if(row.original)c.append('　',link('撮影者の動画',row.original))
 }
-// Play the local HLS playlist directly where supported. On MSE browsers,
-// fetch the current fragment first, then buffer a short distance ahead.
+// Prefer the existing MediaSource queue in Chromium. Native HLS there
+// refetches the first segment on startup and on a seek back to the start.
+// Keep native HLS on Safari and when the codec isn't supported in MSE.
 let sourceAbort=null
 async function loadSample(v,current){
  const root='samples/shibuya/',type='video/mp4; codecs="avc1.640028"'
@@ -355,14 +356,19 @@ async function loadSample(v,current){
   return res.arrayBuffer()
  }
  const parts=Array.from({length:11},(_,i)=>'view'+String(i).padStart(2,'0')+'.m4s')
- if(v.canPlayType('application/vnd.apple.mpegurl')){
+ const mse=window.MediaSource?.isTypeSupported(type)
+ const chromium=navigator.userAgentData?.brands?.some(b=>b.brand==='Chromium')
+ if(v.canPlayType('application/vnd.apple.mpegurl')&&!(mse&&chromium)){
   v.src=root+'index.m3u8'
- }else if(window.MediaSource?.isTypeSupported(type)){
+ }else if(mse){
   const ms=new MediaSource()
   ms.addEventListener('sourceopen',async()=>{
    if(gen!==current||ms.sourceBuffers.length)return
    try{
     const buf=ms.addSourceBuffer(type)
+    // The sample's first presentation timestamp is 80 ms after decode
+    // time. Align frame 800 with the cut at 32 s, just as in native HLS.
+    buf.timestampOffset=-.08
     ms.duration=66
     let fetching=false,init=false
     const have=i=>{
@@ -372,12 +378,15 @@ async function loadSample(v,current){
      return false
     }
     async function pump(){
-     if(current!==gen||fetching||buf.updating||ms.readyState!=='open')return
+     // A seek into a gap can reopen an ended source via appendBuffer.
+     if(current!==gen||fetching||buf.updating||ms.readyState==='closed')return
      const start=Math.min(10,Math.floor(v.currentTime/6))
      let i=start
      while(i<parts.length&&have(i))i++
      if(init&&(i===parts.length||i>start+2)){
-      if(parts.every((_,j)=>have(j)))ms.endOfStream()
+      // A forward seek may have skipped earlier segments. End the
+      // stream once the tail is buffered so the video can still loop.
+      if(i===parts.length&&ms.readyState==='open')ms.endOfStream()
       return
      }
      fetching=true
@@ -515,7 +524,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v21.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v22.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('byte-link').onclick=()=>{$('model-size').open=true}
 if(location.hash==='#model-size')$('model-size').open=true

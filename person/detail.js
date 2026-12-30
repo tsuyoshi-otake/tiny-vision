@@ -47,9 +47,9 @@ function detailScore(X,weights){
  return z
 }
 
-function detailSamples(ctx,scans,config,visit){
+function detailSamples(ctx,scans,config,visit,normalOnly=false){
  const {p,w,h,normal,wide,base}=ctx
- const sources=[scans.detail,normal,wide,scans.border,scans.zoom]
+ const sources=normalOnly?[[],normal]:[scans.detail,normal,wide,scans.border,scans.zoom]
  for(let k=0;k<sources.length;k++)for(const box of sources[k]){
   const b=clipPerson(box,w,h)
   if(b.w<config[17]||b.h<config[18]||b.h<box.h*(config[19]/100)||b.w<box.w*(config[20]/100))continue
@@ -58,13 +58,19 @@ function detailSamples(ctx,scans,config,visit){
  }
 }
 
-function recoverPeople(net,ctx,scans,weights,config){
+function recoverPeople(net,ctx,scans,weights,config,onEmpty,onDetail){
  const {p,w,h,base}=ctx
- if(!base.length||w*h>config[24]*10000)return []
+ if(w*h>config[24]*10000)return []
+ if(!base.length){
+  // Reuse the normal boxes, geometry and classifier without another grid pass.
+  if(onEmpty)detailSamples(ctx,scans,config,(b,X)=>onEmpty(b,detailScore(X,weights)+config[23]/100),true)
+  return []
+ }
  scans.detail=detailView(net,p,w,h,config)
  const candidates=[],found=[]
  detailSamples(ctx,scans,config,(b,X)=>{
   const z=detailScore(X,weights)+config[23]/100
+  if(onDetail)onDetail(b,z)
   if(z>=0)candidates.push({...b,score:.7+z})
  })
  for(const b of candidates.sort((a,b)=>b.score-a.score))

@@ -49,14 +49,14 @@ class BodyDetector{
   }
   return raw
  }
- detect(p,w,h,limit=.7,minH=64,fast=false,settings=null){
+ detect(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail){
   if(!this.mix)return this.single(p,w,h,limit,minH)
   const count=fast&&this.calibration?1:this.mix[0]
   const f=integral(p,w,h)
   const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
   if(!settings||minH>h)return this.combine(views,h,limit)
   const normal=this.combine(views,h,-Infinity)
-  return coverage(this,p,w,h,normal,minH,fast,f,settings,views).filter(b=>b.score>=limit)
+  return coverage(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail).filter(b=>b.score>=limit)
  }
  combine(views,h,limit=.7){
   const [,overlap,weight,floor,cut,gain,scale]=this.mix
