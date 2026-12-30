@@ -9,14 +9,17 @@ function error(t=''){$('error').textContent=t}
 function controls(){
  const gt=mode==='teacher',cached=mode==='overlay'
  for(let n of ['before','after','overlay','teacher'])press(n,n===mode)
- $('teacher').disabled=!sample
+ $('teacher').disabled=!sample?.gt
+ $('teacher').hidden=!bundle.scenes.some(r=>r.gt)
+ $('teacherHelp').hidden=$('teacher').hidden
+ $('skip').hidden=$('restart').hidden=!video||!sample?.video
  $('overlay').hidden=!bundle.gallery
  $('overlay').disabled=!bundle.gallery?.[sample?.key]
  $('overlayHelp').hidden=!bundle.gallery
- $('which').classList.toggle('four',!!bundle.gallery)
+ $('which').classList.toggle('four',!!bundle.gallery&&!bundle.pages)
  $('hint').textContent=cached?'YOLO11n-segのスコア下限は0.25です。':'誤検出が多い場面ではしきい値を上げてください。'
  for(let k of ['person','mask','car','trail','threshold','restore','strict'])$(k).disabled=gt||(cached&&k!=='mask')||(k==='trail'&&!video)||(['mask','threshold','restore','strict'].includes(k)&&!$('person').checked)
- $('explanation').textContent=cached?'YOLO11n-segで事前計算した人物の枠とマスクです。渋谷の8枚だけで比較できます。':gt?'AIが付けた概算の輪郭です。モデルの予測は非表示です。':mode==='before'?'前回の2,904バイト版です。同じ写真で今回の結果と比べられます。':'人物の候補を見つけた後に、周囲の色や輪郭を調べて誤検出を減らします。'
+ $('explanation').textContent=cached?'YOLO11n-segで事前計算した人物の枠とマスクです。サンプル写真で比較できます。':gt?'AIが付けた概算の輪郭です。モデルの予測は非表示です。':mode==='before'?'前回の2,904バイト版です。同じ写真で今回の結果と比べられます。':'人物の候補を見つけた後に、周囲の色や輪郭を調べて誤検出を減らします。'
  $('num').textContent=cached?'0.25':(+$('threshold').value).toFixed(2)
  $('pause').textContent=playing?'一時停止':'再生'
  $('caption').textContent=info
@@ -79,7 +82,7 @@ function render(res,gt=false,cache=null){
   }
  }
  $('hits').textContent=''
- if(sample&&!gt&&(cache||$('person').checked)){
+ if(sample?.gt&&!gt&&(cache||$('person').checked)){
    const used=new Set()
    for(const d of res)if(d.label==='person'){
     let found=-1,high=.5
@@ -121,20 +124,20 @@ function take(obj){
  ctx.drawImage(obj,0,0,w,h);frame=ctx.getImageData(0,0,w,h)
  if(video){
   if(!live)$('seek').value=video.duration?1000*video.currentTime/video.duration:0
-  $('seconds').textContent=live?'LIVE':video.currentTime.toFixed(1)+' s'
+  $('seconds').textContent=live?'LIVE':video.currentTime.toFixed(1)+(Number.isFinite(video.duration)?' / '+Math.round(video.duration):'')+' s'
  }
  predict()
 }
 function stop(){
  gen++;playing=false;cancelAnimationFrame(raf);clock=null
  if(live)live.getTracks().forEach(t=>t.stop())
- if(video){video.pause();video.srcObject=null;video.removeAttribute('src');video.load()}
+ if(video){video.pause();video.srcObject=null;video.replaceChildren();video.removeAttribute('src');video.load()}
  if(url)URL.revokeObjectURL(url)
  url=null;live=null;video=null;engine.reset();error();controls()
 }
 function tick(){
  if(!video||!playing)return
- if(video.readyState>=2&&clock!==video.currentTime){clock=video.currentTime;take(video)}
+ if(video.readyState>=2&&!video.seeking&&(clock===null||clock>video.currentTime||video.currentTime-clock>=1/16)){clock=video.currentTime;take(video)}
  raf=requestAnimationFrame(tick)
 }
 function select(m){
@@ -146,16 +149,32 @@ function switchTab(cls){
  stop();faceMode=cls;press('portrait',cls);press('street',!cls)
  $('screen').hidden=cls;$('classify').hidden=!cls
  document.querySelector('.actions').hidden=cls
+ if(!cls&&sample?.video){openMedia(sample,true,false,true);return}
  if(!cls&&!sample&&frame){info='停止中';select('after')}
 }
-async function openMedia(input,isSample=false,camera=false){
+function credit(row){
+ const c=$('credit');c.hidden=!row?.author
+ if(c.hidden)return
+ function link(title,href){
+   const a=document.createElement('a');a.href=href;a.textContent=title
+   a.target='_blank';a.rel='noopener noreferrer';return a
+ }
+ const url='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(row.title.replaceAll(' ','_'))
+ const license=row.license.replace('/',' ').toUpperCase()
+ c.replaceChildren(link(row.video?'原動画':'原写真',url),'　'+row.author+'　',link('CC '+license,'https://creativecommons.org/licenses/'+row.license+'/'),row.video?'　全編・無音・一部拡大・再圧縮':'　縮小・WebP変換')
+}
+async function openMedia(input,isSample=false,camera=false,initial=false){
  switchTab(false);stop()
  const current=gen
  sample=isSample?input:null
- if(!sample&&(mode==='teacher'||mode==='overlay'))mode='after'
- info=isSample?'渋谷　/　'+input.name+'　'+(input.train?'学習用':'評価用'):camera?'カメラ':input.name.slice(0,32)
+ if((mode==='teacher'&&!sample?.gt)||(mode==='overlay'&&!bundle.gallery?.[sample?.key]))mode='after'
+ credit(sample)
+ frame=null;render([])
+ $('splash').hidden=!isSample
+ if(isSample)$('splash').textContent='読み込み中…'
+ info=isSample?'渋谷　/　'+input.name+'　'+(bundle.pages?(input.video?'動画':'写真'):(input.train?'学習用':'評価用')):camera?'カメラ':input.name.slice(0,32)
  try{
-  if(camera||(!isSample&&input.type.startsWith('video/'))){
+  if(camera||sample?.video||(!isSample&&input.type.startsWith('video/'))){
    if(camera){
     const stream=await navigator.mediaDevices.getUserMedia({video:{width:960},audio:false})
     if(gen!==current){stream.getTracks().forEach(t=>t.stop());return}
@@ -163,20 +182,45 @@ async function openMedia(input,isSample=false,camera=false){
    }
    const v=video=document.createElement('video');v.muted=true;v.playsInline=true
    v.onended=()=>{if(gen===current){playing=false;controls()}}
-   v.onseeked=()=>{if(current===gen){engine.reset();clock=null;take(v)}}
+   v.onseeked=()=>{if(current===gen){engine.reset();clock=v.currentTime;take(v)}}
    if(camera)v.srcObject=live
-   else v.src=url=URL.createObjectURL(input)
-   await v.play()
+   else if(sample?.video){
+    v.loop=true
+    v.onerror=()=>{if(current===gen){playing=false;controls();error('動画を再生できません。下の写真もお試しください。')}}
+    // Start with a real prediction on the poster, also when autoplay is restricted.
+    const poster=new Image();poster.src=input.img
+    await poster.decode()
+    if(gen!==current)return
+    $('splash').hidden=true;take(poster)
+    v.preload='auto'
+    for(const ext of ['webm','mp4']){
+      const src=document.createElement('source')
+      src.type='video/'+ext;src.src='samples/'+input.key+'.'+ext;v.append(src)
+    }
+    v.addEventListener('loadedmetadata',()=>{if(gen===current){
+      // Keep the full timeline. Begin just before the crowd thins out.
+      v.currentTime=45.9
+    }},{once:true})
+    v.load()
+    if(initial&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   }else v.src=url=URL.createObjectURL(input)
+   try{await v.play()}catch(e){
+     if(gen!==current)return
+     if(e.name==='NotAllowedError'&&sample?.video){controls();return}
+     throw e
+   }
    if(gen!==current)return
    $('splash').hidden=true;playing=true;controls();tick()
   }else{
-   const blob=isSample?new Blob([unpack(input.img.split(',')[1])],{type:'image/webp'}):input
+   const blob=isSample?(bundle.pages?await (await fetch(input.img)).blob():new Blob([unpack(input.img.split(',')[1])],{type:'image/webp'})):input
    const image=await createImageBitmap(blob)
    if(current===gen){$('splash').hidden=true;take(image)}
    image.close()
   }
- }catch(e){if(current===gen){stop();info='読み込みエラー';frame=null;ctx.clearRect(0,0,canvas.width,canvas.height);render([]);controls();error(camera?'カメラの許可とブラウザの対応状況をご確認ください。':'画像か動画を読み込めませんでした。JPEG、PNG、WebP、MP4、WebMをお試しください。')}}
+ }catch(e){if(current===gen){stop();$('splash').hidden=true;info='読み込みエラー';frame=null;ctx.clearRect(0,0,canvas.width,canvas.height);render([]);controls();error(camera?'カメラの許可とブラウザの対応状況をご確認ください。':'画像か動画を読み込めませんでした。JPEG、PNG、WebP、MP4、WebMをお試しください。')}}
 }
+$('restart').onclick=()=>{if(video&&sample?.video)video.currentTime=0}
+$('skip').onclick=()=>{if(video&&sample?.video)video.currentTime=52.15}
 $('pause').onclick=async()=>{
  if(!video)return
  if(playing){video.pause();playing=false;cancelAnimationFrame(raf)}
@@ -220,17 +264,29 @@ for(let n of ['dragover','dragleave','drop'])window.addEventListener(n,e=>{
  if(n==='drop'&&e.dataTransfer.files.length)(faceMode?faceFile:openMedia)(e.dataTransfer.files[0])
 })
 window.addEventListener('pagehide',stop)
+window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video&&!$('screen').hidden)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([unpack(bundle.model)],{type:'application/octet-stream'}));a.download='vision-3k-v8.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('bytes').title='学習済みパラメーターを保存'
+if(bundle.pages){
+ $('selection').classList.add('examples-public')
+ $('selection').querySelector('h2').textContent='渋谷スクランブル交差点'
+ $('selection').querySelector('span').textContent='動画と写真を切り替える'
+ $('teacherHelp').hidden=true
+}
 for(let row of bundle.scenes){
  const n=document.createElement('button')
- n.innerHTML='<img alt="" src="'+row.img+'"><div>'+row.name+' <small class="'+(row.train?'':'held')+'">'+(row.train?'学習':'評価')+'</small></div>'
+ if(bundle.pages){
+   const img=document.createElement('img'),label=document.createElement('div'),chip=document.createElement('small')
+   img.alt='';img.src=row.img
+   label.textContent=row.name;chip.textContent=row.video?'▶ 59秒':'写真'
+   label.append(chip);n.append(img,label)
+ }else n.innerHTML='<img alt="" src="'+row.img+'"><div>'+row.name+' <small class="'+(row.train?'':'held')+'">'+(row.train?'学習':'評価')+'</small></div>'
  n.onclick=()=>openMedia(row,true);$('gallery').append(n)
 }
-if(bundle.scenes.length)openMedia(bundle.scenes[7],true)
+if(bundle.scenes.length)openMedia(bundle.scenes[bundle.pages?0:7],true,false,true)
 else{$('selection').hidden=true;$('splash').hidden=false;controls()}
 const [v7,v8]=bundle.metrics.check8
 const [prev,now,strict]=bundle.bg

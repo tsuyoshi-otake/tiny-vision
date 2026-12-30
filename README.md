@@ -1,6 +1,6 @@
 # tiny-vision 3K v8
 
-**[ブラウザーでデモを試す](https://tsuyoshi-otake.github.io/tiny-vision/)**　インストール不要。手元の画像・動画、またはカメラで試せます。
+**[ブラウザーでデモを試す](https://tsuyoshi-otake.github.io/tiny-vision/)**　渋谷スクランブル交差点の動画で、人物の枠・マスク・一時IDをすぐに確認できます。
 
 **ブラウザーで動く、重みと判定設定が合計3,026バイトの画像認識モデルです。** 写真から歩行者を見つけ、一人ずつマスクを重ねます。動画では画面内の移動を一時IDで追えます。
 
@@ -31,7 +31,13 @@
 
 顔画像の分類は専用タブから使います。顔が中央に一つ写った画像を選ぶと、中央を正方形に切り出して判定します。顔以外の画像にもラベルが出る点に注意してください。
 
-このリポジトリにはサンプル写真を含めていません。「前回 v7」と「今回 v8」で同じ写真を見比べられます。「評価・比較」タブでYOLO11n-segの計測値も確認できます。渋谷の8枚を使う比較表示は、写真付きのデモを別途持っている場合に限ります。
+### 渋谷の動画と写真
+
+初期表示は**約59秒の等速・無音動画**です。人物の重なりが減り始める46秒付近から再生し、最後まで進むと冒頭に戻ります。「冒頭」で最初から、「終盤」で横断歩道を走る人が見える52秒付近から再生できます。自動再生を制限している場合や動きを減らす設定では「再生」を押してください。混雑時には人が写っていても検出がゼロになることがあります。
+
+写真は「スタバ前」「駅前」「雨の交差点」の3枚です。v7とv8はブラウザー内で推論します。写真では「YOLO11」で事前計算した枠とマスクも表示できます。検出数は正解数とは限りません。
+
+サンプルの[出典・ライセンスとビルド方法](samples/CREDITS.md)を掲載しています。動画の撮影はBasile Morin、写真の撮影はHyppolyte de Saint-RambertとDick Thomas Johnsonです。公開サンプルは下記の評価用写真とは別です。
 
 ## YOLO11n-segと同じ写真で比べる
 
@@ -198,7 +204,7 @@ npm run build
 npm test
 ```
 
-`npm run build` は写真を含まないHTMLを作成します。`npm test` は重みと推論結果、追跡、配布物の整合性を確認します。詳細な再現手順は [REPLAY.md](REPLAY.md) にあります。
+`npm run pages` は渋谷の動画と写真を使う公開版を、`npm run build` は写真を含まない単体HTMLを作成します。`npm test` は重みと推論結果、追跡、配布物の整合性を確認します。詳細な再現手順は [REPLAY.md](REPLAY.md) にあります。
 
 ## 再現と利用条件
 
@@ -211,4 +217,4 @@ npm test
 - [OpenCV vtest.avi](https://github.com/opencv/opencv/blob/4.x/samples/data/vtest.avi)
 - [UIUC Image Database for Car Detection](https://cogcomp.seas.upenn.edu/Data/Car/)
 - [FairFace](https://github.com/joojs/fairface) / Kärkkäinen & Joo, WACV 2021。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。画像を一部抽出し特徴量に変換して重みを学習しました。
-- 渋谷の提供写真と、[Samurai Walker「Walking Shibuya — Real Fashion」](https://www.youtube.com/watch?v=GJ_o7DqHHik) の提供フレーム。サンプル付きHTMLは手元での確認用です。
+- 渋谷の提供写真と、[Samurai Walker「Walking Shibuya — Real Fashion」](https://www.youtube.com/watch?v=GJ_o7DqHHik) の提供フレーム。提供資料を含むHTMLは手元での確認用です。GitHub Pagesには載せていません。

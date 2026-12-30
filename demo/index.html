@@ -14,7 +14,7 @@
 <div id="media" class="viewer">
 <div class="viewbar"><span id="caption">SHIBUYA</span><span id="size"></span></div>
 <div id="stage"><canvas id="photo"></canvas><canvas id="marked"></canvas><div id="splash" hidden>ここに画像・動画をドロップ</div></div>
-<div id="player" hidden><button id="pause">再生</button><input id="seek" aria-label="動画の再生位置" type="range" min="0" max="1000" value="0"><span id="seconds"></span></div>
+<div id="player" hidden><button id="pause">再生</button><input id="seek" aria-label="動画の再生位置" type="range" min="0" max="1000" value="0"><span id="seconds"></span><button id="restart" hidden>冒頭</button><button id="skip" hidden>終盤</button></div>
 <div class="foot"><div><span class="dot"></span>人物 <strong id="people">–</strong></div><div><span class="dot blue"></span>車 <strong id="cars">–</strong></div><span id="hits"></span><span id="speed"></span></div>
 </div>
 <aside>
@@ -29,9 +29,10 @@
 <input type="range" id="threshold" min="-0.4" max="2.5" step=".05" value=".7">
 <div class="rowhint"><button id="restore">標準 0.70</button><button id="strict">誤検出を抑える 1.20</button></div><p id="hint">誤検出が多い場面ではしきい値を上げてください。</p>
 </aside></div>
+<div id="credit" hidden></div>
 <div id="selection"><div class="section-title"><h2>渋谷の8場面</h2><span>最後の2枚は学習に使っていない写真です</span></div>
 <div id="gallery"></div></div>
-<div class="explain"><div><h3>枠とマスクを比較する</h3><p>v7とv8を切り替えて、検出枠とマスクを比べられます。<span id="overlayHelp" hidden>渋谷の写真では、YOLO11n-segで事前に計算した結果も表示できます。</span>参照輪郭はAIが付けた概算です。重なりが50%以上の枠を一対一で数え、遠景の一部は省いています。</p></div><div><h3>画面に重ねた数字の意味</h3><p>写真では検出した順の番号、動画では移動を追うための一時IDです。遮蔽が続くとIDが変わることがあります。人物マスクは検出枠ごとに32×64点で推定します。</p></div></div>
+<div class="explain"><div><h3>枠とマスクを比較する</h3><p>v7とv8を切り替えて、検出枠とマスクを比べられます。<span id="overlayHelp" hidden>渋谷の写真では、YOLO11n-segで事前に計算した結果も表示できます。動画では混雑時や遠くの人を見逃すことがあります。</span><span id="teacherHelp">参照輪郭はAIが付けた概算です。重なりが50%以上の枠を一対一で数え、遠景の一部は省いています。</span></p></div><div><h3>画面に重ねた数字の意味</h3><p>写真では検出した順の番号、動画では移動を追うための一時IDです。遮蔽が続くとIDが変わることがあります。人物マスクは検出枠ごとに32×64点で推定します。</p></div></div>
 </section>
 <section id="research" hidden>
 <div class="evidence"><div class="eyebrow">V7　/　V8　　 3,026 B</div>
@@ -76,7 +77,7 @@
 <div class="stack"><span>人物検出 2,254 B</span><span>マスク 496 B</span><span>車検出 200 B</span><span>分類 76 B</span></div>
 <p>人物検出は圧縮した畳み込み係数1,697 B、倍率とバイアス160 B、出力層30 B、候補の再評価358 B、設定9 Bです。追跡には移動予測と割り当てを使うため、学習済みの重みはありません。</p>
 <p>3,026 Bは採用版4モデルの合計です。推論コード、実行時メモリ、画像、教師データ、比較用の前回版の人物検出とマスクの重み2,628 Bは別です。</p>
-<p>人物はCOCOとPenn-Fudanなど、車はUIUC Car、顔画像はFairFace（Kärkkäinen &amp; Joo, WACV 2021, CC BY 4.0）の一部から学習しています。渋谷の動画の静止画は提供資料です。</p></details>
+<p>人物はCOCOとPenn-Fudanなど、車はUIUC Car、顔画像はFairFace（Kärkkäinen &amp; Joo, WACV 2021, CC BY 4.0）の一部から学習しています。評価に使った渋谷の提供写真と公開デモの映像は別の資料です。</p></details>
 <footer>tiny-vision　/　3-bit CNN　　写真や動画は外部に送信しません。</footer>
 </main>
 <script>/*CODE*/</script>

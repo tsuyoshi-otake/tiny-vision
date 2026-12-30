@@ -23,3 +23,10 @@ __pycache__/
 .venv/
 node_modules/
 .DS_Store
+/public/
+!/samples/qfront.webp
+!/samples/station.webp
+!/samples/rain.webp
+!/samples/crossing.webp
+!/samples/crossing.mp4
+!/samples/crossing.webm
