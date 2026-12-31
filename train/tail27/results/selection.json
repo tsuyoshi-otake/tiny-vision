@@ -1,0 +1,338 @@
+{
+  "0": {
+    "hash": "2b0880f1d93c1debe8755e767a1552e038d48d24ed1f83cbd022a57bf6b74b03",
+    "coverage": {
+      "people": 170,
+      "original": 14,
+      "legacy": 50,
+      "side": 53,
+      "both": 75,
+      "sideOnly": 25
+    },
+    "tested": 270,
+    "best": {
+      "cfg": {
+        "floor": 60,
+        "overlap": 10,
+        "minimum": 3,
+        "maximum": 75,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 983,
+        "fp": 364,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6209728363866077
+      },
+      "side": {
+        "tp": 977,
+        "fp": 362,
+        "bgFP": 73,
+        "smallTP": 168,
+        "smallWideTP": 10,
+        "f1": 0.6187460417986067
+      }
+    },
+    "bestActive": {
+      "cfg": {
+        "floor": 60,
+        "overlap": 35,
+        "minimum": 0,
+        "maximum": 120,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 984,
+        "fp": 370,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6202332177749763
+      },
+      "side": {
+        "tp": 978,
+        "fp": 368,
+        "bgFP": 73,
+        "smallTP": 168,
+        "smallWideTP": 10,
+        "f1": 0.6180094786729858
+      }
+    },
+    "bestSmallWide": {
+      "cfg": {
+        "floor": 50,
+        "overlap": 10,
+        "minimum": 0,
+        "maximum": 75,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 984,
+        "fp": 372,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6198425196850393
+      },
+      "side": {
+        "tp": 978,
+        "fp": 370,
+        "bgFP": 73,
+        "smallTP": 169,
+        "smallWideTP": 11,
+        "f1": 0.6176191979791601
+      }
+    },
+    "calibration": "candidates 40548 positives 794 bytes 60",
+    "epochLoss": [
+      0.830815,
+      0.825426,
+      0.824398,
+      0.823909,
+      0.823561,
+      0.826246,
+      0.825807,
+      0.825286,
+      0.825315,
+      0.825325,
+      0.825309,
+      0.82489,
+      0.824743,
+      0.824864,
+      0.824793,
+      0.824687
+    ]
+  },
+  "1.5": {
+    "hash": "7e2bd1a6ed00e30b7ad8c44c58b34a5183e8604ed7d4e56a63a94e9f65fa05b2",
+    "coverage": {
+      "people": 170,
+      "original": 14,
+      "legacy": 50,
+      "side": 49,
+      "both": 74,
+      "sideOnly": 24
+    },
+    "tested": 270,
+    "best": {
+      "cfg": {
+        "floor": 60,
+        "overlap": 10,
+        "minimum": 3,
+        "maximum": 75,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 983,
+        "fp": 364,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6209728363866077
+      },
+      "side": {
+        "tp": 977,
+        "fp": 362,
+        "bgFP": 73,
+        "smallTP": 168,
+        "smallWideTP": 10,
+        "f1": 0.6187460417986067
+      }
+    },
+    "bestActive": {
+      "cfg": {
+        "floor": 40,
+        "overlap": 10,
+        "minimum": 3,
+        "maximum": 75,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 984,
+        "fp": 371,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 10,
+        "f1": 0.6200378071833649
+      },
+      "side": {
+        "tp": 978,
+        "fp": 369,
+        "bgFP": 73,
+        "smallTP": 169,
+        "smallWideTP": 10,
+        "f1": 0.6178142766898295
+      }
+    },
+    "bestSmallWide": {
+      "cfg": {
+        "floor": 30,
+        "overlap": 10,
+        "minimum": 3,
+        "maximum": 120,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 987,
+        "fp": 383,
+        "bgFP": 73,
+        "smallTP": 174,
+        "smallWideTP": 11,
+        "f1": 0.6190028222013171
+      },
+      "side": {
+        "tp": 982,
+        "fp": 383,
+        "bgFP": 73,
+        "smallTP": 173,
+        "smallWideTP": 11,
+        "f1": 0.6168341708542714
+      }
+    },
+    "calibration": "candidates 39622 positives 976 bytes 60",
+    "epochLoss": [
+      1.077934,
+      1.070736,
+      1.069654,
+      1.069138,
+      1.068774,
+      1.073885,
+      1.073706,
+      1.072966,
+      1.072786,
+      1.072766,
+      1.072414,
+      1.072445,
+      1.072498,
+      1.073069,
+      1.072618,
+      1.072927
+    ]
+  },
+  "5": {
+    "hash": "7c8c2edac13c961e7b6f5aa97f9b83f605c764cada6974502f2ac6c67943835f",
+    "coverage": {
+      "people": 170,
+      "original": 14,
+      "legacy": 50,
+      "side": 67,
+      "both": 83,
+      "sideOnly": 33
+    },
+    "tested": 270,
+    "best": {
+      "cfg": {
+        "floor": 60,
+        "overlap": 10,
+        "minimum": 3,
+        "maximum": 0,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 983,
+        "fp": 363,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6211690363349132
+      },
+      "side": {
+        "tp": 979,
+        "fp": 361,
+        "bgFP": 73,
+        "smallTP": 169,
+        "smallWideTP": 10,
+        "f1": 0.6198163975941754
+      }
+    },
+    "bestActive": {
+      "cfg": {
+        "floor": 50,
+        "overlap": 10,
+        "minimum": 3,
+        "maximum": 0,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 984,
+        "fp": 368,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6206244087038789
+      },
+      "side": {
+        "tp": 980,
+        "fp": 366,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 11,
+        "f1": 0.6192733017377567
+      }
+    },
+    "bestSmallWide": {
+      "cfg": {
+        "floor": 50,
+        "overlap": 10,
+        "minimum": 3,
+        "maximum": 0,
+        "peers": 3,
+        "legacy": 100,
+        "limit": 10
+      },
+      "both": {
+        "tp": 984,
+        "fp": 368,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6206244087038789
+      },
+      "side": {
+        "tp": 980,
+        "fp": 366,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 11,
+        "f1": 0.6192733017377567
+      }
+    },
+    "calibration": "candidates 38686 positives 1033 bytes 60",
+    "epochLoss": [
+      1.635998,
+      1.622104,
+      1.620039,
+      1.619097,
+      1.618436,
+      1.625352,
+      1.624895,
+      1.624397,
+      1.624059,
+      1.623374,
+      1.623601,
+      1.623724,
+      1.623968,
+      1.62335,
+      1.623,
+      1.622832
+    ]
+  }
+}

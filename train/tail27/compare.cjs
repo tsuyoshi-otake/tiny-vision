@@ -1,4 +1,4 @@
-// Interleave all four detectors on the same sample. File IO and decoding
+// Interleave the detectors on the same sample. File IO and decoding
 // are excluded from each timer, as are all replay checks.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
@@ -10,7 +10,7 @@ const {rank,select,createDetector,unpack}=require('./detector.cjs')
 const Release=require('../../release/tiny-vision-5k-v25.3.js')
 const previous=require('../wide26/detector.cjs')
 async function main(){
- const [manifest,folder,n='16']=process.argv.slice(2)
+ const [manifest,folder,n='16',includeMix]=process.argv.slice(2)
  const rows=JSON.parse(fs.readFileSync(manifest)),count=Number(n)
  assert(rows.length===617&&Number.isInteger(count)&&count>=4&&count<=617)
  const read=file=>fs.readFileSync(path.join(__dirname,file))
@@ -18,6 +18,12 @@ async function main(){
  const cfg=unpack(full),small=unpack(lite)
  const variants={standard:new Release(original),wide26:previous.createDetector(wide),
    tail27:createDetector(full),lite27:createDetector(lite)}
+ const ids={standard:digest(original),wide26:digest(wide),tail27:digest(full),lite27:digest(lite)}
+ if(includeMix==='--mix'){
+  const combo=read('vision-mix.bin')
+  variants.mix27=createDetector(combo)
+  ids.mix27=digest(combo)
+ }
  const names=Object.keys(variants)
  const ms=Object.fromEntries(names.map(n=>[n,[]]))
  for(let i=-1;i<count;i++){
@@ -33,6 +39,11 @@ async function main(){
   }
   const grid=load(folder,row,cfg.hash)
   const r=rank(grid,cfg)
+  if(variants.mix27){
+   const {add,readMix}=require('./mix.cjs')
+   const expected=add(output.wide26,r.base,r.old,readMix(read('vision-mix.bin')))
+   assert(sameBoxes(output.mix27,expected),'Mixed detector '+row.id)
+  }
   assert(sameBoxes(output.standard,r.base),'Baseline '+row.id)
   assert(sameBoxes(output.tail27,select(r,cfg)),'Replay '+row.id)
   assert(sameBoxes(output.lite27,select(r,small)),'Control '+row.id)
@@ -43,7 +54,7 @@ async function main(){
   timing[k]={mean:t.reduce((a,b)=>a+b,0)/count,median:(t[Math.floor((count-1)/2)]+t[Math.floor(count/2)])/2}
  }
  console.log(JSON.stringify({cpu:os.cpus()[0].model,node:process.version,images:count,warmup:1,
-  parity:true,sha256:{standard:digest(original),wide26:digest(wide),tail27:digest(full),lite27:digest(lite)},
+  parity:true,sha256:ids,
   milliseconds:timing},null,2))
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

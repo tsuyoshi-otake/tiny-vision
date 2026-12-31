@@ -1,0 +1,29 @@
+{
+  "images": 617,
+  "n": 1819,
+  "tp": 977,
+  "fp": 361,
+  "extraTPFor65": 73,
+  "bounds": {
+    "all": {
+      "possible": 404,
+      "maxTP": 1381,
+      "maxF1": 0.7756248244875035
+    },
+    "withMinimum": {
+      "possible": 194,
+      "maxTP": 1171,
+      "maxF1": 0.6988958519844822
+    },
+    "afterOverlap": {
+      "possible": 104,
+      "maxTP": 1081,
+      "maxF1": 0.662986813860779
+    },
+    "afterScore": {
+      "possible": 7,
+      "maxTP": 984,
+      "maxF1": 0.6219974715549936
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "both": 62,
+  "wideOnly": 14,
+  "tailOnly": 21,
+  "neither": 73,
+  "tailOnlyAfterCount": 15,
+  "tailOnlyAfterOverlap": 10
+}

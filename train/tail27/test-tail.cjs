@@ -56,3 +56,26 @@ test('shared control equals the standalone lite detector on synthetic pixels',()
  assert.deepEqual(r.control,createDetector(lite).run(p,120,140))
  assert.deepEqual(r.boxes,net.run(p,120,140))
 })
+test('the mixed model reuses wide26 weights and stores all four recovery settings',()=>{
+ const {packMix,readMix,add}=require('./mix.cjs')
+ const wide=read('../wide26/vision-5k-wide.bin')
+ const bytes=read('vision-mix.bin'),params=readMix(bytes)
+ assert.equal(bytes.length,5000)
+ assert.deepEqual(bytes,packMix(wide,[3,100,10,36]))
+ assert.deepEqual(params.c,require('../wide26/detector.cjs').unpack(wide))
+ const base=[b(0),b(60),b(120)],prior=[...base,b(200)]
+ const out=add(prior,base,[b(205,-.5),b(260,-.8),b(80,-1.1)],params)
+ assert.equal(out.length,5)
+ assert.equal(out[4].x,260)
+ const bad=Buffer.from(bytes)
+ bad[4846]^=2
+ assert.throws(()=>readMix(bad),/Checksum/)
+})
+test('the candidate ceiling requires distinct boxes and permits reassignment',()=>{
+ const {missed,maximum}=require('./ceiling.cjs')
+ const row={gt:[b(0),b(10)],ignore:[]}
+ assert.equal(maximum(row.gt,[b(5)]),1)
+ assert.equal(maximum(row.gt,[b(5),b(-6)]),2)
+ assert.deepEqual(missed(row,[b(5)]),[row.gt[0]])
+ assert.equal(maximum(missed(row,[b(0)]),[b(5)]),1)
+})
