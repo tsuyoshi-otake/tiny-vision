@@ -1,0 +1,38 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "node": "v24.24.0",
+  "sharp": "0.35.6",
+  "images": 20,
+  "warmup": 1,
+  "parity": true,
+  "sha256": {
+    "standard": "3915b88ed87e28093f95022779e46cf244aca43ceb36b6e164ee1e8155554410",
+    "tail27": "074a15637e15fcd31ae37e23b7524af374196163d23de3064fb2f5f9d1b01e94",
+    "power28": "7c146f88040f24755b452e9f3a4cc3284d5557e409b539854ab11978043b95d4",
+    "sparse28": "109c526e4c00a460806b1a5b63e6fb8eefe6fb620e6e12cf6a86aa6553c1f684"
+  },
+  "manifestSHA256": "3d47870b4bcdf8257e0539795e8c904d804e6e0a34ba3a303cebb06a674e5d17",
+  "packedBytes": 5000,
+  "milliseconds": {
+    "standard": {
+      "mean": 319.9675517499992,
+      "median": 270.19454399999995
+    },
+    "tail27": {
+      "mean": 372.5758199499996,
+      "median": 337.4607465000008
+    },
+    "power28": {
+      "mean": 476.7424539999999,
+      "median": 372.1125490000022
+    },
+    "sparse28": {
+      "mean": 320.59485394999973,
+      "median": 273.16618449999896
+    }
+  },
+  "medianRatioToStandard": {
+    "power": 1.3772023057578924,
+    "sparse": 1.0109981513912398
+  }
+}

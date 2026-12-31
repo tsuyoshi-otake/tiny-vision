@@ -123,6 +123,8 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     for key in ['manifest', 'folder', 'out']:
         p.add_argument(key, type=Path)
+    p.add_argument('--linear', action='store_true',
+                   help='control: refit on the 30 raw inputs with the 142 projections disabled')
     args = p.parse_args()
     rows = json.loads(args.manifest.read_text())
     portable = [{k: v for k, v in row.items() if k != 'file'} for row in rows]
@@ -130,7 +132,12 @@ if __name__ == '__main__':
     if digest != PORTABLE_SHA['cal']:
         p.error('Expected the calibration manifest from wide26/lists.py')
     X, Y = zip(*samples(rows, args.folder))
-    scorer = train(expand(np.asarray(X, 'f')), np.asarray(Y, float))
+    design = expand(np.asarray(X, 'f'))
+    if args.linear:
+        design[:, 30:] = 0.
+    scorer = train(design, np.asarray(Y, float))
+    if args.linear:
+        assert not any(scorer[30:172])
     original = (ROOT / 'release' / 'vision-5k-v25.bin').read_bytes()
     data = original + b'P28S' + scorer + bytes(SHIFTS) + bytes(DECISIONS)
     data += struct.pack('<I', zlib.crc32(data))

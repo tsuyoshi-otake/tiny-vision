@@ -21,9 +21,25 @@ function inputs({split,images,manifest}){
  const rows=split==='combined'?splits.flatMap(k=>ledger(k,path.join(images||'.',k))):ledger(split,images||'.')
  return {rows,manifestSHA256:null}
 }
-async function batch({weights,rows}){
+// An evaluation-only control. Rerank identical B peaks with the same cutoffs
+// but separately fitted linear weights. No second file is needed at inference.
+function compareFits(weights,linear){
+ const {unpackSparse,replaySparse}=require('./sparse.cjs')
+ const {extract}=require('../tail27/grid.cjs'),engine=require('../tail27/tap.cjs').tap()
+ const a=unpackSparse(weights),b=unpackSparse(linear)
+ assert(weights.subarray(4987,4996).equals(linear.subarray(4987,4996)))
+ assert(b.coef.slice(30).every(x=>x===0))
+ b.projections=[]
+ return {compare(p,w,h){
+  const grid=extract(engine,p,w,h,[],a)
+  const {base,boxes}=replaySparse(grid,w,h,a)
+  return {base,boxes,control:replaySparse(grid,w,h,b).boxes}
+ }}
+}
+async function batch({weights,rows,linear}){
  sharp.concurrency(1);sharp.cache(false)
- const detector=require('./detector.cjs').createDetector(Buffer.from(weights))
+ const detector=linear?compareFits(Buffer.from(weights),Buffer.from(linear)):
+   require('./detector.cjs').createDetector(Buffer.from(weights))
  const results=[]
  let runMs=0
  for(const row of rows){
@@ -54,9 +70,9 @@ function summary(rows){
 }
 async function main(){
  const start=performance.now(),str={type:'string'}
- const {values:o}=parseArgs({options:{weights:str,split:str,manifest:str,images:str,jobs:str}})
+ const {values:o}=parseArgs({options:{weights:str,split:str,manifest:str,images:str,jobs:str,linear:str}})
  assert(o.weights,'Specify --weights FILE')
- const weights=fs.readFileSync(o.weights)
+ const weights=fs.readFileSync(o.weights),linear=o.linear&&fs.readFileSync(o.linear)
  assert(weights.length>0&&weights.length<=5000,'Invalid packed size')
  const {rows,manifestSHA256}=inputs(o)
  assert(rows.length&&rows.every(r=>r.id!=null&&Array.isArray(r.gt)&&Array.isArray(r.ignore)))
@@ -66,7 +82,7 @@ async function main(){
  const jobs=Math.min(requested,rows.length)
  // Contiguous slices in input order keep seeded bootstrap draws independent of worker count.
  const parts=await Promise.all(Array.from({length:jobs},(_,i)=>{
-  const piece={weights,rows:rows.slice(Math.floor(i*rows.length/jobs),Math.floor((i+1)*rows.length/jobs))}
+  const piece={weights,linear,rows:rows.slice(Math.floor(i*rows.length/jobs),Math.floor((i+1)*rows.length/jobs))}
   return jobs===1?batch(piece):worker(piece)
  }))
  const results=parts.flatMap(p=>p.results),runMs=parts.reduce((sum,p)=>sum+p.runMs,0)
@@ -77,7 +93,8 @@ async function main(){
  const rawImages=rows.filter(r=>/\.rgba$/i.test(r.file)).length
  const settings={split:o.split||'manifest',packedBytes:weights.length,sha256:digest(weights),
   baselineSHA256:digest(original),manifestSHA256,rawImages,decoder:rawImages===rows.length?'rgba':'sharp '+sharp.versions.sharp,
-  node:process.version,iou:.5,wideLimit:.37*Math.exp(1.35/2.25),control:weights.toString('latin1',4805,4809)==='P28S'?'lite27':'same scorer without power proposals',
+  node:process.version,iou:.5,wideLimit:.37*Math.exp(1.35/2.25),control:linear?'refitted linear ranker':weights.toString('latin1',4805,4809)==='P28S'?'lite27':'same scorer without power proposals',
+  linearSHA256:linear&&digest(linear),
   referenceCountsMatch:out.drift?out.drift.countChanges===0:null,baselineChangedImages:out.drift?.changedImages??null}
  const timing={jobs,elapsedMs:Math.round(performance.now()-start),meanPairMs:Math.round(100*runMs/rows.length)/100}
  console.log(JSON.stringify({settings,timing,...out},null,2))
