@@ -13,7 +13,8 @@ header{border-bottom:1px solid var(--line);background:white}
 .repo:hover,.repo:focus-visible{color:var(--green);text-decoration:underline;text-underline-offset:4px}
 #bytes{font:bold 14px var(--mono);color:var(--green);border-color:#a9cebb;background:#eef8f0}
 .heading,.section-title,.range,.rowhint,.viewbar{justify-content:space-between}
-.heading{margin:20px 0}h1{font-size:20px}
+.heading{margin:20px 0}h1{font-size:22px;line-height:1.35}
+h1 strong{color:var(--green);font-size:1.22em;font-weight:800}
 .big{background:var(--green);border-color:var(--green);color:white}.big:hover{background:#005442}
 .panel{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:18px}
 .viewer{display:flex;flex-direction:column;background:#111e20;border-radius:14px;color:white;overflow:hidden}
@@ -72,7 +73,8 @@ footer{padding:10px 0 30px;font-size:12px;color:var(--muted)}
 #stage canvas{max-width:100%}
 @media(max-width:670px){#player{padding:7px;gap:6px}#player button{font-size:11px;padding:4px 6px}#player #seconds{font-size:10px;min-width:67px}.examples-public #gallery{gap:4px}.examples-public #gallery button{padding:3px}.examples-public #gallery img{aspect-ratio:1.55}.examples-public #gallery button div{text-align:center;font-size:10px}#credit{font-size:10px}}
 .brand,#bytes,.local{white-space:nowrap}
-@media(max-width:560px){.heading{gap:9px}.heading h1{font-size:16px}.actions{gap:6px}.actions button{padding:7px 8px}.bar{justify-content:space-between;gap:6px}.bar .version{font-size:10px}.bar .brand{font-size:20px;gap:6px}#bytes{font-size:12px}}
+@media(max-width:560px){.heading{gap:9px}.heading h1{font-size:18px}.actions{gap:6px}.actions button{padding:7px 8px}.bar{justify-content:space-between;gap:6px}.bar .version{font-size:10px}.bar .brand{font-size:20px;gap:6px}#bytes{font-size:12px}}
+@media(max-width:500px){.actions{width:100%}.actions .big{flex:1}}
 @media(max-width:1000px){
  #screen .panel{display:contents}
  #screen:not([hidden]){display:flex;flex-direction:column}

@@ -12,17 +12,22 @@ let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=nu
 // Only one inference may be in flight. A generation change (seek, pause,
 // source change or another user request) invalidates stale worker replies.
 let worker=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
-// Keep a failure across seeks and scene cuts until playback starts again.
+// Choose the default once. Changing media must never override a manual opt-out.
+const gpuAvailable=typeof Worker!=='undefined'&&!!navigator.gpu
+$('gpu').checked=gpuAvailable
 let gpuFailed=false,gpuEpoch=-1
 function useGPU(){
- return playing&&$('gpu').checked&&!gpuFailed&&!workerFailed&&!!navigator.gpu
+ return gpuAvailable&&$('gpu').checked&&!gpuFailed&&!workerFailed
 }
 function updateGPU(){
  const input=$('gpu'),status=$('gpuStatus')
- $('gpuRow').hidden=!video
- input.disabled=!video||!$('person').checked
- const text=input.disabled||!input.checked?'再生時のみ':
-  !playing?'一時停止中はCPU':!useGPU()?'利用不可・CPUに切替':
+ if(workerFailed||gpuFailed)input.checked=false
+ input.disabled=!gpuAvailable||workerFailed||!$('person').checked
+ const text=!$('person').checked?'検出オフ':
+  !gpuAvailable?'未対応・CPUで検出':
+  workerFailed||gpuFailed?'利用不可・CPUに切替':
+  !input.checked?'CPUで検出':
+  !playing&&!frame?'入力時に確認':
   gpuEpoch===epoch?'WebGPU使用中':'準備中…'
  if(status.textContent!==text){
   status.textContent=text
@@ -65,12 +70,18 @@ function processFrame(data,opts){
  if(!worker){
   const logic=`
    const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
-   const detect=(${frameDetector.toString()})(tv)
-   let ctx,detector
-   async function detectGPU(frame,opts){
+   const createDetector=(${frameDetector.toString()})
+   const detect=createDetector(tv)
+   let ctx,detector,detectPhoto
+   async function detectGPU(frame,opts,revision,floor){
     if(!navigator.gpu)throw Error('WebGPU unavailable in worker')
     detector??=new VideoGPU(tv)
-    return detector.run(frame.data,frame.width,frame.height,{...opts,time:null})
+    if(!opts.fast){
+     detectPhoto??=createDetector(tv,(...args)=>detector.photo(...args))
+     return detectPhoto(frame,opts,revision,floor)
+    }
+    const boxes=await detector.run(frame.data,frame.width,frame.height,{...opts,time:null})
+    return {boxes,reused:false}
    }
    self.onmessageerror=()=>self.postMessage({useCanvas:true})
    self.onmessage=({data:{frame,opts,revision,floor,gpu}})=>{
@@ -86,10 +97,10 @@ function processFrame(data,opts){
     }finally{source.close()}
     const t=performance.now()
     const send=result=>self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
-    if(!gpu||!opts.fast)return send(detect(frame,opts,revision,floor))
-    detectGPU(frame,opts).then(boxes=>send({boxes,reused:false,gpu:true}),()=>{
+    if(!gpu)return send(detect(frame,opts,revision,floor))
+    detectGPU(frame,opts,revision,floor).then(result=>send({...result,gpu:true}),()=>{
      // The worker still owns these pixels. Retry this frame on the CPU.
-     detector=null
+     detector=detectPhoto=null
      send({...detect(frame,opts,revision,floor),gpu:false})
     }).catch(e=>{setTimeout(()=>{throw e},0)})
    }`
@@ -125,7 +136,7 @@ function processFrame(data,opts){
 function infer(data,time){
  const mode=$('verify').value
  const verify=mode==='support'?'support':mode!=='off'
- const opts={fast:playing,crowds:!$('light').checked,extended:extended&&!playing,verify,threshold:+$('threshold').value,time}
+ const opts={fast:playing,crowds:true,extended:extended&&!playing,verify,threshold:+$('threshold').value,time}
  if(!workerFailed){
   try{processFrame(data,opts);return}catch{
    cancelInference()
@@ -143,8 +154,6 @@ function error(t=''){$('error').textContent=t}
 function controls(){
  $('skip').hidden=$('restart').hidden=!video||!sample?.video
  const people=$('person').checked
- $('lightRow').hidden=!video
- $('light').disabled=!people||!video
  updateGPU()
  $('trail').disabled=!people||!video
  $('extended').disabled=!people||playing
@@ -363,7 +372,6 @@ function tick(){
 }
 function startPlayback(){
  cancelInference()
- gpuFailed=false
  playing=true;clock=null;lastStamp=null;frame=null
  overlay.reset();controls()
  if(layout(video)&&last.length)overlay.observe(last,videoTime(),probe.width/canvas.width,probe.height/canvas.height)
@@ -551,13 +559,14 @@ $('verify').oninput=()=>{
  engine.reset()
  predict()
 }
-$('light').oninput=()=>{if(playing){clearTracks();predict()}}
 $('gpu').oninput=()=>{
+ gpuFailed=false
+ cancelInference()
  if(playing){
-  cancelInference();clock=lastStamp=null;average=0
+  clock=lastStamp=null;average=0
   $('speed').textContent='検出中…'
- }
- updateGPU()
+  updateGPU()
+ }else predict()
 }
 $('trail').oninput=()=>{if(!playing)render(last)}
 $('restore').onclick=()=>{$('threshold').value=.7;changeThreshold()}

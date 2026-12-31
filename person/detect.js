@@ -24,6 +24,32 @@ function cells(z,U,s,ox=0,oy=0,stretch=1,maxWidth=1.35) {
  }
  return a
 }
+// Each view produces a sequence of grids with a common image and origin.
+// Yield only the expensive scans. Geometry and decisions about the next
+// view are shared between the synchronous and asynchronous engines.
+function* viewLevels({p,w,h,minH,step=1.18,phase=[1,0,0],f=integral(p,w,h),scales,rows},gpu){
+ const [factor,ox,oy]=phase
+ function at(s){
+  const g=layer(f,w,h,s,p,ox,oy,0,rows?Math.ceil(rows/s)+4:0,gpu)
+  return {g,s,ox,oy}
+ }
+ if(scales){
+  for(const s of scales)yield at(s)
+ }else{
+  for(let s=minH*1.125/12*factor;s<h/9.6;s*=step)yield at(s)
+ }
+}
+function cpuView(net,view){
+ const raw=[]
+ for(const {g,s,ox,oy} of viewLevels(view,false))
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,ox,oy))
+ return raw
+}
+function runViews(net,steps){
+ let item=steps.next()
+ while(!item.done)item=steps.next(cpuView(net,item.value))
+ return item.value
+}
 class BodyDetector{
  constructor(bytes){
   const {raw,length}=expandDetector(bytes)
@@ -41,22 +67,23 @@ class BodyDetector{
   this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
  }
  raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
-  const raw=[]
-  for(let s=minH*1.125/12*factor;s<h/9.6;s*=step){
-    const g=layer(f,w,h,s,p,ox,oy)
-    if(g.U<9||g.V<15)continue
-    raw.push(...cells(this.net.run(g,flip),g.U,s,ox,oy))
-  }
-  return raw
+  return cpuView(this,{p,w,h,minH,step,phase:[factor,ox,oy],f})
  }
- detect(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail){
-  if(!this.mix)return this.single(p,w,h,limit,minH)
-  const count=fast&&this.calibration?1:this.mix[0]
-  const f=integral(p,w,h)
-  const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
+ detect(...args){
+  return runViews(this,this.views(...args))
+ }
+ *views(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail){
+  const count=fast&&this.calibration?1:this.mix?.[0]||1
+  const f=integral(p,w,h),views=[]
+  for(const phase of phases.slice(0,count)){
+   const raw=yield {p,w,h,minH,phase,f}
+   views.push(voteRank(this,raw,p,w,h,this.mix?-1.7:limit))
+  }
+  if(!this.mix)return views[0]
   if(!settings||minH>h)return this.combine(views,h,limit)
   const normal=this.combine(views,h,-Infinity)
-  return coverage(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail).filter(b=>b.score>=limit)
+  const all=yield* coverageSteps(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail)
+  return all.filter(b=>b.score>=limit)
  }
  combine(views,h,limit=.7){
   const [,overlap,weight,floor,cut,gain,scale]=this.mix

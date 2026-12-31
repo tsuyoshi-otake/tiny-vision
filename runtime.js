@@ -84,15 +84,23 @@ class TinyVision{
   let a=[]
   if(people){
    if(fast&&!extended&&minHeight===64)a=smallVideo(this,p,w,h,threshold,crowds)
-   else if(!fast&&extended&&minHeight<=64&&minHeight<=h&&w*h<=this.config[3]*10000){
-    const empty=[],detail=[]
-    const boxes=this.person.detect(p,w,h,-Infinity,minHeight,false,this.coverage,(b,z)=>{
-     if(z>=-this.emptyMargin)empty.push({...b,score:.7+(z+this.emptyMargin)})
-    },verify?(b,z)=>detail.push({...b,score:z}):null)
-    a=scaleAdditions(this,p,w,h,boxes,verify,empty,detail).filter(b=>b.score>=threshold)
-   }else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
+   else if(!fast)a=runViews(this.person,this.photoViews(p,w,h,threshold,minHeight,extended,verify))
+   else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
   }
   return time===null?a:this.tracker.update(a,time)
+ }
+ // A photo (including a paused frame) has more views than a playing frame.
+ // Only grid inference crosses the CPU/GPU boundary. All decisions about
+ // which views to open, the thresholds and merging use this same code.
+ *photoViews(p,w,h,threshold,minHeight,extended,verify,gpu=false){
+  if(!extended||minHeight>64||minHeight>h||w*h>this.config[3]*10000)
+   return yield* this.person.views(p,w,h,threshold,minHeight,false,extended?this.coverage:null)
+  const empty=[],detail=[]
+  const boxes=yield* this.person.views(p,w,h,-Infinity,minHeight,false,this.coverage,(b,z)=>{
+   if(z>=-this.emptyMargin)empty.push({...b,score:.7+(z+this.emptyMargin)})
+  },verify?(b,z)=>detail.push({...b,score:z}):null)
+  const streams=gpu?yield {alternate:true,useFine:needsFine(this,boxes)}:null
+  return scaleAdditions(this,p,w,h,boxes,verify,empty,detail,streams).filter(b=>b.score>=threshold)
  }
 }
 TinyVision.VideoGPU=VideoGPU

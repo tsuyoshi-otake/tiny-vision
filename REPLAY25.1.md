@@ -1,5 +1,7 @@
 # tiny-vision 5K v25.1 の動画処理
 
+このページはv25.1の記録です。[当時のコード](https://github.com/tsuyoshi-otake/tiny-vision/tree/0c0e0743a9abf9868fc099dab0cc268daa2043f6)で再現してください。現行の設定は[v25.2の検証手順](REPLAY25.2.md)にあります。
+
 [公開デモ](https://tsuyoshi-otake.github.io/tiny-vision/)で動画またはカメラを選び、「WebGPUで検出」をオンにします。HTTPSで開き、WebGPUがWorker内で使えるブラウザーを使用してください。初回はGPUの準備に時間がかかります。動き始めた後で「ms / 検出」が小さい方が1回の検出にかかる時間が短くなります。入力サイズは負荷に合わせて自動調整されます。
 
 - 「WebGPU使用中」が出ると、動画再生中の特徴抽出、畳み込み、活性化関数をGPUで処理します。軽量再生との併用が可能です。

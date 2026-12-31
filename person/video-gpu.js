@@ -1,5 +1,5 @@
-// WebGPU is opt-in and confined to video convolution. Batch all pyramid
-// levels so each frame requires one upload, one submission and one readback.
+// WebGPU for photos, paused frames and live video. Group pyramid levels
+// into bounded batches. A video frame uses one submission and readback.
 // One invocation computes all 16 channels at one spatial position.
 const videoKernel=`
 struct Tile {
@@ -140,7 +140,7 @@ fn normalizeGrid(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_
 // Each layer starts with a bias vector. Pad the 15-channel HOG input to
 // 16 channels so every layer can use the same aligned vector operations.
 function videoCoefficients(model){
- const layers=model.person.net.conv.concat(model.grids[0].conv.slice(3))
+ const layers=model.person.net.conv.concat(model.grids[0].conv.slice(3),model.grids[1].conv.slice(2))
  const data=new Float32Array(layers.reduce((n,l)=>n+16+3*l.kw*256,0))
  let i=0
  const offsets=layers.map(({c,kw,weights,bias})=>{
@@ -155,9 +155,11 @@ function videoCoefficients(model){
  return {data,offsets,layers}
 }
 
-// Slot A holds the input, layer 2 and either layer 4. Slot B holds layers
-// 1 and 3. Both final layers write into disjoint regions of the readback.
-function videoPlan(levels,kernels,alignment){
+// A holds the input and layer 2, B layers 1 and 3. Reuse the gradient
+// buffer for layer 4 so the two shared layers survive all three branches.
+// The primary and A branches also share layer 3. Only the extra photo
+// scan needs branch B, and only its finest levels may use all three.
+function videoPlan(levels,kernels,alignment,alternate=false){
  let capacity=0,outputs=0
  const grids=levels.map(({g:{U,V},extra})=>{
   const grid={offset:capacity,extra,U,V}
@@ -170,26 +172,27 @@ function videoPlan(levels,kernels,alignment){
    tiles.push(capacity*16+offset*25,offset,U,start,U*V,V,0,0)
  }
  const hogSize=tiles.length*4
- for(let i=0;i<kernels.layers.length;i++){
-  const {kw,d}=kernels.layers[i],final=i===4||i===6
-  const layer=i<5?i:i-2
+ for(let i=0;i<(alternate?10:7);i++){
+  const {kw,d}=kernels.layers[i],final=i===4||i===6||i===9
+  const layer=i<5?i:i<7?i-2:i-5
   while((tiles.length*4)%alignment)tiles.push(0)
   const offset=tiles.length*4
   for(const g of grids){
-   if(i>=5&&!g.extra)continue
+   if(!g.extra&&(alternate?(i===3||i===4):i>=5))continue
    const width=g.U-2*layer,height=g.V-(layer===4?10:2*layer)
    const count=(width+1-kw)*(height-2*d)
    let dst=g.offset
    if(final){
     dst=outputs;outputs+=count
     if(i===4)g.base=dst
-    else g.aux=dst
+    else if(i===6)g.aux=dst
+    else g.side=dst
    }
    for(let start=0;start<count;start+=64)
     tiles.push(g.offset,dst,width,start,count,kernels.offsets[i],kw,d)
   }
   const size=tiles.length*4-offset
-  if(size)passes.push({offset,size,src:layer%2,dst:final?2:1-layer%2})
+  if(size)passes.push({offset,size,src:final?5:layer%2,dst:final?2:layer===3?5:1-layer%2})
  }
  return {capacity,outputs,grids,passes,hogSize,tiles:new Uint32Array(tiles)}
 }
@@ -234,11 +237,11 @@ class VideoGPU{
   this.clear()
   this.device?.destroy()
  }
- prepare(levels,key){
-  if(this.buffers&&this.key===key)return this.plan
+ prepare(levels,key,alternate){
+  if(key!==null&&this.buffers&&this.key===key)return this.plan
   this.clear()
   const device=this.device,usage=GPUBufferUsage
-  const plan=videoPlan(levels,this.kernels,device.limits.minStorageBufferOffsetAlignment)
+  const plan=videoPlan(levels,this.kernels,device.limits.minStorageBufferOffsetAlignment,alternate)
   const {capacity,outputs,tiles,passes}=plan
   const buffer=(size,usage)=>device.createBuffer({size,usage})
   const inputs=capacity*64,bytes=outputs*64
@@ -267,9 +270,9 @@ class VideoGPU{
   this.key=key
   return this.plan={...plan,bytes,preprocess,input:new Float32Array(capacity*41)}
  }
- async evaluate(levels,w,h,crowds){
+ async evaluate(levels,key,alternate=false){
   const device=this.device
-  const plan=this.prepare(levels,w+'x'+h+':'+crowds)
+  const plan=this.prepare(levels,key,alternate)
   const {input,passes,grids,bytes}=plan
   for(let i=0;i<levels.length;i++){
    const {m,g}=levels[i].g
@@ -295,42 +298,83 @@ class VideoGPU{
   encoder.copyBufferToBuffer(out,0,read,0,bytes)
   device.queue.submit([encoder.finish()])
   await read.mapAsync(GPUMapMode.READ)
-  const raw=[],aux=[],{person,config}=this.model
+  const result=[[],[],[]],{person,config,grids:nets}=this.model
   try{
    if(this.lost)throw Error('WebGPU device lost')
    const features=new Float32Array(read.getMappedRange())
    for(let i=0;i<grids.length;i++){
-    const {U,V,base,extra,aux:start}=grids[i],{s,oy}=levels[i]
-    const z=person.net.project(features,base*16,U-8,V-14)
-    raw.push(...cells(z,U,s,0,oy))
-    if(extra){
-     const y=this.model.grids[0].project(features,start*16,U-8,V-14)
-     aux.push(...cells(y,U,s,0,oy,1,config[17]/100))
+    const {U,V,base,aux,side}=grids[i],{s,ox=0,oy=0}=levels[i]
+    function append(branch,net,start,limit){
+     if(start===undefined)return
+     const z=net.project(features,start*16,U-8,V-14)
+     result[branch].push(...cells(z,U,s,ox,oy,1,limit))
     }
+    append(alternate?2:0,person.net,base,alternate?config[17]/100:undefined)
+    append(alternate?0:1,nets[0],aux,config[17]/100)
+    append(1,nets[1],side,config[15]/100)
    }
   }finally{read.unmap()}
-  return {raw,aux}
+  return result
+ }
+ // All photo views receive their original crop, origin and resolution.
+ // Limit simultaneous allocations on mobile. A very large individual
+ // level can occupy a batch by itself. Keep level order for tied scores.
+ async scanPhoto(levels,alternate){
+  const result=[[],[],[]]
+  let batch=[],count=0
+  const flush=async()=>{
+   const streams=await this.evaluate(batch,null,alternate)
+   for(let j=0;j<3;j++)result[j].push(...streams[j])
+   batch=[];count=0
+  }
+  for(const item of levels){
+   const {U,V}=item.g
+   if(U<9||V<15)continue
+   if(count&&count+U*V>65536)await flush()
+   count+=U*V
+   batch.push(item)
+  }
+  if(count)await flush()
+  return alternate?result:result[0]
+ }
+ async photo(p,w,h,{threshold=.7,minHeight=64,extended=true,verify=true}={}){
+  if(!(minHeight>=24))throw Error('Invalid minimum height')
+  return this.process(p,w,h,async()=>{
+   const steps=this.model.photoViews(p,w,h,threshold,minHeight,extended,verify,true)
+   let next=steps.next()
+   while(!next.done){
+    const view=next.value
+    const levels=view.alternate?photoLevels(this.model.config,p,w,h,view.useFine,true):viewLevels(view,true)
+    const raw=await this.scanPhoto(levels,!!view.alternate)
+    next=steps.next(raw)
+   }
+   return next.value
+  })
  }
  async run(p,w,h,{threshold=.7,crowds=true}={}){
-  if(this.busy||this.lost)throw Error('WebGPU detector unavailable')
-  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1080||h>1080||p.length!==4*w*h)
-   throw Error('Invalid video size')
-  this.busy=true
-  try{
-   if(!this.pipeline)await this.initialize()
+  return this.process(p,w,h,async()=>{
    const levels=[]
    videoPyramid(this.model,p,w,h,crowds,(g,s,oy,extra)=>levels.push({g,s,oy,extra}),true)
    if(!levels.length)return []
+   const [raw,aux]=await this.evaluate(levels,w+'x'+h+':'+crowds)
+   return videoBoxes(this.model,p,w,h,threshold,crowds,raw,aux)
+  })
+ }
+ async process(p,w,h,compute){
+  if(this.busy||this.lost)throw Error('WebGPU detector unavailable')
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1080||h>1080||p.length!==4*w*h)
+   throw Error('Invalid frame size')
+  this.busy=true
+  try{
+   if(!this.pipeline)await this.initialize()
    const device=this.device
    device.pushErrorScope('validation')
    device.pushErrorScope('out-of-memory')
-   let result
-   try{result=await this.evaluate(levels,w,h,crowds)}
+   try{return await compute()}
    finally{
     const errors=await Promise.all([device.popErrorScope(),device.popErrorScope()])
-    if(errors.some(Boolean))throw Error('WebGPU computation failed')
+    if(errors.some(Boolean)||this.lost)throw Error('WebGPU computation failed')
    }
-   return videoBoxes(this.model,p,w,h,threshold,crowds,result.raw,result.aux)
   }catch(error){
    this.destroy()
    throw error

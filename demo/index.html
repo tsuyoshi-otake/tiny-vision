@@ -2,11 +2,11 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v25.1 | {{bytes}} B</title>
+<title>tiny-vision 5K v25.2 | {{bytes}} B</title>
 <style>/*CSS*/</style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand">tiny-vision <b class="version">5K v25.1</b></div>
+<div class="brand">tiny-vision <b class="version">5K v25.2</b></div>
 <div class="model-actions">
 <span class="local">研究用・端末内で実行</span>
 <a id="byte-link" href="#model-size">容量の内訳</a>
@@ -15,7 +15,7 @@
 <a class="repo" href="https://github.com/tsuyoshi-otake/tiny-vision" target="_blank" rel="noopener noreferrer" aria-label="GitHubでtiny-visionを開く（新しいタブ）">GitHub<svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M4.5 4H12v7.5"/></svg></a>
 </div></header>
 <main class="wrap">
-<div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
+<div class="heading"><h1><strong>5KB以下</strong>の重みで人物検出</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
 <section id="screen">
 <div class="panel">
@@ -29,8 +29,7 @@
 <h2>表示する結果</h2>
 <div class="tog"><label>人物検出<input id="person" type="checkbox" checked></label>
 <label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label>
-<label id="lightRow" hidden>軽量再生 <small>混雑時の追加検出を省略</small><input id="light" type="checkbox"></label>
-<label id="gpuRow" hidden>WebGPUで検出 <span id="gpuStatus" role="status">再生時のみ</span><input id="gpu" type="checkbox" aria-label="WebGPUで検出" aria-describedby="gpuStatus"></label>
+<label id="gpuRow">WebGPUで検出 <span id="gpuStatus" role="status">確認中…</span><input id="gpu" type="checkbox" aria-label="WebGPUで検出" aria-describedby="gpuStatus"></label>
 <div class="coverage">
 <label>見逃しを減らす追加検出<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
 <div id="coverageInfo">
@@ -55,7 +54,7 @@
 <div id="gallery"></div></div>
 <div class="explain">
 <div><h3>緑の枠と人数</h3><p>実線の枠で囲んだ人を数えます。遠くにいる人や、ほかの人と重なる人は見逃すことがあります。動画では枠の位置や大きさを滑らかに更新します。一時的に見失った人の推定位置は、最長0.2秒間だけ点線で示します。点線の枠は人数に含めません。</p></div>
-<div><h3>番号と軌跡</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠の位置を補正します。一時停止すると、その場面を再検出します。</p></div>
+<div><h3>人物の追跡と一時ID</h3><p>写真の番号は検出順、動画の番号は移動を追うための一時IDです。すれ違いでIDが変わることがあります。再生中は映像の動きを使って、次の検出まで枠の位置を補正します。一時停止すると、その場面を再検出します。</p></div>
 </div>
 </section>
 <div id="error" role="alert"></div>

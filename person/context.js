@@ -1,6 +1,7 @@
 // A second view near the horizon uses the original weights on a 2x image.
 // Each source pixel is sampled exactly once at an even grid coordinate.
-function zoomView(net,p,w,h,cfg){
+function zoomView(net,...args){return runViews(net,zoomViewSteps(net,...args))}
+function* zoomViewSteps(net,p,w,h,cfg){
  const [crop,s0,s1,s2,s3]=cfg
  const W=w*2,H=Math.floor(h*(crop/100))*2
  const a=new Uint8Array(W*H*4)
@@ -13,11 +14,7 @@ function zoomView(net,p,w,h,cfg){
    a[i+3]=255
   }
  }
- const f=integral(a,W,H),raw=[]
- for(const s of [s0/10,s1/10,s2/10,s3/10]){
-  const g=layer(f,W,H,s,a,.5,-.5)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,.5,-.5))
- }
+ const raw=yield {p:a,w:W,h:H,phase:[1,.5,-.5],scales:[s0/10,s1/10,s2/10,s3/10]}
  return voteRank(net,raw,a,W,H,-2,true).map(d=>({...d,x:d.x/2,y:d.y/2,w:d.w/2,h:d.h/2}))
 }
 
@@ -27,10 +24,11 @@ function localSupport(box,others,overlap,floor){
  return best
 }
 
-function zoomPeople(net,p,w,h,normal,base,cfg,scans){
+function zoomPeople(net,...args){return runViews(net,zoomPeopleSteps(net,...args))}
+function* zoomPeopleSteps(net,p,w,h,normal,base,cfg,scans){
  const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
  if(base.length<minimum||w*h>area*10000)return []
- const candidates=zoomView(net,p,w,h,cfg)
+ const candidates=yield* zoomViewSteps(net,p,w,h,cfg)
  if(scans)scans.zoom=candidates
  const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
  const add=[]
@@ -49,7 +47,8 @@ function zoomPeople(net,p,w,h,normal,base,cfg,scans){
 // Mirror the edge into a small margin so anchors can straddle the frame.
 // Only return the visible intersection. The reflected pixels never enter
 // the tracker, and duplicate reflections are suppressed below.
-function borderView(net,p,w,h,cfg){
+function borderView(net,...args){return runViews(net,borderViewSteps(net,...args))}
+function* borderViewSteps(net,p,w,h,cfg){
  const [scale,side,top,bottom,anchor]=cfg,factor=scale/100
  const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)
  const W=2*x0+Math.round(w*factor),H=y0+Math.round(h*factor*(1+bottom/100))
@@ -68,16 +67,17 @@ function borderView(net,p,w,h,cfg){
    a[i]=p[j];a[i+1]=p[j+1];a[i+2]=p[j+2];a[i+3]=255
   }
  }
- const raw=net.raw(a,W,H,anchor)
+ const raw=yield {p:a,w:W,h:H,minH:anchor}
  return net.combine([voteRank(net,raw,a,W,H,-2.8,true)],H,-Infinity).map(b=>({
   x:(b.x-x0)/factor,y:(b.y-y0)/factor,w:b.w/factor,h:b.h/factor,score:b.score,label:'person'
  }))
 }
 
-function borderPeople(net,p,w,h,normal,wide,base,cfg,scans){
+function borderPeople(net,...args){return runViews(net,borderPeopleSteps(net,...args))}
+function* borderPeopleSteps(net,p,w,h,normal,wide,base,cfg,scans){
  const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
  const add=[]
- const boxes=borderView(net,p,w,h,cfg)
+ const boxes=yield* borderViewSteps(net,p,w,h,cfg)
  if(scans)scans.border=boxes
  for(const full of boxes){
   const b=clipPerson(full,w,h)
@@ -115,12 +115,13 @@ function companions(normal,wide,views,base,w,h,cfg){
  return add
 }
 
-function contextPeople(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
+function contextPeople(net,...args){return runViews(net,contextPeopleSteps(net,...args))}
+function* contextPeopleSteps(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
  const base=kept.filter(b=>b.score>=.7)
  const scans={zoom:[],border:[]}
- const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
+ const extra=yield* zoomPeopleSteps(net,p,w,h,normal,base,cfg,scans)
  const border=extra.length
- extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
+ extra.push(...yield* borderPeopleSteps(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
  const pair=extra.length
  extra.push(...companions(normal,wide,views,base,w,h,cfg.subarray(29)))
  const learned=cfg.subarray(42)
@@ -132,7 +133,7 @@ function contextPeople(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
  }
  if(learned.length){
   const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
-  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695),onEmpty,onDetail))
+  accepted.push(...yield* recoverPeopleSteps(net,ctx,scans,learned.subarray(68,695),learned.subarray(695),onEmpty,onDetail))
  }
  return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
 }

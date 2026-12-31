@@ -1,6 +1,7 @@
 // Rotate an anisotropic enlarged crop, then map box centres back to the
 // original frame. Only the photo/paused path pays for this extra pass.
-function detailView(net,p,w,h,config){
+function detailView(net,...args){return runViews(net,detailViewSteps(net,...args))}
+function* detailViewSteps(net,p,w,h,config){
  const sx=config[0]/100,sy=config[1]/100,angle=config[2]/1000
  const W=Math.floor(w*sx),H=Math.floor(h*sy*(config[3]/100)),sn=Math.sin(angle),cs=Math.cos(angle)
  const a=new Uint8Array(4*W*H)
@@ -15,12 +16,8 @@ function detailView(net,p,w,h,config){
   }
   a[i+3]=255
  }
- const raw=[],f=integral(a,W,H)
- for(let i=0;i<6;i++){
-  const s=(config[4+i]+256*config[10+i])/20
-  const g=layer(f,W,H,s,a,0,0)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
- }
+ const scales=Array.from({length:6},(_,i)=>(config[4+i]+256*config[10+i])/20)
+ const raw=yield {p:a,w:W,h:H,scales}
  return voteRank(net,raw,a,W,H,-config[16]/100,true).map(b=>{
   const u=(b.x+b.w/2-W/2)/sx,v=(b.y+b.h/2-H/2)/sy
   return {x:w/2+cs*u+sn*v-b.w/(2*sx),y:H/(2*sy)-sn*u+cs*v-b.h/(2*sy),w:b.w/sx,h:b.h/sy,score:b.score,label:'person'}
@@ -58,7 +55,8 @@ function detailSamples(ctx,scans,config,visit,normalOnly=false){
  }
 }
 
-function recoverPeople(net,ctx,scans,weights,config,onEmpty,onDetail){
+function recoverPeople(net,...args){return runViews(net,recoverPeopleSteps(net,...args))}
+function* recoverPeopleSteps(net,ctx,scans,weights,config,onEmpty,onDetail){
  const {p,w,h,base}=ctx
  if(w*h>config[24]*10000)return []
  if(!base.length){
@@ -66,7 +64,7 @@ function recoverPeople(net,ctx,scans,weights,config,onEmpty,onDetail){
   if(onEmpty)detailSamples(ctx,scans,config,(b,X)=>onEmpty(b,detailScore(X,weights)+config[23]/100),true)
   return []
  }
- scans.detail=detailView(net,p,w,h,config)
+ scans.detail=yield* detailViewSteps(net,p,w,h,config)
  const candidates=[],found=[]
  detailSamples(ctx,scans,config,(b,X)=>{
   const z=detailScore(X,weights)+config[23]/100

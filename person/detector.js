@@ -921,7 +921,8 @@ function fuse(views,overlap=.45,weight=.5,floor=-1.7){
 }
 // Reuse the same CNN and patch head at a different aspect ratio. Replicate
 // the last row to allow anchors to extend below a cropped torso.
-function wideView(net,p,w,h,minH,fast,settings){
+function wideView(net,...args){return runViews(net,wideViewSteps(net,...args))}
+function* wideViewSteps(net,p,w,h,minH,fast,settings){
  const [width,padding,minAnchor]=settings
  const W=Math.round(w*(width/100)),H=Math.floor(h*(1+padding/100))
  const start=Math.max(minAnchor/1.125,minH)
@@ -937,7 +938,7 @@ function wideView(net,p,w,h,minH,fast,settings){
   a[i+3]=255
  }
  for(let y=h;y<H;y++)a.copyWithin(4*W*y,4*W*(h-1),4*W*h)
- const raw=net.raw(a,W,H,start)
+ const raw=yield {p:a,w:W,h:H,minH:start}
  const candidates=net.combine([voteRank(net,raw,a,W,H,-1.7,fast)],H,-Infinity)
  return candidates.map(e=>clipPerson(e,w,h,W/w)).filter(b=>b.h>0&&b.w>0)
 }
@@ -949,16 +950,12 @@ function clipPerson(e,w,h,scale=1,pad=0){
 
 // When a scene already has people, use a denser grid near the horizon.
 // Cap the work on large inputs and reuse the luminance integral.
-function farView(net,p,w,h,base,f,settings){
+function farView(net,...args){return runViews(net,farViewSteps(net,...args))}
+function* farViewSteps(net,p,w,h,base,f,settings){
  if(!base.length)return []
  const [crop,areaLimit,areaRef,s1,s2,s3,maxScale,maxH,overlap,cut,center]=settings
  const area=w*h,scales=area<=areaLimit*10000?[s1/10,s2/10]:[s3/10*Math.max(1,Math.sqrt(area/(areaRef*10000)))]
- const raw=[]
- for(const s of scales){
-  if(s>=maxScale/10)continue
-  const g=layer(f,w,h,s,p,0,0,0,Math.ceil(h*(crop/100)/s)+4)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
- }
+ const raw=yield {p,w,h,f,scales:scales.filter(s=>s<maxScale/10),rows:h*(crop/100)}
  const small=voteRank(net,raw,p,w,h,-2,true)
  const ranked=peers(small.map(d=>({...d,far:true})).concat(base),1,0)
  const extra=[]
@@ -970,8 +967,9 @@ function farView(net,p,w,h,base,f,settings){
  return extra
 }
 
-function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,onDetail){
- const wide=wideView(net,p,w,h,minH,fast,settings)
+function coverage(net,...args){return runViews(net,coverageSteps(net,...args))}
+function* coverageSteps(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,onDetail){
+ const wide=yield* wideViewSteps(net,p,w,h,minH,fast,settings)
  const [rel,overlap,weight,cut,boost,pivot,penalty,weakCut,pad]=settings.subarray(3)
  // Use a fixed reference for cross-view support and suppression. Moving
  // the display threshold should only remove or restore the same boxes.
@@ -990,11 +988,11 @@ function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,onDetai
   const score=rescore(c,wide,overlap,weakCut,penalty/2)
   if(score>b.score)extra.push({...clipPerson(c,w,h,1,c.w*pad/100),score})
  }
- if(minH<=64)extra.push(...farView(net,p,w,h,base,f,settings.subarray(12)))
+ if(minH<=64)extra.push(...yield* farViewSteps(net,p,w,h,base,f,settings.subarray(12)))
  let kept=base.slice()
  for(const b of extra.sort((a,b)=>b.score-a.score))
   if(!kept.some(e=>iou(b,e)>overlap/100)&&!normal.some(e=>e.score>b.score&&iou(b,e)>overlap/100))kept.push(b)
- if(!fast&&minH<=64&&settings.length>23)kept=contextPeople(net,p,w,h,normal,wide,views,kept,settings.subarray(23),onEmpty,onDetail)
+ if(!fast&&minH<=64&&settings.length>23)kept=yield* contextPeopleSteps(net,p,w,h,normal,wide,views,kept,settings.subarray(23),onEmpty,onDetail)
  // Retain original weak hypotheses at lower thresholds unless replaced.
  const additions=kept.slice(base.length)
  for(const b of normal)if(b.score<.7&&!additions.some(e=>e.score>=b.score&&iou(b,e)>overlap/100))kept.push(b)
@@ -1002,7 +1000,8 @@ function coverage(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,onDetai
 }
 // A second view near the horizon uses the original weights on a 2x image.
 // Each source pixel is sampled exactly once at an even grid coordinate.
-function zoomView(net,p,w,h,cfg){
+function zoomView(net,...args){return runViews(net,zoomViewSteps(net,...args))}
+function* zoomViewSteps(net,p,w,h,cfg){
  const [crop,s0,s1,s2,s3]=cfg
  const W=w*2,H=Math.floor(h*(crop/100))*2
  const a=new Uint8Array(W*H*4)
@@ -1015,11 +1014,7 @@ function zoomView(net,p,w,h,cfg){
    a[i+3]=255
   }
  }
- const f=integral(a,W,H),raw=[]
- for(const s of [s0/10,s1/10,s2/10,s3/10]){
-  const g=layer(f,W,H,s,a,.5,-.5)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,.5,-.5))
- }
+ const raw=yield {p:a,w:W,h:H,phase:[1,.5,-.5],scales:[s0/10,s1/10,s2/10,s3/10]}
  return voteRank(net,raw,a,W,H,-2,true).map(d=>({...d,x:d.x/2,y:d.y/2,w:d.w/2,h:d.h/2}))
 }
 
@@ -1029,10 +1024,11 @@ function localSupport(box,others,overlap,floor){
  return best
 }
 
-function zoomPeople(net,p,w,h,normal,base,cfg,scans){
+function zoomPeople(net,...args){return runViews(net,zoomPeopleSteps(net,...args))}
+function* zoomPeopleSteps(net,p,w,h,normal,base,cfg,scans){
  const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
  if(base.length<minimum||w*h>area*10000)return []
- const candidates=zoomView(net,p,w,h,cfg)
+ const candidates=yield* zoomViewSteps(net,p,w,h,cfg)
  if(scans)scans.zoom=candidates
  const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
  const add=[]
@@ -1051,7 +1047,8 @@ function zoomPeople(net,p,w,h,normal,base,cfg,scans){
 // Mirror the edge into a small margin so anchors can straddle the frame.
 // Only return the visible intersection. The reflected pixels never enter
 // the tracker, and duplicate reflections are suppressed below.
-function borderView(net,p,w,h,cfg){
+function borderView(net,...args){return runViews(net,borderViewSteps(net,...args))}
+function* borderViewSteps(net,p,w,h,cfg){
  const [scale,side,top,bottom,anchor]=cfg,factor=scale/100
  const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)
  const W=2*x0+Math.round(w*factor),H=y0+Math.round(h*factor*(1+bottom/100))
@@ -1070,16 +1067,17 @@ function borderView(net,p,w,h,cfg){
    a[i]=p[j];a[i+1]=p[j+1];a[i+2]=p[j+2];a[i+3]=255
   }
  }
- const raw=net.raw(a,W,H,anchor)
+ const raw=yield {p:a,w:W,h:H,minH:anchor}
  return net.combine([voteRank(net,raw,a,W,H,-2.8,true)],H,-Infinity).map(b=>({
   x:(b.x-x0)/factor,y:(b.y-y0)/factor,w:b.w/factor,h:b.h/factor,score:b.score,label:'person'
  }))
 }
 
-function borderPeople(net,p,w,h,normal,wide,base,cfg,scans){
+function borderPeople(net,...args){return runViews(net,borderPeopleSteps(net,...args))}
+function* borderPeopleSteps(net,p,w,h,normal,wide,base,cfg,scans){
  const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
  const add=[]
- const boxes=borderView(net,p,w,h,cfg)
+ const boxes=yield* borderViewSteps(net,p,w,h,cfg)
  if(scans)scans.border=boxes
  for(const full of boxes){
   const b=clipPerson(full,w,h)
@@ -1117,12 +1115,13 @@ function companions(normal,wide,views,base,w,h,cfg){
  return add
 }
 
-function contextPeople(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
+function contextPeople(net,...args){return runViews(net,contextPeopleSteps(net,...args))}
+function* contextPeopleSteps(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
  const base=kept.filter(b=>b.score>=.7)
  const scans={zoom:[],border:[]}
- const extra=zoomPeople(net,p,w,h,normal,base,cfg,scans)
+ const extra=yield* zoomPeopleSteps(net,p,w,h,normal,base,cfg,scans)
  const border=extra.length
- extra.push(...borderPeople(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
+ extra.push(...yield* borderPeopleSteps(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))
  const pair=extra.length
  extra.push(...companions(normal,wide,views,base,w,h,cfg.subarray(29)))
  const learned=cfg.subarray(42)
@@ -1134,7 +1133,7 @@ function contextPeople(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
  }
  if(learned.length){
   const ctx={p,w,h,normal,wide,views,base:base.concat(accepted).sort((a,b)=>b.score-a.score)}
-  accepted.push(...recoverPeople(net,ctx,scans,learned.subarray(68,695),learned.subarray(695),onEmpty,onDetail))
+  accepted.push(...yield* recoverPeopleSteps(net,ctx,scans,learned.subarray(68,695),learned.subarray(695),onEmpty,onDetail))
  }
  return kept.filter(b=>b.score>=.7||!accepted.some(a=>iou(a,b)>cfg[8]/100)).concat(accepted)
 }
@@ -1213,7 +1212,8 @@ function rankContext(extra,border,pair,normal,wide,views,base,p,w,h,bytes){
 }
 // Rotate an anisotropic enlarged crop, then map box centres back to the
 // original frame. Only the photo/paused path pays for this extra pass.
-function detailView(net,p,w,h,config){
+function detailView(net,...args){return runViews(net,detailViewSteps(net,...args))}
+function* detailViewSteps(net,p,w,h,config){
  const sx=config[0]/100,sy=config[1]/100,angle=config[2]/1000
  const W=Math.floor(w*sx),H=Math.floor(h*sy*(config[3]/100)),sn=Math.sin(angle),cs=Math.cos(angle)
  const a=new Uint8Array(4*W*H)
@@ -1228,12 +1228,8 @@ function detailView(net,p,w,h,config){
   }
   a[i+3]=255
  }
- const raw=[],f=integral(a,W,H)
- for(let i=0;i<6;i++){
-  const s=(config[4+i]+256*config[10+i])/20
-  const g=layer(f,W,H,s,a,0,0)
-  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s))
- }
+ const scales=Array.from({length:6},(_,i)=>(config[4+i]+256*config[10+i])/20)
+ const raw=yield {p:a,w:W,h:H,scales}
  return voteRank(net,raw,a,W,H,-config[16]/100,true).map(b=>{
   const u=(b.x+b.w/2-W/2)/sx,v=(b.y+b.h/2-H/2)/sy
   return {x:w/2+cs*u+sn*v-b.w/(2*sx),y:H/(2*sy)-sn*u+cs*v-b.h/(2*sy),w:b.w/sx,h:b.h/sy,score:b.score,label:'person'}
@@ -1271,7 +1267,8 @@ function detailSamples(ctx,scans,config,visit,normalOnly=false){
  }
 }
 
-function recoverPeople(net,ctx,scans,weights,config,onEmpty,onDetail){
+function recoverPeople(net,...args){return runViews(net,recoverPeopleSteps(net,...args))}
+function* recoverPeopleSteps(net,ctx,scans,weights,config,onEmpty,onDetail){
  const {p,w,h,base}=ctx
  if(w*h>config[24]*10000)return []
  if(!base.length){
@@ -1279,7 +1276,7 @@ function recoverPeople(net,ctx,scans,weights,config,onEmpty,onDetail){
   if(onEmpty)detailSamples(ctx,scans,config,(b,X)=>onEmpty(b,detailScore(X,weights)+config[23]/100),true)
   return []
  }
- scans.detail=detailView(net,p,w,h,config)
+ scans.detail=yield* detailViewSteps(net,p,w,h,config)
  const candidates=[],found=[]
  detailSamples(ctx,scans,config,(b,X)=>{
   const z=detailScore(X,weights)+config[23]/100
@@ -1316,6 +1313,32 @@ function cells(z,U,s,ox=0,oy=0,stretch=1,maxWidth=1.35) {
  }
  return a
 }
+// Each view produces a sequence of grids with a common image and origin.
+// Yield only the expensive scans. Geometry and decisions about the next
+// view are shared between the synchronous and asynchronous engines.
+function* viewLevels({p,w,h,minH,step=1.18,phase=[1,0,0],f=integral(p,w,h),scales,rows},gpu){
+ const [factor,ox,oy]=phase
+ function at(s){
+  const g=layer(f,w,h,s,p,ox,oy,0,rows?Math.ceil(rows/s)+4:0,gpu)
+  return {g,s,ox,oy}
+ }
+ if(scales){
+  for(const s of scales)yield at(s)
+ }else{
+  for(let s=minH*1.125/12*factor;s<h/9.6;s*=step)yield at(s)
+ }
+}
+function cpuView(net,view){
+ const raw=[]
+ for(const {g,s,ox,oy} of viewLevels(view,false))
+  if(g.U>=9&&g.V>=15)raw.push(...cells(net.net.run(g),g.U,s,ox,oy))
+ return raw
+}
+function runViews(net,steps){
+ let item=steps.next()
+ while(!item.done)item=steps.next(cpuView(net,item.value))
+ return item.value
+}
 class BodyDetector{
  constructor(bytes){
   const {raw,length}=expandDetector(bytes)
@@ -1333,22 +1356,23 @@ class BodyDetector{
   this.head=new PatchHead(this.mix?post.subarray(0,this.calibration?-13:-7):post)
  }
  raw(p,w,h,minH=64,step=1.18,flip=true,[factor,ox,oy]=[1,0,0],f=integral(p,w,h)){
-  const raw=[]
-  for(let s=minH*1.125/12*factor;s<h/9.6;s*=step){
-    const g=layer(f,w,h,s,p,ox,oy)
-    if(g.U<9||g.V<15)continue
-    raw.push(...cells(this.net.run(g,flip),g.U,s,ox,oy))
-  }
-  return raw
+  return cpuView(this,{p,w,h,minH,step,phase:[factor,ox,oy],f})
  }
- detect(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail){
-  if(!this.mix)return this.single(p,w,h,limit,minH)
-  const count=fast&&this.calibration?1:this.mix[0]
-  const f=integral(p,w,h)
-  const views=phases.slice(0,count).map(phase=>this.single(p,w,h,-1.7,minH,phase,f))
+ detect(...args){
+  return runViews(this,this.views(...args))
+ }
+ *views(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail){
+  const count=fast&&this.calibration?1:this.mix?.[0]||1
+  const f=integral(p,w,h),views=[]
+  for(const phase of phases.slice(0,count)){
+   const raw=yield {p,w,h,minH,phase,f}
+   views.push(voteRank(this,raw,p,w,h,this.mix?-1.7:limit))
+  }
+  if(!this.mix)return views[0]
   if(!settings||minH>h)return this.combine(views,h,limit)
   const normal=this.combine(views,h,-Infinity)
-  return coverage(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail).filter(b=>b.score>=limit)
+  const all=yield* coverageSteps(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail)
+  return all.filter(b=>b.score>=limit)
  }
  combine(views,h,limit=.7){
   const [,overlap,weight,floor,cut,gain,scale]=this.mix
@@ -1683,14 +1707,34 @@ function alternateGrids(bytes,deltas){
  return [new GridNet(a),new GridNet(b)]
 }
 
-// Both auxiliary classifiers use the same pixels and first two convolutions.
-function scanPyramid(grids,p,w,h,cfg,fine){
- const f=integral(p,w,h),raw=[[],[],[]]
- let levels=0
+function needsFine(model,boxes){
+ let count=0
+ for(const b of boxes)if(b.score>=.7&&++count>=model.config[26])return true
+ return false
+}
+
+// Count only levels large enough to produce cells. The CPU consumes each
+// level immediately, while WebGPU batches the same levels in scan order.
+function* photoLevels(cfg,p,w,h,useFine,gpu=false){
+ const f=integral(p,w,h)
+ let level=0
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
-  const g=layer(f,w,h,s,p)
+  const g=layer(f,w,h,s,p,0,0,0,0,gpu)
   if(g.U<9||g.V<15)continue
-  const [a,b,c]=grids[0].pair(g,grids[1],levels++<cfg[27]?fine:null)
+  yield {g,s,extra:useFine&&level<cfg[27]}
+  level++
+ }
+}
+
+function photoPyramid(model,p,w,h,useFine,gpu=false){
+ return Array.from(photoLevels(model.config,p,w,h,useFine,gpu))
+}
+
+// Keep the standalone scan signature used by training scripts.
+function scanPyramid(grids,p,w,h,cfg,fine){
+ const raw=[[],[],[]]
+ for(const {g,s,extra} of photoLevels(cfg,p,w,h,!!fine)){
+  const [a,b,c]=grids[0].pair(g,grids[1],extra?fine:null)
   if(c)raw[2].push(...cells(c,g.U,s,0,0,1,cfg[17]/100))
   raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
   raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
@@ -1738,11 +1782,11 @@ function fineScore(x,view,c,head){
  return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
 }
 
-function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
+function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[],providedStreams=null){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
- const fine=base.length>=c[26]?person.net:null
- const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
+ const streams=providedStreams??scanPyramid(grids,p,w,h,c,needsFine(model,base)?person.net:null)
+ const candidates=[],pyramids=[]
  const [group,cap,nms,penalty]=model.peaks
  let finePeaks=[]
  function rankPeaks(i,peaks,output,protectedBoxes,margin){
@@ -1870,8 +1914,8 @@ function videoBoxes(model,p,w,h,limit,crowds,raw,aux){
  }
  return mergeScale(boxes,add,overlap).filter(b=>b.score>=limit)
 }
-// WebGPU is opt-in and confined to video convolution. Batch all pyramid
-// levels so each frame requires one upload, one submission and one readback.
+// WebGPU for photos, paused frames and live video. Group pyramid levels
+// into bounded batches. A video frame uses one submission and readback.
 // One invocation computes all 16 channels at one spatial position.
 const videoKernel=`
 struct Tile {
@@ -2012,7 +2056,7 @@ fn normalizeGrid(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_
 // Each layer starts with a bias vector. Pad the 15-channel HOG input to
 // 16 channels so every layer can use the same aligned vector operations.
 function videoCoefficients(model){
- const layers=model.person.net.conv.concat(model.grids[0].conv.slice(3))
+ const layers=model.person.net.conv.concat(model.grids[0].conv.slice(3),model.grids[1].conv.slice(2))
  const data=new Float32Array(layers.reduce((n,l)=>n+16+3*l.kw*256,0))
  let i=0
  const offsets=layers.map(({c,kw,weights,bias})=>{
@@ -2027,9 +2071,11 @@ function videoCoefficients(model){
  return {data,offsets,layers}
 }
 
-// Slot A holds the input, layer 2 and either layer 4. Slot B holds layers
-// 1 and 3. Both final layers write into disjoint regions of the readback.
-function videoPlan(levels,kernels,alignment){
+// A holds the input and layer 2, B layers 1 and 3. Reuse the gradient
+// buffer for layer 4 so the two shared layers survive all three branches.
+// The primary and A branches also share layer 3. Only the extra photo
+// scan needs branch B, and only its finest levels may use all three.
+function videoPlan(levels,kernels,alignment,alternate=false){
  let capacity=0,outputs=0
  const grids=levels.map(({g:{U,V},extra})=>{
   const grid={offset:capacity,extra,U,V}
@@ -2042,26 +2088,27 @@ function videoPlan(levels,kernels,alignment){
    tiles.push(capacity*16+offset*25,offset,U,start,U*V,V,0,0)
  }
  const hogSize=tiles.length*4
- for(let i=0;i<kernels.layers.length;i++){
-  const {kw,d}=kernels.layers[i],final=i===4||i===6
-  const layer=i<5?i:i-2
+ for(let i=0;i<(alternate?10:7);i++){
+  const {kw,d}=kernels.layers[i],final=i===4||i===6||i===9
+  const layer=i<5?i:i<7?i-2:i-5
   while((tiles.length*4)%alignment)tiles.push(0)
   const offset=tiles.length*4
   for(const g of grids){
-   if(i>=5&&!g.extra)continue
+   if(!g.extra&&(alternate?(i===3||i===4):i>=5))continue
    const width=g.U-2*layer,height=g.V-(layer===4?10:2*layer)
    const count=(width+1-kw)*(height-2*d)
    let dst=g.offset
    if(final){
     dst=outputs;outputs+=count
     if(i===4)g.base=dst
-    else g.aux=dst
+    else if(i===6)g.aux=dst
+    else g.side=dst
    }
    for(let start=0;start<count;start+=64)
     tiles.push(g.offset,dst,width,start,count,kernels.offsets[i],kw,d)
   }
   const size=tiles.length*4-offset
-  if(size)passes.push({offset,size,src:layer%2,dst:final?2:1-layer%2})
+  if(size)passes.push({offset,size,src:final?5:layer%2,dst:final?2:layer===3?5:1-layer%2})
  }
  return {capacity,outputs,grids,passes,hogSize,tiles:new Uint32Array(tiles)}
 }
@@ -2106,11 +2153,11 @@ class VideoGPU{
   this.clear()
   this.device?.destroy()
  }
- prepare(levels,key){
-  if(this.buffers&&this.key===key)return this.plan
+ prepare(levels,key,alternate){
+  if(key!==null&&this.buffers&&this.key===key)return this.plan
   this.clear()
   const device=this.device,usage=GPUBufferUsage
-  const plan=videoPlan(levels,this.kernels,device.limits.minStorageBufferOffsetAlignment)
+  const plan=videoPlan(levels,this.kernels,device.limits.minStorageBufferOffsetAlignment,alternate)
   const {capacity,outputs,tiles,passes}=plan
   const buffer=(size,usage)=>device.createBuffer({size,usage})
   const inputs=capacity*64,bytes=outputs*64
@@ -2139,9 +2186,9 @@ class VideoGPU{
   this.key=key
   return this.plan={...plan,bytes,preprocess,input:new Float32Array(capacity*41)}
  }
- async evaluate(levels,w,h,crowds){
+ async evaluate(levels,key,alternate=false){
   const device=this.device
-  const plan=this.prepare(levels,w+'x'+h+':'+crowds)
+  const plan=this.prepare(levels,key,alternate)
   const {input,passes,grids,bytes}=plan
   for(let i=0;i<levels.length;i++){
    const {m,g}=levels[i].g
@@ -2167,42 +2214,83 @@ class VideoGPU{
   encoder.copyBufferToBuffer(out,0,read,0,bytes)
   device.queue.submit([encoder.finish()])
   await read.mapAsync(GPUMapMode.READ)
-  const raw=[],aux=[],{person,config}=this.model
+  const result=[[],[],[]],{person,config,grids:nets}=this.model
   try{
    if(this.lost)throw Error('WebGPU device lost')
    const features=new Float32Array(read.getMappedRange())
    for(let i=0;i<grids.length;i++){
-    const {U,V,base,extra,aux:start}=grids[i],{s,oy}=levels[i]
-    const z=person.net.project(features,base*16,U-8,V-14)
-    raw.push(...cells(z,U,s,0,oy))
-    if(extra){
-     const y=this.model.grids[0].project(features,start*16,U-8,V-14)
-     aux.push(...cells(y,U,s,0,oy,1,config[17]/100))
+    const {U,V,base,aux,side}=grids[i],{s,ox=0,oy=0}=levels[i]
+    function append(branch,net,start,limit){
+     if(start===undefined)return
+     const z=net.project(features,start*16,U-8,V-14)
+     result[branch].push(...cells(z,U,s,ox,oy,1,limit))
     }
+    append(alternate?2:0,person.net,base,alternate?config[17]/100:undefined)
+    append(alternate?0:1,nets[0],aux,config[17]/100)
+    append(1,nets[1],side,config[15]/100)
    }
   }finally{read.unmap()}
-  return {raw,aux}
+  return result
+ }
+ // All photo views receive their original crop, origin and resolution.
+ // Limit simultaneous allocations on mobile. A very large individual
+ // level can occupy a batch by itself. Keep level order for tied scores.
+ async scanPhoto(levels,alternate){
+  const result=[[],[],[]]
+  let batch=[],count=0
+  const flush=async()=>{
+   const streams=await this.evaluate(batch,null,alternate)
+   for(let j=0;j<3;j++)result[j].push(...streams[j])
+   batch=[];count=0
+  }
+  for(const item of levels){
+   const {U,V}=item.g
+   if(U<9||V<15)continue
+   if(count&&count+U*V>65536)await flush()
+   count+=U*V
+   batch.push(item)
+  }
+  if(count)await flush()
+  return alternate?result:result[0]
+ }
+ async photo(p,w,h,{threshold=.7,minHeight=64,extended=true,verify=true}={}){
+  if(!(minHeight>=24))throw Error('Invalid minimum height')
+  return this.process(p,w,h,async()=>{
+   const steps=this.model.photoViews(p,w,h,threshold,minHeight,extended,verify,true)
+   let next=steps.next()
+   while(!next.done){
+    const view=next.value
+    const levels=view.alternate?photoLevels(this.model.config,p,w,h,view.useFine,true):viewLevels(view,true)
+    const raw=await this.scanPhoto(levels,!!view.alternate)
+    next=steps.next(raw)
+   }
+   return next.value
+  })
  }
  async run(p,w,h,{threshold=.7,crowds=true}={}){
-  if(this.busy||this.lost)throw Error('WebGPU detector unavailable')
-  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1080||h>1080||p.length!==4*w*h)
-   throw Error('Invalid video size')
-  this.busy=true
-  try{
-   if(!this.pipeline)await this.initialize()
+  return this.process(p,w,h,async()=>{
    const levels=[]
    videoPyramid(this.model,p,w,h,crowds,(g,s,oy,extra)=>levels.push({g,s,oy,extra}),true)
    if(!levels.length)return []
+   const [raw,aux]=await this.evaluate(levels,w+'x'+h+':'+crowds)
+   return videoBoxes(this.model,p,w,h,threshold,crowds,raw,aux)
+  })
+ }
+ async process(p,w,h,compute){
+  if(this.busy||this.lost)throw Error('WebGPU detector unavailable')
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1080||h>1080||p.length!==4*w*h)
+   throw Error('Invalid frame size')
+  this.busy=true
+  try{
+   if(!this.pipeline)await this.initialize()
    const device=this.device
    device.pushErrorScope('validation')
    device.pushErrorScope('out-of-memory')
-   let result
-   try{result=await this.evaluate(levels,w,h,crowds)}
+   try{return await compute()}
    finally{
     const errors=await Promise.all([device.popErrorScope(),device.popErrorScope()])
-    if(errors.some(Boolean))throw Error('WebGPU computation failed')
+    if(errors.some(Boolean)||this.lost)throw Error('WebGPU computation failed')
    }
-   return videoBoxes(this.model,p,w,h,threshold,crowds,result.raw,result.aux)
   }catch(error){
    this.destroy()
    throw error

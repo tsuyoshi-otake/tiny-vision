@@ -6,11 +6,11 @@ const read=f=>fs.readFileSync(f,'utf8')
 const before=require('../release/tiny-vision-5k-v25.js')
 const Model=require('..'),bytes=fs.readFileSync('release/vision-5k-v25.bin')
 const previous=new before(bytes),model=new Model(bytes)
-const src=read('release/tiny-vision-5k-v25.1.js')
+const src=read('release/tiny-vision-5k-v25.2.js')
 const {videoPlan,videoPyramid,videoCoefficients}=Function('module',src+
  ';return {videoPlan,videoPyramid,videoCoefficients}')()
 const kernels=videoCoefficients(model)
-assert.equal(kernels.layers.length,7)
+assert.equal(kernels.layers.length,10)
 for(const [index,layer] of kernels.layers.entries()){
  const start=kernels.offsets[index]*4
  assert.deepEqual(kernels.data.slice(start,start+16),layer.bias)
@@ -56,6 +56,29 @@ for(const [w,h] of [[12,13],[129,241],[287,159],[512,288]]){
   assert.equal(written,outputs)
  }
 }
+// The extra photo pyramid has A and B at every scale and an optional
+// third branch at the finest scales. Its first two shared layers must
+// remain intact until B consumes them.
+for(const fine of [false,true]){
+ const levels=[{g:{U:43,V:30},extra:fine},{g:{U:15,V:20},extra:false}]
+ const {grids,passes,outputs}=videoPlan(levels,kernels,256,true)
+ assert.equal(passes.length,fine?10:8)
+ const ends=[]
+ for(const g of grids){
+  assert.equal(g.base!==undefined,g.extra)
+  for(const start of [g.aux,g.side,...(g.extra?[g.base]:[])]){
+   assert.ok(Number.isInteger(start))
+   ends.push([start,start+(g.U-8)*(g.V-14)])
+  }
+ }
+ let next=0
+ for(const [start,end] of ends.sort((a,b)=>a[0]-b[0])){
+  assert.equal(next,start)
+  next=end
+ }
+ assert.equal(next,outputs)
+ assert.ok(passes.slice(2).every(p=>p.dst!==0))
+}
 const p=pixels(147,120)
 assert.deepEqual(model.run(p,147,120),previous.run(p,147,120))
 
@@ -89,6 +112,36 @@ async function check(){
  assert.equal(result.gpu,false)
  assert.equal(result.time,1)
  assert.deepEqual(result.boxes,previous.run(p,147,120,{...opts,time:null}))
+ // Photo and paused-frame inference uses the async GPU interface.
+ // Changing only the displayed threshold should not repeat a scan.
+ const scans=[]
+ class Photo{
+  async photo(data,w,h,settings){
+   scans.push(settings)
+   assert.equal(settings.time,null)
+   return [{score:.85,x:3},{score:1.28,x:7}]
+  }
+ }
+ const port={}
+ Function('TinyVision','VideoGPU','self','navigator',worker)(Model,Photo,port,{gpu:{}})
+ const send=(opts,revision=1)=>new Promise(resolve=>{
+  port.postMessage=resolve
+  port.onmessage({data:{frame,revision,floor:-.4,opts:{time:2,extended:true,threshold:.7,...opts},gpu:true}})
+ })
+ const first=await send({})
+ assert.equal(first.gpu,true)
+ assert.equal(first.reused,false)
+ first.boxes[1].x=0
+ const again=await send({threshold:1.2})
+ assert.equal(again.reused,true)
+ assert.deepEqual(again.boxes,[{score:1.28,x:7}])
+ for(const mode of [{verify:'support'},{verify:false},{extended:false}])
+  assert.equal((await send(mode)).reused,false)
+ assert.equal((await send({})).reused,true)
+ assert.equal((await send({},2)).reused,false)
+ assert.equal(scans.length,5)
+ assert.ok(scans.every(opt=>opt.threshold===-.4))
+ console.log('Verified GPU photo branching, paused-frame caching and mode changes.')
  console.log('Verified CPU parity, GPU batch bounds, software adapter rejection and same-frame CPU retry.')
 }
 check().catch(e=>{console.error(e);process.exitCode=1})

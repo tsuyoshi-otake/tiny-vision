@@ -15,14 +15,34 @@ function alternateGrids(bytes,deltas){
  return [new GridNet(a),new GridNet(b)]
 }
 
-// Both auxiliary classifiers use the same pixels and first two convolutions.
-function scanPyramid(grids,p,w,h,cfg,fine){
- const f=integral(p,w,h),raw=[[],[],[]]
- let levels=0
+function needsFine(model,boxes){
+ let count=0
+ for(const b of boxes)if(b.score>=.7&&++count>=model.config[26])return true
+ return false
+}
+
+// Count only levels large enough to produce cells. The CPU consumes each
+// level immediately, while WebGPU batches the same levels in scan order.
+function* photoLevels(cfg,p,w,h,useFine,gpu=false){
+ const f=integral(p,w,h)
+ let level=0
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
-  const g=layer(f,w,h,s,p)
+  const g=layer(f,w,h,s,p,0,0,0,0,gpu)
   if(g.U<9||g.V<15)continue
-  const [a,b,c]=grids[0].pair(g,grids[1],levels++<cfg[27]?fine:null)
+  yield {g,s,extra:useFine&&level<cfg[27]}
+  level++
+ }
+}
+
+function photoPyramid(model,p,w,h,useFine,gpu=false){
+ return Array.from(photoLevels(model.config,p,w,h,useFine,gpu))
+}
+
+// Keep the standalone scan signature used by training scripts.
+function scanPyramid(grids,p,w,h,cfg,fine){
+ const raw=[[],[],[]]
+ for(const {g,s,extra} of photoLevels(cfg,p,w,h,!!fine)){
+  const [a,b,c]=grids[0].pair(g,grids[1],extra?fine:null)
   if(c)raw[2].push(...cells(c,g.U,s,0,0,1,cfg[17]/100))
   raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
   raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
@@ -70,11 +90,11 @@ function fineScore(x,view,c,head){
  return sum*view.getFloat32(46,true)+view.getFloat32(50,true)+(c[28]+c[29]*x[17])/100
 }
 
-function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
+function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[],providedStreams=null){
  const {config:c,person,grids,rank,headWeights}=model
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
- const fine=base.length>=c[26]?person.net:null
- const streams=scanPyramid(grids,p,w,h,c,fine),candidates=[],pyramids=[]
+ const streams=providedStreams??scanPyramid(grids,p,w,h,c,needsFine(model,base)?person.net:null)
+ const candidates=[],pyramids=[]
  const [group,cap,nms,penalty]=model.peaks
  let finePeaks=[]
  function rankPeaks(i,peaks,output,protectedBoxes,margin){
