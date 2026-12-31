@@ -3,13 +3,13 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {digest}=require('../wide26/trace.cjs')
-const {score,summarize}=require('../wide26/eval.cjs')
+const {score,summarize,sameBoxes}=require('../wide26/eval.cjs')
 const {reference}=require('../joint29/primary.cjs')
 const {compare,report}=require('./eval.cjs')
 const {encode,parse,prepare,select}=require('./detector.cjs')
 const {pack,unpack}=require('./codec.cjs')
 function* grid(){
- for(const cut of [6,7,8])
+ for(const cut of [6,7,8,9,10,12])
  for(const [wide,shield,match] of [[10,0,12],[10,10,12],[10,8,10],[9,10,12],[8,8,10],[0,6,9]])
  for(const blend of [0,3,5])
  for(const peers of [2,3,5])
@@ -23,11 +23,13 @@ function evaluate(data,boxes){
 }
 function search(data){
  const trials=[]
+ const cache=data.map(d=>({boxes:d.primary,counts:score(d.row,d.primary)}))
  function add(params){
   let tp=0,fp=0,bgFP=0,smallWideTP=0
-  for(const d of data){
+  for(const [i,d] of data.entries()){
    const pred=select(d.prepared,params)
-   const a=score(d.row,pred)
+   if(!sameBoxes(pred,cache[i].boxes))cache[i]={boxes:pred,counts:score(d.row,pred)}
+   const a=cache[i].counts
    tp+=a.tp;fp+=a.fp;bgFP+=a.bgFP;smallWideTP+=a.smallWideTP
   }
   trials.push({params,tp,fp,bgFP,smallWideTP,f1:2*tp/(1819+tp+fp)})

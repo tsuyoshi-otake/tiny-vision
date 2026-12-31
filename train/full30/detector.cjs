@@ -29,12 +29,15 @@ function nearest(b,arr){
 function prepare({initial,peaks:[a,b]}){
  const main=initial.map(q=>({q,A:nearest(q,a),B:nearest(q,b)}))
  const extras=b.map(q=>({q,A:nearest(q,a)}))
- return {main,extras}
+ return {main,extras,group:initial.filter(q=>q.score>=.7).length>=2}
 }
-function select({main,extras},c){
+function select({main,extras,group},c){
  const boxes=[],base=[]
+ // Codes 9+ tighten admission in sparse scenes only. The low threshold
+ // for groups never changes which images qualify as groups.
+ const cutoff=(c.cut>=9 && group) ? .6 : c.cut/10
  for(const {q,A,B} of main){
-  if(q.score<c.cut/10)continue
+  if(q.score<cutoff)continue
   base.push(q)
   const backed=t=>t.overlap>=c.match/20&&t.peak&&t.peak.score>=-4
   if(q.score<c.shield/5&&q.w/q.h>=c.wide/20&&!backed(A)&&!backed(B))continue

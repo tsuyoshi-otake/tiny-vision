@@ -16,7 +16,7 @@ function createStreams(body,frozen=false){
  let buffers
  k.scan=function(r,l,selected){
   const out=scan.call(this,r,l,selected)
-  if(selected[1]===model.grids[1]){
+  if(buffers&&selected[1]===model.grids[1]){
    for(let j=0;j<2;j++)buffers[j].push(...api.hypotheses(out[j],l.size[0],l.s,l.ox,l.oy,c[j?15:17]/100))
   }
   return out
