@@ -1,0 +1,479 @@
+{
+  "2": {
+    "hash": "79ec5c39da91e86ad2d1265d1f4547c8595101214335fa7f7d6c9604a9bc97d0",
+    "patches": 512,
+    "streams": [
+      {
+        "levels": [
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.02605443055052289,
+            "relativeFeatureRMS": 0.053000546601969886,
+            "r": 0.027441440150141716,
+            "gain": 0.04819408804178238
+          },
+          {
+            "generatedNonzero": 620,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.024896902568591946,
+            "relativeFeatureRMS": 0.10448812681400019,
+            "r": 0.026278013363480568,
+            "gain": 0.057312753051519394
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0239513774316552,
+            "relativeFeatureRMS": 0.12345828055187706,
+            "r": 0.025163911283016205,
+            "gain": 0.0883883461356163
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.03634871398926696,
+            "relativeFeatureRMS": 0.17048409847885945,
+            "r": 0.03407836705446243,
+            "gain": 0.13631346821784973
+          },
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.018330652444095357,
+            "relativeFeatureRMS": 0.1620535528513552,
+            "r": 0.012581955641508102,
+            "gain": 0.125
+          }
+        ],
+        "scoreRMS": 0.5334200080153584,
+        "regressionRMS": 0.10028815329975595
+      },
+      {
+        "levels": [
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.02605443055052289,
+            "relativeFeatureRMS": 0.053000546601969886,
+            "r": 0.027441440150141716,
+            "gain": 0.04819408804178238
+          },
+          {
+            "generatedNonzero": 620,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.024896902568591946,
+            "relativeFeatureRMS": 0.10448812681400019,
+            "r": 0.026278013363480568,
+            "gain": 0.057312753051519394
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0239513774316552,
+            "relativeFeatureRMS": 0.12345828055187706,
+            "r": 0.025163911283016205,
+            "gain": 0.0883883461356163
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.03617684565843214,
+            "relativeFeatureRMS": 0.1931427881639485,
+            "r": 0.03407836705446243,
+            "gain": 0.13631346821784973
+          },
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.017059697588528603,
+            "relativeFeatureRMS": 0.1873294459344042,
+            "r": 0.012581955641508102,
+            "gain": 0.125
+          }
+        ],
+        "scoreRMS": 0.32323216911597996,
+        "regressionRMS": 0.08163097298386816
+      },
+      {
+        "levels": [
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.02605443055052289,
+            "relativeFeatureRMS": 0.053000546601969886,
+            "r": 0.027441440150141716,
+            "gain": 0.04819408804178238
+          },
+          {
+            "generatedNonzero": 620,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.024896902568591946,
+            "relativeFeatureRMS": 0.10448812681400019,
+            "r": 0.026278013363480568,
+            "gain": 0.057312753051519394
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.024381228925823204,
+            "relativeFeatureRMS": 0.12539327498846028,
+            "r": 0.025163911283016205,
+            "gain": 0.0883883461356163
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.036752807018430804,
+            "relativeFeatureRMS": 0.19575665512295393,
+            "r": 0.03407836705446243,
+            "gain": 0.13631346821784973
+          },
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.017543320080735524,
+            "relativeFeatureRMS": 0.17265205198797787,
+            "r": 0.012581955641508102,
+            "gain": 0.125
+          }
+        ],
+        "scoreRMS": 0.2534698371069486,
+        "regressionRMS": 0.07255654631162232
+      }
+    ]
+  },
+  "16": {
+    "hash": "f9f9edc619b631eb838f345a5de60933804a39b4b07c1f92fe85337c20aceb05",
+    "patches": 512,
+    "streams": [
+      {
+        "levels": [
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.003953917424931614,
+            "relativeFeatureRMS": 0.008233907475618396,
+            "r": 0.004645340144634247,
+            "gain": 0.012048522010445595
+          },
+          {
+            "generatedNonzero": 620,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0049325465263164465,
+            "relativeFeatureRMS": 0.014406794780838493,
+            "r": 0.005768852308392525,
+            "gain": 0.011048543266952038
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.007237073430318555,
+            "relativeFeatureRMS": 0.018649814694033397,
+            "r": 0.0078125,
+            "gain": 0.012581955641508102
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.005680770917887015,
+            "relativeFeatureRMS": 0.024886479198107114,
+            "r": 0.005768852308392525,
+            "gain": 0.02992510236799717
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0028539333031276887,
+            "relativeFeatureRMS": 0.030557947175034152,
+            "r": 0.0024255034513771534,
+            "gain": 0.057312753051519394
+          }
+        ],
+        "scoreRMS": 0.08772831294687873,
+        "regressionRMS": 0.01532481400435323
+      },
+      {
+        "levels": [
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.003953917424931614,
+            "relativeFeatureRMS": 0.008233907475618396,
+            "r": 0.004645340144634247,
+            "gain": 0.012048522010445595
+          },
+          {
+            "generatedNonzero": 620,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0049325465263164465,
+            "relativeFeatureRMS": 0.014406794780838493,
+            "r": 0.005768852308392525,
+            "gain": 0.011048543266952038
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.007237073430318555,
+            "relativeFeatureRMS": 0.018649814694033397,
+            "r": 0.0078125,
+            "gain": 0.012581955641508102
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.005679330179768162,
+            "relativeFeatureRMS": 0.02877398034576265,
+            "r": 0.005768852308392525,
+            "gain": 0.02992510236799717
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0025303652648910207,
+            "relativeFeatureRMS": 0.03750558025852555,
+            "r": 0.0024255034513771534,
+            "gain": 0.057312753051519394
+          }
+        ],
+        "scoreRMS": 0.06138166295845856,
+        "regressionRMS": 0.013359676760430964
+      },
+      {
+        "levels": [
+          {
+            "generatedNonzero": 640,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.003953917424931614,
+            "relativeFeatureRMS": 0.008233907475618396,
+            "r": 0.004645340144634247,
+            "gain": 0.012048522010445595
+          },
+          {
+            "generatedNonzero": 620,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0049325465263164465,
+            "relativeFeatureRMS": 0.014406794780838493,
+            "r": 0.005768852308392525,
+            "gain": 0.011048543266952038
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.007414956582973032,
+            "relativeFeatureRMS": 0.020196182432257546,
+            "r": 0.0078125,
+            "gain": 0.012581955641508102
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.005815588563152806,
+            "relativeFeatureRMS": 0.029527121257722583,
+            "r": 0.005768852308392525,
+            "gain": 0.02992510236799717
+          },
+          {
+            "generatedNonzero": 630,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0026156886553719313,
+            "relativeFeatureRMS": 0.03449552351844782,
+            "r": 0.0024255034513771534,
+            "gain": 0.057312753051519394
+          }
+        ],
+        "scoreRMS": 0.05294016130780403,
+        "regressionRMS": 0.011513553901959475
+      }
+    ]
+  },
+  "64": {
+    "hash": "78dba47b7557f6252a49d8a2e9fca72a08c0ebd8d0f327c15650ca950daebaaf",
+    "patches": 512,
+    "streams": [
+      {
+        "levels": [
+          {
+            "generatedNonzero": 582,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0011191074393704442,
+            "relativeFeatureRMS": 0.0019773094471316264,
+            "r": 0.0012127517256885767,
+            "gain": 0.0031454889103770256
+          },
+          {
+            "generatedNonzero": 580,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.001496784461214801,
+            "relativeFeatureRMS": 0.0033496348283906133,
+            "r": 0.0017150900093838573,
+            "gain": 0.0027621358167380095
+          },
+          {
+            "generatedNonzero": 600,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.001448727494864018,
+            "relativeFeatureRMS": 0.004051133836265334,
+            "r": 0.001791023532859981,
+            "gain": 0.005290060769766569
+          },
+          {
+            "generatedNonzero": 600,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.002077038248436869,
+            "relativeFeatureRMS": 0.0058014251072716514,
+            "r": 0.002129897940903902,
+            "gain": 0.005768852308392525
+          },
+          {
+            "generatedNonzero": 614,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0015693924085765747,
+            "relativeFeatureRMS": 0.007653574941527362,
+            "r": 0.0013225151924416423,
+            "gain": 0.015625
+          }
+        ],
+        "scoreRMS": 0.0217050699369361,
+        "regressionRMS": 0.004213778509968167
+      },
+      {
+        "levels": [
+          {
+            "generatedNonzero": 582,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0011191074393704442,
+            "relativeFeatureRMS": 0.0019773094471316264,
+            "r": 0.0012127517256885767,
+            "gain": 0.0031454889103770256
+          },
+          {
+            "generatedNonzero": 580,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.001496784461214801,
+            "relativeFeatureRMS": 0.0033496348283906133,
+            "r": 0.0017150900093838573,
+            "gain": 0.0027621358167380095
+          },
+          {
+            "generatedNonzero": 600,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.001448727494864018,
+            "relativeFeatureRMS": 0.004051133836265334,
+            "r": 0.001791023532859981,
+            "gain": 0.005290060769766569
+          },
+          {
+            "generatedNonzero": 600,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0020552958225265004,
+            "relativeFeatureRMS": 0.006547646413557315,
+            "r": 0.002129897940903902,
+            "gain": 0.005768852308392525
+          },
+          {
+            "generatedNonzero": 614,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0014269162631880925,
+            "relativeFeatureRMS": 0.00938923753924488,
+            "r": 0.0013225151924416423,
+            "gain": 0.015625
+          }
+        ],
+        "scoreRMS": 0.015449405217919935,
+        "regressionRMS": 0.0032096116125388736
+      },
+      {
+        "levels": [
+          {
+            "generatedNonzero": 582,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0011191074393704442,
+            "relativeFeatureRMS": 0.0019773094471316264,
+            "r": 0.0012127517256885767,
+            "gain": 0.0031454889103770256
+          },
+          {
+            "generatedNonzero": 580,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.001496784461214801,
+            "relativeFeatureRMS": 0.0033496348283906133,
+            "r": 0.0017150900093838573,
+            "gain": 0.0027621358167380095
+          },
+          {
+            "generatedNonzero": 600,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0014605925213137761,
+            "relativeFeatureRMS": 0.0043514151023489435,
+            "r": 0.001791023532859981,
+            "gain": 0.005290060769766569
+          },
+          {
+            "generatedNonzero": 600,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0020752189675699068,
+            "relativeFeatureRMS": 0.007243125671015613,
+            "r": 0.002129897940903902,
+            "gain": 0.005768852308392525
+          },
+          {
+            "generatedNonzero": 614,
+            "changed": 16,
+            "added": 20,
+            "relativeSpatialRMS": 0.0014107692107914903,
+            "relativeFeatureRMS": 0.009403877118152491,
+            "r": 0.0013225151924416423,
+            "gain": 0.015625
+          }
+        ],
+        "scoreRMS": 0.015416458448706196,
+        "regressionRMS": 0.002919877808737224
+      }
+    ]
+  }
+}

@@ -1,0 +1,200 @@
+[
+  {
+    "key": "64",
+    "newlyCovered": 4,
+    "patterns": {
+      "P": {
+        "covered": 2,
+        "matched": 1
+      },
+      "A": {
+        "covered": 2,
+        "matched": 0
+      }
+    },
+    "lost": {
+      "noCandidate": 1,
+      "onlyA": 1,
+      "otherUnselected": 18,
+      "sharedFinalBox": 0
+    },
+    "counts": {
+      "selected": {
+        "tp": 969,
+        "fp": 357,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 20
+      },
+      "noPeerMinimum": {
+        "tp": 969,
+        "fp": 361,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 20
+      },
+      "noBScoreFloor": {
+        "tp": 1078,
+        "fp": 3351,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 18
+      },
+      "noPrimaryOverlapGate": {
+        "tp": 969,
+        "fp": 360,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 20
+      },
+      "noWideVeto": {
+        "tp": 971,
+        "fp": 365,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 18
+      },
+      "noPrimaryScoreFloor": {
+        "tp": 1089,
+        "fp": 1799,
+        "newlyCoveredMatched": 2,
+        "releaseMatchesLost": 7
+      }
+    }
+  },
+  {
+    "key": "2",
+    "newlyCovered": 71,
+    "patterns": {
+      "B": {
+        "covered": 28,
+        "matched": 0
+      },
+      "AB": {
+        "covered": 14,
+        "matched": 0
+      },
+      "A": {
+        "covered": 20,
+        "matched": 0
+      },
+      "P": {
+        "covered": 7,
+        "matched": 3
+      },
+      "PA": {
+        "covered": 1,
+        "matched": 0
+      },
+      "PAB": {
+        "covered": 1,
+        "matched": 0
+      }
+    },
+    "lost": {
+      "noCandidate": 12,
+      "onlyA": 9,
+      "otherUnselected": 100,
+      "sharedFinalBox": 1
+    },
+    "counts": {
+      "selected": {
+        "tp": 868,
+        "fp": 292,
+        "newlyCoveredMatched": 3,
+        "releaseMatchesLost": 122
+      },
+      "noPeerMinimum": {
+        "tp": 868,
+        "fp": 292,
+        "newlyCoveredMatched": 3,
+        "releaseMatchesLost": 122
+      },
+      "noBScoreFloor": {
+        "tp": 982,
+        "fp": 2837,
+        "newlyCoveredMatched": 21,
+        "releaseMatchesLost": 99
+      },
+      "noPrimaryOverlapGate": {
+        "tp": 868,
+        "fp": 292,
+        "newlyCoveredMatched": 3,
+        "releaseMatchesLost": 122
+      },
+      "noWideVeto": {
+        "tp": 870,
+        "fp": 304,
+        "newlyCoveredMatched": 3,
+        "releaseMatchesLost": 120
+      },
+      "noPrimaryScoreFloor": {
+        "tp": 1006,
+        "fp": 1526,
+        "newlyCoveredMatched": 6,
+        "releaseMatchesLost": 67
+      }
+    }
+  },
+  {
+    "key": "16",
+    "newlyCovered": 20,
+    "patterns": {
+      "A": {
+        "covered": 8,
+        "matched": 0
+      },
+      "P": {
+        "covered": 4,
+        "matched": 0
+      },
+      "AB": {
+        "covered": 1,
+        "matched": 0
+      },
+      "B": {
+        "covered": 7,
+        "matched": 1
+      }
+    },
+    "lost": {
+      "noCandidate": 2,
+      "onlyA": 3,
+      "otherUnselected": 25,
+      "sharedFinalBox": 0
+    },
+    "counts": {
+      "selected": {
+        "tp": 963,
+        "fp": 393,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 30
+      },
+      "noPeerMinimum": {
+        "tp": 969,
+        "fp": 403,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 26
+      },
+      "noBScoreFloor": {
+        "tp": 1039,
+        "fp": 2059,
+        "newlyCoveredMatched": 7,
+        "releaseMatchesLost": 29
+      },
+      "noPrimaryOverlapGate": {
+        "tp": 965,
+        "fp": 398,
+        "newlyCoveredMatched": 1,
+        "releaseMatchesLost": 30
+      },
+      "noWideVeto": {
+        "tp": 968,
+        "fp": 406,
+        "newlyCoveredMatched": 2,
+        "releaseMatchesLost": 27
+      },
+      "noPrimaryScoreFloor": {
+        "tp": 1081,
+        "fp": 1781,
+        "newlyCoveredMatched": 3,
+        "releaseMatchesLost": 15
+      }
+    }
+  }
+]
