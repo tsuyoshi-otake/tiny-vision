@@ -96,6 +96,7 @@ function select({base,old,items},c){
  return out
 }
 function createDetector(bytes){
+ if(Buffer.from(bytes).toString("latin1",4805,4809)==="T27M")return require("./mix.cjs").createMix(bytes)
  const c=unpack(bytes),engine=tap()
  function compare(p,w,h){
   const g=extract(engine,p,w,h,c.compact?[]:[c.head],c)
