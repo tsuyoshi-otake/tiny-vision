@@ -1,5 +1,7 @@
 // Symmetric HOG at a refined candidate, plus transverse color contrasts.
 function patchDescriptor(p,W,H,b){
+ const raster=rasterOf(p)
+ if(raster)return raster.kernels.patch(raster,b,false)
  const dims=5,U=10,V=16,w=U*dims,h=V*dims,n=U*V
  let g=p
  const x=b.x+b.w*.5,s=b.h/12,t=s/5
@@ -97,6 +99,8 @@ function patchDescriptor(p,W,H,b){
 // Input bytes: 120 for existing first stage, 112 signed 4-bit pairs,
 // 3 little-endian halfs (scale, gain, intercept), threshold+128 and one unused byte.
 function patchVector(p,w,h,d){
+ const raster=rasterOf(p)
+ if(raster)return raster.kernels.patch(raster,d,true)
  const a=patchDescriptor(p,w,h,d),v=new Float32Array(224)
  let k=0
  for(let j=0;j<448;j+=8){

@@ -2,7 +2,7 @@
 'use strict'
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const model=fs.readFileSync('release/vision-5k-v25.bin')
-const source=fs.readFileSync('release/tiny-vision-5k-v25.2.js','utf8')
+const source=fs.readFileSync('release/tiny-vision-5k-v25.3.js','utf8')
 const expand=Function('module',source+';return expand25')()
 const {layout,describe}=require('../model-bytes.cjs')
 const {rows,total,totals,expandedSize}=layout(model)
@@ -36,6 +36,6 @@ for(const {label,start,size,description} of rows){
  assert.ok(md.includes('| '+range+' | '+label+' | '+size+' B | '+description+' |'))
 }
 assert.ok(md.includes('[重みファイル](release/vision-5k-v25.bin)'))
-assert.ok(fs.readFileSync('release/tiny-vision-5k-v25.2.html','utf8').includes(html),'standalone byte table')
+assert.ok(fs.readFileSync('release/tiny-vision-5k-v25.3.html','utf8').includes(html),'standalone byte table')
 assert.ok(fs.readFileSync('README.md','utf8').includes(md),'refresh the README with node model-bytes.cjs')
 console.log('Verified all 49 v25 byte ranges and the reconstructed model components.')

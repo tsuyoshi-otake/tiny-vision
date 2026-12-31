@@ -12,9 +12,10 @@ let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=nu
 // Only one inference may be in flight. A generation change (seek, pause,
 // source change or another user request) invalidates stale worker replies.
 let worker=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
-// Choose the default once. Changing media must never override a manual opt-out.
+// Choose the default once: the SIMD engine, or WebGPU where SIMD is missing.
+// Changing media must never override a manual choice.
 const gpuAvailable=typeof Worker!=='undefined'&&!!navigator.gpu
-$('gpu').checked=gpuAvailable
+$('gpu').checked=gpuAvailable&&!engine.kernels
 let gpuFailed=false,gpuEpoch=-1
 function useGPU(){
  return gpuAvailable&&$('gpu').checked&&!gpuFailed&&!workerFailed

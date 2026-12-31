@@ -2,8 +2,10 @@ const fs=require('fs'),sharp=require('sharp')
 sharp.cache(false);sharp.concurrency(1)
 const v5=process.env.POST_ROOT||process.cwd()
 const t=process.env.T6||'/mnt/t6'
-const {cluster,appearance,iou}=Function(fs.readFileSync(v5+'/person/grid.js','utf8')+'\n'+fs.readFileSync(v5+'/person/post.js','utf8')+';return {cluster,appearance,iou}')()
-const patchVector=Function(fs.readFileSync(v5+'/person/patchrank.js','utf8').split('class PatchHead')[0]+';return patchVector')()
+// These sources look for a WebAssembly copy of the pixels. There is none here.
+const none='const rasterOf=()=>null;'
+const {cluster,appearance,iou}=Function(none+fs.readFileSync(v5+'/person/grid.js','utf8')+'\n'+fs.readFileSync(v5+'/person/post.js','utf8')+';return {cluster,appearance,iou}')()
+const patchVector=Function(none+fs.readFileSync(v5+'/person/patchrank.js','utf8').split('class PatchHead')[0]+';return patchVector')()
 const max=(b,a)=>a.reduce((s,g)=>Math.max(s,iou(b,g)),0)
 async function build(name){
  const fname=t+'/'+name,pth=(process.env.POST_FEATURES||t)+'/'+name+'.feat'

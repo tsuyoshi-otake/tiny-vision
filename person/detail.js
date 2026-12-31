@@ -4,21 +4,24 @@ function detailView(net,...args){return runViews(net,detailViewSteps(net,...args
 function* detailViewSteps(net,p,w,h,config){
  const sx=config[0]/100,sy=config[1]/100,angle=config[2]/1000
  const W=Math.floor(w*sx),H=Math.floor(h*sy*(config[3]/100)),sn=Math.sin(angle),cs=Math.cos(angle)
- const a=new Uint8Array(4*W*H)
- for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){
-  const u=(x+.5-W/2)/sx,v=(y+.5-H/2)/sy
-  const px=Math.max(0,Math.min(w-1,w/2+cs*u+sn*v-.5)),py=Math.max(0,Math.min(h-1,H/(2*sy)-sn*u+cs*v-.5))
-  const l=px|0,t=py|0,r=Math.min(w-1,l+1),d=Math.min(h-1,t+1)
-  const fx=px-l,fy=py-t
-  for(let c=0;c<3;c++){
-   const v=(1-fy)*((1-fx)*p[4*(t*w+l)+c]+fx*p[4*(t*w+r)+c])+fy*((1-fx)*p[4*(d*w+l)+c]+fx*p[4*(d*w+r)+c])
-   a[i+c]=Math.round(v)
+ const a=resample(p,W,H,'warp_detail',[sx,sy,sn,cs],a=>{
+  for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){
+   const u=(x+.5-W/2)/sx,v=(y+.5-H/2)/sy
+   const px=Math.max(0,Math.min(w-1,w/2+cs*u+sn*v-.5)),py=Math.max(0,Math.min(h-1,H/(2*sy)-sn*u+cs*v-.5))
+   const l=px|0,t=py|0,r=Math.min(w-1,l+1),d=Math.min(h-1,t+1)
+   const fx=px-l,fy=py-t
+   for(let c=0;c<3;c++){
+    const v=(1-fy)*((1-fx)*p[4*(t*w+l)+c]+fx*p[4*(t*w+r)+c])+fy*((1-fx)*p[4*(d*w+l)+c]+fx*p[4*(d*w+r)+c])
+    a[i+c]=Math.round(v)
+   }
+   a[i+3]=255
   }
-  a[i+3]=255
- }
+ })
  const scales=Array.from({length:6},(_,i)=>(config[4+i]+256*config[10+i])/20)
  const raw=yield {p:a,w:W,h:H,scales}
- return voteRank(net,raw,a,W,H,-config[16]/100,true).map(b=>{
+ const found=voteRank(net,raw,a,W,H,-config[16]/100,true)
+ dropView(a)
+ return found.map(b=>{
   const u=(b.x+b.w/2-W/2)/sx,v=(b.y+b.h/2-H/2)/sy
   return {x:w/2+cs*u+sn*v-b.w/(2*sx),y:H/(2*sy)-sn*u+cs*v-b.h/(2*sy),w:b.w/sx,h:b.h/sy,score:b.score,label:'person'}
  })

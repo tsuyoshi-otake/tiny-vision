@@ -6,19 +6,22 @@ function* wideViewSteps(net,p,w,h,minH,fast,settings){
  const W=Math.round(w*(width/100)),H=Math.floor(h*(1+padding/100))
  const start=Math.max(minAnchor/1.125,minH)
  if(W<3||start*1.125/12>=H/9.6)return []
- const a=new Uint8Array(4*W*H),xs=new Int32Array(W),frac=new Float64Array(W)
- for(let x=0;x<W;x++){
-  const t=(x+.5)*w/W-.5
-  xs[x]=t|0;frac[x]=t-xs[x]
- }
- for(let y=0,i=0;y<h;y++)for(let x=0;x<W;x++,i+=4){
-  const j=(y*w+xs[x])*4,u=frac[x]
-  for(let c=0;c<3;c++)a[i+c]=p[j+c]+(p[j+c+4]-p[j+c])*u+.5
-  a[i+3]=255
- }
- for(let y=h;y<H;y++)a.copyWithin(4*W*y,4*W*(h-1),4*W*h)
+ const a=resample(p,W,H,'warp_wide',[],a=>{
+  const xs=new Int32Array(W),frac=new Float64Array(W)
+  for(let x=0;x<W;x++){
+   const t=(x+.5)*w/W-.5
+   xs[x]=t|0;frac[x]=t-xs[x]
+  }
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<W;x++,i+=4){
+   const j=(y*w+xs[x])*4,u=frac[x]
+   for(let c=0;c<3;c++)a[i+c]=p[j+c]+(p[j+c+4]-p[j+c])*u+.5
+   a[i+3]=255
+  }
+  for(let y=h;y<H;y++)a.copyWithin(4*W*y,4*W*(h-1),4*W*h)
+ })
  const raw=yield {p:a,w:W,h:H,minH:start}
  const candidates=net.combine([voteRank(net,raw,a,W,H,-1.7,fast)],H,-Infinity)
+ dropView(a)
  return candidates.map(e=>clipPerson(e,w,h,W/w)).filter(b=>b.h>0&&b.w>0)
 }
 

@@ -5,10 +5,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs')
 const read=f=>fs.readFileSync(f,'utf8')
 const before=require('../release/tiny-vision-5k-v25.js')
 const Model=require('..'),bytes=fs.readFileSync('release/vision-5k-v25.bin')
-const previous=new before(bytes),model=new Model(bytes)
-const src=read('release/tiny-vision-5k-v25.2.js')
-const {videoPlan,videoPyramid,videoCoefficients}=Function('module',src+
- ';return {videoPlan,videoPyramid,videoCoefficients}')()
+const previous=new before(bytes),model=new Model(bytes),plain=new Model(bytes,{simd:false})
+const src=read('release/tiny-vision-5k-v25.3.js')
+const {videoPlan,videoLevels,sampleLevels,videoCoefficients}=Function('module',src+
+ ';return {videoPlan,videoLevels,sampleLevels,videoCoefficients}')()
 const kernels=videoCoefficients(model)
 assert.equal(kernels.layers.length,10)
 for(const [index,layer] of kernels.layers.entries()){
@@ -29,9 +29,8 @@ for(const [w,h] of [[12,13],[129,241],[287,159],[512,288]]){
  const p=pixels(w,h)
  for(const crowds of [true,false]){
   const opts={fast:true,crowds,threshold:.7}
-  assert.deepEqual(model.run(p,w,h,opts),previous.run(p,w,h,opts))
-  const levels=[]
-  videoPyramid(model,p,w,h,crowds,(g,s,oy,extra)=>levels.push({g,s,oy,extra}),true)
+  assert.deepEqual(plain.run(p,w,h,opts),previous.run(p,w,h,opts))
+  const levels=[...sampleLevels(videoLevels(model,w,h,crowds),{p,w,h},true)]
   if(!levels.length)continue
   const plan=videoPlan(levels,kernels,256)
   const {tiles,passes,grids,outputs,capacity}=plan
@@ -80,7 +79,7 @@ for(const fine of [false,true]){
  assert.ok(passes.slice(2).every(p=>p.dst!==0))
 }
 const p=pixels(147,120)
-assert.deepEqual(model.run(p,147,120),previous.run(p,147,120))
+assert.deepEqual(plain.run(p,147,120),previous.run(p,147,120))
 
 // Instantiate the actual blob worker source with an injected GPU failure.
 const app=read('demo/app.js'),logic=app.slice(app.indexOf('  const logic='),app.indexOf('  const path=URL.createObjectURL'))
@@ -111,7 +110,7 @@ async function check(){
  assert.equal(calls[0].opts.time,null)
  assert.equal(result.gpu,false)
  assert.equal(result.time,1)
- assert.deepEqual(result.boxes,previous.run(p,147,120,{...opts,time:null}))
+ assert.deepEqual(result.boxes,model.run(p,147,120,{...opts,time:null}))
  // Photo and paused-frame inference uses the async GPU interface.
  // Changing only the displayed threshold should not repeat a scan.
  const scans=[]

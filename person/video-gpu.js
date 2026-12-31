@@ -303,11 +303,11 @@ class VideoGPU{
    if(this.lost)throw Error('WebGPU device lost')
    const features=new Float32Array(read.getMappedRange())
    for(let i=0;i<grids.length;i++){
-    const {U,V,base,aux,side}=grids[i],{s,ox=0,oy=0}=levels[i]
+    const {U,V,base,aux,side}=grids[i],{s,ox,oy}=levels[i]
     function append(branch,net,start,limit){
      if(start===undefined)return
      const z=net.project(features,start*16,U-8,V-14)
-     result[branch].push(...cells(z,U,s,ox,oy,1,limit))
+     result[branch].push(...hypotheses(strongest(z),U,s,ox,oy,limit))
     }
     append(alternate?2:0,person.net,base,alternate?config[17]/100:undefined)
     append(alternate?0:1,nets[0],aux,config[17]/100)
@@ -329,7 +329,6 @@ class VideoGPU{
   }
   for(const item of levels){
    const {U,V}=item.g
-   if(U<9||V<15)continue
    if(count&&count+U*V>65536)await flush()
    count+=U*V
    batch.push(item)
@@ -344,8 +343,8 @@ class VideoGPU{
    let next=steps.next()
    while(!next.done){
     const view=next.value
-    const levels=view.alternate?photoLevels(this.model.config,p,w,h,view.useFine,true):viewLevels(view,true)
-    const raw=await this.scanPhoto(levels,!!view.alternate)
+    const levels=view.alternate?photoLevels(this.model.config,w,h,view.useFine):viewLevels(view)
+    const raw=await this.scanPhoto(sampleLevels(levels,view.alternate?{p,w,h}:view,true),!!view.alternate)
     next=steps.next(raw)
    }
    return next.value
@@ -353,8 +352,7 @@ class VideoGPU{
  }
  async run(p,w,h,{threshold=.7,crowds=true}={}){
   return this.process(p,w,h,async()=>{
-   const levels=[]
-   videoPyramid(this.model,p,w,h,crowds,(g,s,oy,extra)=>levels.push({g,s,oy,extra}),true)
+   const levels=Array.from(sampleLevels(videoLevels(this.model,w,h,crowds),{p,w,h},true))
    if(!levels.length)return []
    const [raw,aux]=await this.evaluate(levels,w+'x'+h+':'+crowds)
    return videoBoxes(this.model,p,w,h,threshold,crowds,raw,aux)
@@ -370,8 +368,11 @@ class VideoGPU{
    const device=this.device
    device.pushErrorScope('validation')
    device.pushErrorScope('out-of-memory')
-   try{return await compute()}
-   finally{
+   try{
+    this.model.kernels?.begin(p,w,h,true)
+    return await compute()
+   }finally{
+    this.model.kernels?.end()
     const errors=await Promise.all([device.popErrorScope(),device.popErrorScope()])
     if(errors.some(Boolean)||this.lost)throw Error('WebGPU computation failed')
    }

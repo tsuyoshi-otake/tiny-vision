@@ -1,7 +1,8 @@
 // v25 stores every detector field in one adaptive stream.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
- constructor(input){
+ // simd:false selects plain JavaScript, the reference for the SIMD engine.
+ constructor(input,{simd=true}={}){
   if(!(input instanceof Uint8Array)||input.length!==4805)throw Error('Invalid TinyVision weights')
   const bytes=expand25(input)
   // A second person must have independent support and a retained neighbour.
@@ -77,17 +78,29 @@ class TinyVision{
   if(!guard[0]||guard[0]>100||!guard[1]||guard[1]>=100||guard[2]>100||guard[3]<70||guard[4]<24||!guard[5]||!guard[6]||guard[6]>=100)
    throw Error('Invalid verification settings')
   this.tracker=new Tracker()
+  this.kernels=simd?Kernels.open([this.person.net,...this.grids]):null
  }
  reset(){this.tracker.reset()}
  run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,crowds=true,extended=!fast,verify=true}={}){
   if(p.length!==w*h*4||w<1||h<1||!(minHeight>=24))throw Error('Invalid input')
-  let a=[]
-  if(people){
-   if(fast&&!extended&&minHeight===64)a=smallVideo(this,p,w,h,threshold,crowds)
-   else if(!fast)a=runViews(this.person,this.photoViews(p,w,h,threshold,minHeight,extended,verify))
-   else a=this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
-  }
+  const a=people?this.accelerate(p,w,h,()=>{
+   if(fast&&!extended&&minHeight===64)return smallVideo(this,p,w,h,threshold,crowds)
+   if(!fast)return runViews(this.person,this.photoViews(p,w,h,threshold,minHeight,extended,verify))
+   return this.person.detect(p,w,h,threshold,minHeight,fast,extended?this.coverage:null)
+  }):[]
   return time===null?a:this.tracker.update(a,time)
+ }
+ // Attach the pixels to the SIMD engine during compute(). A huge photo can
+ // exceed the memory that the browser grants, then plain JavaScript runs.
+ accelerate(p,w,h,compute){
+  const {kernels}=this
+  if(kernels)try{
+   kernels.begin(p,w,h)
+   return compute()
+  }catch(e){
+   if(!(e instanceof KernelMemoryError))throw e
+  }finally{kernels.end()}
+  return compute()
  }
  // A photo (including a paused frame) has more views than a playing frame.
  // Only grid inference crosses the CPU/GPU boundary. All decisions about

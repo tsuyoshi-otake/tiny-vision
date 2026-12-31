@@ -263,7 +263,7 @@ def main():
     if args.repeat < 1:
         cli.error('Use a positive repeat count.')
     root = args.root
-    js = (root / 'release/tiny-vision-5k-v25.2.js').read_bytes()
+    js = (root / 'release/tiny-vision-5k-v25.3.js').read_bytes()
     weights = (root / 'release/vision-5k-v25.bin').read_bytes()
     assets = {'/': ('text/html', PAGE), '/engine.js': ('text/javascript', js),
               '/model.bin': ('application/octet-stream', weights)}
