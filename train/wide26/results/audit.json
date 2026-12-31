@@ -1,0 +1,101 @@
+{
+  "val8": {
+    "images": 200,
+    "differences": [
+      {
+        "id": 14439,
+        "sameLength": true,
+        "xywh": 5.684341886080802e-14,
+        "confidence": 4.440892098500626e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 181816,
+        "sameLength": true,
+        "xywh": 5.684341886080802e-14,
+        "confidence": 8.881784197001252e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 280710,
+        "sameLength": true,
+        "xywh": 1.1368683772161603e-13,
+        "confidence": 8.881784197001252e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 401862,
+        "sameLength": true,
+        "xywh": 0,
+        "confidence": 6.661338147750939e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 476119,
+        "sameLength": true,
+        "xywh": 3.197442310920451e-14,
+        "confidence": 8.881784197001252e-16,
+        "equalCounts": true
+      }
+    ]
+  },
+  "check8": {
+    "images": 300,
+    "differences": [
+      {
+        "id": 71209,
+        "sameLength": true,
+        "xywh": 0,
+        "confidence": 8.881784197001252e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 176571,
+        "sameLength": true,
+        "xywh": 0,
+        "confidence": 1.1102230246251565e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 261560,
+        "sameLength": true,
+        "xywh": 5.684341886080802e-14,
+        "confidence": 4.440892098500626e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 267691,
+        "sameLength": true,
+        "xywh": 0,
+        "confidence": 1.1102230246251565e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 277729,
+        "sameLength": true,
+        "xywh": 1.1368683772161603e-13,
+        "confidence": 1.3322676295501878e-14,
+        "equalCounts": true
+      }
+    ]
+  },
+  "bgtest8": {
+    "images": 150,
+    "differences": [
+      {
+        "id": 62942,
+        "sameLength": true,
+        "xywh": 3.552713678800501e-15,
+        "confidence": 4.440892098500626e-16,
+        "equalCounts": true
+      },
+      {
+        "id": 84701,
+        "sameLength": true,
+        "xywh": 2.842170943040401e-14,
+        "confidence": 1.1102230246251565e-16,
+        "equalCounts": true
+      }
+    ]
+  }
+}
