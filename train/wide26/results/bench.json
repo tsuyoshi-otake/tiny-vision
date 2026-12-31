@@ -1,0 +1,22 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "node": "v24.24.0",
+  "sha256": "64c910935353b2792709c739e716ef074a751a19491d2e055860b6470dca99d2",
+  "images": 12,
+  "warmup": 1,
+  "parity": true,
+  "milliseconds": {
+    "standard": {
+      "mean": 252.98135524999998,
+      "median": 237.00887850000072
+    },
+    "shared": {
+      "mean": 1675.886104,
+      "median": 1621.1829490000018
+    },
+    "plain": {
+      "mean": 2027.0723635000002,
+      "median": 2106.304792499999
+    }
+  }
+}

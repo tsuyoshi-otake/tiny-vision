@@ -5,10 +5,18 @@ const {digest}=require('./trace.cjs')
 const {DIM}=require('./features.cjs')
 const {pack,unpack,rank,select}=require('./detector.cjs')
 const {score,paired,dual}=require('./eval.cjs')
+// A replay is pinned to the frozen experiment. Changing a transform, head
+// or proposal limit requires a new matching cache and coverage record.
+const reference=require('./results/coverage.json')
 function load(folder,row,c){
  const buf=fs.readFileSync(path.join(folder,row.id+'.bin')),off=buf.indexOf(10)+1
  const {id,hash,mask,boxes}=JSON.parse(buf.toString('utf8',0,off))
  assert(id===row.id&&mask===c.mask&&hash===digest(c.head))
+ const branch=reference.settings.ratio.indexOf(c.ratio/100)
+ assert.equal(reference.headHashes[branch],hash,'Wrong head for the requested ratio')
+ assert.equal(reference.settings.limit,c.limit)
+ assert.equal(reference.settings.cap,c.cap)
+ assert.deepEqual(reference.viewTable,c.table)
  const x=new Float32Array(buf.buffer.slice(buf.byteOffset+off,buf.byteOffset+buf.length))
  assert.equal(x.length,boxes.length*DIM)
  const rows=boxes.map(([x0,y,w,h,score,source],i)=>({
@@ -43,7 +51,8 @@ function tune(images,c){
  }
  choices.sort((a,b)=>b.f1-a.f1||a.bgFP-b.bgFP)
  const allowed=choices.filter(v=>v.bgFP<=budget)
- const best=allowed[0]??choices[0]
+ assert(allowed.length,'No ranking setting met the background limit')
+ const best=allowed[0]
  // Include an active recovery point even if the F1 optimum abstains.
  const need=summary(base).tp+10
  const recovery=choices.find(v=>v.tp>=need)

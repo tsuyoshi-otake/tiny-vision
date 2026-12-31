@@ -23,6 +23,7 @@ for(const align of [20,30,40]){
  grid.push({config,tp,fp,bgFP,f1})
 }
 grid.sort((a,b)=>b.f1-a.f1||a.bgFP-b.bgFP)
-const chosen=grid.find(v=>v.bgFP<=budget.bgFP)??grid[0]
+const chosen=grid.find(v=>v.bgFP<=budget.bgFP)
+assert(chosen,'No consensus setting met the background limit')
 console.log(JSON.stringify({tested:grid.length,bestUnconstrained:grid[0],config:chosen.config,
  selected:paired(base,evaluate(chosen.config))},null,2))

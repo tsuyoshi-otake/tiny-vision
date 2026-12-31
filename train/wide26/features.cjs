@@ -84,6 +84,9 @@ function prep(gridDir,viewsDir,headPath,index='0',mask='127'){
   assert.equal(grid.id,row.id);assert.equal(alt.id,row.id)
   assert.deepEqual(alt.table,require('./views.cjs').defaults)
   assert.equal(grid.hashes[+index],hash)
+  assert.equal(grid.settings.ratio[+index],[.74,.37][+index])
+  assert.equal(grid.settings.limit,60)
+  assert.equal(grid.settings.cap,20)
   const rows=generate(model,p,row.width,row.height,grid,alt.views,+index,+mask)
   const meta={id:row.id,hash,mask:+mask,boxes:rows.map(({b,source})=>[b.x,b.y,b.w,b.h,b.score,source])}
   const data=new Float32Array(rows.length*DIM)
