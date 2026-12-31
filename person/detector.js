@@ -13,9 +13,9 @@ function integral(p,w,h){
  }
  return f
 }
-function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
+function layer(f,w,h,s,p,ox=0,oy=0,uc,vc,gpu=false){
  const U=uc||Math.ceil(w/s)+6,V=vc||Math.ceil(h/s)+4,W=U*5,H=V*5
- const g=new Float32Array(W*H),a=new Float32Array(U*V*8)
+ const g=new Float32Array(W*H)
  const r=(z,max)=>Math.max(0,Math.min(max-1,Math.round(z)))
  const X=new Int32Array(2*W)
  for(let x=0;x<W;x++){
@@ -29,6 +29,37 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
    g[y*W+x]=(f[n+v]-f[n+u]-f[m+v]+f[m+u])/((d-b)*(v-u))
   }
  }
+ const m=new Uint8Array(U*V*15)
+ const norm=gpu?null:histogramGrid(g,U,V,m)
+ // Additional channels preserve edges, luminance, chroma and image position.
+ const clip=x=>Math.min(255,Math.max(0,Math.round(x)))
+ const scale=clip(175+52*Math.log2(12*s/h))
+ for(let x=0;x<U;x++){
+  const px=(x-2.5+ox)*s
+  X[2*x]=r(px,w)
+  X[2*x+1]=clip(350*Math.abs(px/w-.5))
+ }
+ for(let y=0,i=0;y<V;y++){
+  const py=(y-1.5+oy)*s,row=r(py,h)*w,pos=clip(64+128*py/h)
+  for(let x=0;x<U;x++,i++){
+   const k=i*15
+   if(norm)m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
+   const t=y*5*W+x*5+2*W+2
+   let l=0
+   for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
+   m[k+9]=clip(l/9)
+   const p0=4*(row+X[2*x])
+   m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
+   m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
+   m[k+12]=scale
+   m[k+13]=pos
+   m[k+14]=X[2*x+1]
+  }
+ }
+ return gpu?{U,V,m,s,g}:{U,V,m,s}
+}
+function histogramGrid(g,U,V,m){
+ const W=U*5,H=V*5,a=new Float32Array(U*V*8)
  for(let y=2;y<H-3;y++){
   const row=(y-2)/5,yy=row|0,fy=row-yy
   for(let x=2;x<W-3;x++){
@@ -53,7 +84,6 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
   let i=y*U+x
   blk[i]=1/Math.sqrt(2000+norm[i]+norm[i+1]+norm[i+U]+norm[i+U+1])
  }
- const m=new Uint8Array(U*V*15)
  for(let i=U+1;i<U*(V-1)-1;i++){
   const b0=blk[i],b1=blk[i-1],b2=blk[i-U],b3=blk[i-U-1]
   for(let j=0;j<8;j++){
@@ -61,32 +91,7 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
    m[i*15+j]=Math.round(127*(Math.min(.25,u*b0)+Math.min(.25,u*b1)+Math.min(.25,u*b2)+Math.min(.25,u*b3)))
   }
  }
- // Additional channels preserve edges, luminance, chroma and image position.
- const clip=x=>Math.min(255,Math.max(0,Math.round(x)))
- const scale=clip(175+52*Math.log2(12*s/h))
- for(let x=0;x<U;x++){
-  const px=(x-2.5+ox)*s
-  X[2*x]=r(px,w)
-  X[2*x+1]=clip(350*Math.abs(px/w-.5))
- }
- for(let y=0,i=0;y<V;y++){
-  const py=(y-1.5+oy)*s,row=r(py,h)*w,pos=clip(64+128*py/h)
-  for(let x=0;x<U;x++,i++){
-   const k=i*15
-   m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
-   const t=y*5*W+x*5+2*W+2
-   let l=0
-   for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
-   m[k+9]=clip(l/9)
-   const p0=4*(row+X[2*x])
-   m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
-   m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
-   m[k+12]=scale
-   m[k+13]=pos
-   m[k+14]=X[2*x+1]
-  }
- }
- return {U,V,m,s}
+ return norm
 }
 const tileCode='AGFzbQEAAAABDAFgCH9/f39/f39/AAMCAQAFAwEAAQcRAgZtZW1vcnkCAARsaW5lAAAKkwMBkAMCBH8NewNAIAT9AAQAIREgBP0ABBAhEiAE/QAEICETIAT9AAQwIRQgBP0ABAAhFSAE/QAEECEWIAT9AAQgIRcgBP0ABDAhGCADIQogACEIQQMhCwNAIAghCQNAIAr9AAQAIQ0gCv0ABBAhDiAK/QAEICEPIAr9AAQwIRAgCSAFQQBsav0JAgAhDCARIAwgDf3mAf3kASERIBIgDCAO/eYB/eQBIRIgEyAMIA/95gH95AEhEyAUIAwgEP3mAf3kASEUIAkgBUEBbGr9CQIAIQwgFSAMIA395gH95AEhFSAWIAwgDv3mAf3kASEWIBcgDCAP/eYB/eQBIRcgGCAMIBD95gH95AEhGCAKQcAAaiEKIAlBBGohCSAJIAggBSAHbGpJDQALIAggBmohCCALQQFrIgsNAAsgASAR/QsEACABIBL9CwQQIAEgE/0LBCAgASAU/QsEMCABIBX9CwRAIAEgFv0LBFAgASAX/QsEYCABIBj9CwRwIAAgBUECbGohACABQYABaiEBIAEgAkkNAAsL'
 // Half of each set of filters is stored. The second half is its reflected image.
@@ -239,6 +244,12 @@ class GridNet {
    if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
    if(layer===2&&fine)third=fine.forward(a.subarray(src,src+W*H*16),W,H,3)
   }
+  const out=this.project(a,src,W,H)
+  if(fine)return [out,second,third]
+  return other?[out,second]:out
+ }
+ // Both engines use the same box regression and patch features.
+ project(a,src,W,H){
   const out=new Float32Array(W*H*5)
   out.fm=new Float32Array(W*H*12)
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -253,8 +264,7 @@ class GridNet {
     out[u*5+j]=s
    }
   }
-  if(fine)return [out,second,third]
-  return other?[out,second]:out
+  return out
  }
 }
 // rANS. First 7 of 8 frequencies are stored, total 256. State always fits uint32.
@@ -1796,32 +1806,42 @@ function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
  return pairs.length?mergeScale(kept,pairs,overlap):kept
 }
 
-// A and the base network have identical first three convolutions.
-// Reuse the live activation on alternate scales, without another pyramid.
-function smallVideo(model,p,w,h,limit,crowds){
- const {config:c,person:net}=model,[stride,minimum,margin]=model.video
- const f=integral(p,w,h),raw=[],aux=[],a=model.grids[0]
+// Both video engines use the same scales, crop and branch selection.
+// The CPU consumes levels one at a time. WebGPU batches all valid levels.
+function videoPyramid(model,p,w,h,crowds,emit,gpu=false){
+ const c=model.config,f=integral(p,w,h)
  let level=0
  function collect(g,s,oy=0){
-  if(g.U<9||g.V<15)return
-  let b
-  if(crowds&&level++%stride===0){
-   let z
-   if(!!net.net.wasm===!!a.wasm){
-    const pair=net.net.forward(g.m,g.U,g.V,0,null,a)
-    b=pair[0];z=pair[2]
-   }else{b=net.net.run(g);z=a.run(g)}
-   aux.push(...cells(z,g.U,s,0,oy,1,c[17]/100))
-  }else b=net.net.run(g)
-  raw.push(...cells(b,g.U,s,0,oy))
+  if(g.U>=9&&g.V>=15)emit(g,s,oy,crowds&&level++%model.video[0]===0)
  }
  for(const s of [c[8]/10,c[9]/10]){
   if(s>=h/9.6)continue
   const oy=Math.max(0,Math.floor(c[10]/100*h/s)-5)
   const end=Math.min(Math.ceil(c[11]/100*h/s)+10,Math.ceil(h/s)+4)
-  collect(layer(f,w,h,s,p,0,oy,0,end-oy),s,oy)
+  collect(layer(f,w,h,s,p,0,oy,0,end-oy,gpu),s,oy)
  }
- for(let s=6;s<h/9.6;s*=1.18)collect(layer(f,w,h,s,p),s)
+ for(let s=6;s<h/9.6;s*=1.18)collect(layer(f,w,h,s,p,0,0,0,0,gpu),s)
+}
+
+// A and the base network have identical first three convolutions.
+function smallVideo(model,p,w,h,limit,crowds){
+ const raw=[],aux=[],net=model.person.net,a=model.grids[0]
+ videoPyramid(model,p,w,h,crowds,(g,s,oy,extra)=>{
+  let b
+  if(extra){
+   let z
+   if(!!net.wasm===!!a.wasm){
+    const pair=net.forward(g.m,g.U,g.V,0,null,a)
+    b=pair[0];z=pair[2]
+   }else{b=net.run(g);z=a.run(g)}
+   aux.push(...cells(z,g.U,s,0,oy,1,model.config[17]/100))
+  }else b=net.run(g)
+  raw.push(...cells(b,g.U,s,0,oy))
+ })
+ return videoBoxes(model,p,w,h,limit,crowds,raw,aux)
+}
+function videoBoxes(model,p,w,h,limit,crowds,raw,aux){
+ const {config:c,person:net}=model,[,minimum,margin]=model.video
  const boxes=net.combine([voteRank(net,raw,p,w,h,-1.7,true)],h,-Infinity)
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  if(!crowds||base.length<minimum)return boxes.filter(b=>b.score>=limit)
@@ -1849,4 +1869,343 @@ function smallVideo(model,p,w,h,limit,crowds){
   }
  }
  return mergeScale(boxes,add,overlap).filter(b=>b.score>=limit)
+}
+// WebGPU is opt-in and confined to video convolution. Batch all pyramid
+// levels so each frame requires one upload, one submission and one readback.
+// One invocation computes all 16 channels at one spatial position.
+const videoKernel=`
+struct Tile {
+  src: u32, dst: u32, width: u32, first: u32,
+  count: u32, coeff: u32, kw: u32, dilation: u32,
+}
+@group(0) @binding(0) var<storage,read> tiles: array<Tile>;
+@group(0) @binding(1) var<storage,read> weights: array<vec4f>;
+@group(0) @binding(2) var<storage,read> inputGrid: array<vec4f>;
+@group(0) @binding(3) var<storage,read_write> outputGrid: array<vec4f>;
+fn silu(x: vec4f) -> vec4f { return x / (vec4f(1.0) + exp(-x)); }
+@compute @workgroup_size(64)
+fn convolve(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let t = tiles[group.x];
+  let cell = t.first + lane;
+  if (cell >= t.count) { return; }
+  let y = cell / (t.width + 1u - t.kw);
+  let origin = t.src + cell + y * (t.kw - 1u);
+  var i = t.coeff;
+  var a = weights[i];
+  var b = weights[i+1u];
+  var c = weights[i+2u];
+  var d = weights[i+3u];
+  i += 4u;
+  for (var row = 0u; row < 3u; row++) {
+    let line = 4u * (origin + row * t.dilation * t.width);
+    for (var k = 0u; k < 4u * t.kw; k++) {
+      let v = inputGrid[line+k];
+      a += v.x * weights[i];     b += v.x * weights[i+1u];
+      c += v.x * weights[i+2u];  d += v.x * weights[i+3u];
+      a += v.y * weights[i+4u];  b += v.y * weights[i+5u];
+      c += v.y * weights[i+6u];  d += v.y * weights[i+7u];
+      a += v.z * weights[i+8u];  b += v.z * weights[i+9u];
+      c += v.z * weights[i+10u]; d += v.z * weights[i+11u];
+      a += v.w * weights[i+12u]; b += v.w * weights[i+13u];
+      c += v.w * weights[i+14u]; d += v.w * weights[i+15u];
+      i += 16u;
+    }
+  }
+  let dst = 4u * (t.dst + cell);
+  outputGrid[dst] = silu(a);
+  outputGrid[dst+1u] = silu(b);
+  outputGrid[dst+2u] = silu(c);
+  outputGrid[dst+3u] = silu(d);
+}`
+
+// Produce one angle/magnitude pair per subpixel, then gather up to 9 x 9
+// contributions per cell in raster order. No floating-point atomics.
+// The last six channels are sampled on the CPU with the original rounding.
+const videoHog=`
+struct Tile {
+  src: u32, dst: u32, width: u32, first: u32,
+  count: u32, height: u32, pad1: u32, pad2: u32,
+}
+@group(0) @binding(0) var<storage,read> tiles: array<Tile>;
+@group(0) @binding(1) var<storage,read_write> grid: array<f32>;
+@group(0) @binding(2) var<storage,read_write> grad: array<vec2f>;
+@group(0) @binding(3) var<storage,read_write> hist: array<vec4f>;
+
+@compute @workgroup_size(64)
+fn gradient(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let t = tiles[group.x];
+  let k = t.first * 25u + group.y * 64u + lane;
+  if (k >= t.count * 25u) { return; }
+  let w = t.width * 5u;
+  let x = k % w;
+  let y = k / w;
+  if (x < 2u || y < 2u || x + 3u >= w || y + 3u >= t.height * 5u) { return; }
+  let i = t.src + k;
+  let dx = grid[i+1u] - grid[i-1u];
+  let dy = grid[i+w] - grid[i-w];
+  let mag = length(vec2f(dx,dy));
+  var v = vec2f(0.0);
+  if (mag >= 1.0) {
+    v = vec2f(mag, atan2(dy,dx) * 2.54647908947 + 8.0);
+  }
+  grad[t.dst * 25u + k] = v;
+}
+
+@compute @workgroup_size(64)
+fn histogram(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let t = tiles[group.x];
+  let cell = t.first + lane;
+  if (cell >= t.count) { return; }
+  let x = cell % t.width * 5u + 2u;
+  let y = cell / t.width * 5u + 2u;
+  let w = t.width * 5u;
+  var bins: array<f32,8>;
+  let end = min(y + 5u,t.height * 5u - 3u);
+  let right = min(x + 5u,w - 3u);
+  for (var j = max(6u,y) - 4u; j < end; j++) {
+    let wy = 1.0 - abs(f32(j)-f32(y)) * 0.2;
+    for (var i = max(6u,x) - 4u; i < right; i++) {
+      let v = grad[t.dst * 25u + j * w + i];
+      let s = v.x * (1.0 - abs(f32(i)-f32(x)) * 0.2) * wy;
+      let b = u32(v.y);
+      let f = fract(v.y);
+      bins[b & 7u] += s * (1.0-f);
+      bins[(b+1u) & 7u] += s * f;
+    }
+  }
+  let out = 3u * (t.dst + cell);
+  let a = vec4f(bins[0],bins[1],bins[2],bins[3]);
+  let b = vec4f(bins[4],bins[5],bins[6],bins[7]);
+  hist[out] = a;
+  hist[out+1u] = b;
+  hist[out+2u] = vec4f(dot(a,a)+dot(b,b));
+}
+
+fn blockNorm(t: Tile, cell: u32) -> f32 {
+  if ((cell+1u) % t.width == 0u || cell+t.width >= t.count) { return 0.0; }
+  let i = (t.dst+cell) * 3u + 2u;
+  let k = i + 3u*t.width;
+  return inverseSqrt(2000.0 + hist[i].x + hist[i+3u].x + hist[k].x + hist[k+3u].x);
+}
+
+@compute @workgroup_size(64)
+fn normalizeGrid(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let t = tiles[group.x];
+  let cell = t.first + lane;
+  if (cell >= t.count) { return; }
+  let i = (t.dst+cell)*3u;
+  let k = (t.dst+cell)*16u;
+  var mul = vec4f(0.0);
+  if (cell > t.width && cell + t.width + 1u < t.count) {
+    mul = vec4f(blockNorm(t,cell),blockNorm(t,cell-1u),
+                blockNorm(t,cell-t.width),blockNorm(t,cell-t.width-1u));
+  }
+  for (var j = 0u; j < 8u; j++) {
+    let bins = min(vec4f(0.25),hist[i+j/4u][j%4u]*mul);
+    let m = floor(0.5+127.0*(bins.x+bins.y+bins.z+bins.w));
+    grid[k+j] = (m-${shifts[0]}.0)/${divisors[0]}.0;
+  }
+  let magnitude = 34.0 * log(1.0 + sqrt(hist[i+2u].x) / 8.0);
+  grid[k+8u] = (min(255.0,floor(0.5+magnitude))-${shifts[8]}.0)/${divisors[8]}.0;
+}`
+
+// Each layer starts with a bias vector. Pad the 15-channel HOG input to
+// 16 channels so every layer can use the same aligned vector operations.
+function videoCoefficients(model){
+ const layers=model.person.net.conv.concat(model.grids[0].conv.slice(3))
+ const data=new Float32Array(layers.reduce((n,l)=>n+16+3*l.kw*256,0))
+ let i=0
+ const offsets=layers.map(({c,kw,weights,bias})=>{
+  const index=i/4
+  data.set(bias,i);i+=16
+  for(let j=0;j<3*kw;j++){
+   data.set(weights.subarray(j*c*16,(j+1)*c*16),i)
+   i+=256
+  }
+  return index
+ })
+ return {data,offsets,layers}
+}
+
+// Slot A holds the input, layer 2 and either layer 4. Slot B holds layers
+// 1 and 3. Both final layers write into disjoint regions of the readback.
+function videoPlan(levels,kernels,alignment){
+ let capacity=0,outputs=0
+ const grids=levels.map(({g:{U,V},extra})=>{
+  const grid={offset:capacity,extra,U,V}
+  capacity+=U*V
+  return grid
+ })
+ const tiles=[],passes=[]
+ for(const {offset,U,V} of grids){
+  for(let start=0;start<U*V;start+=64)
+   tiles.push(capacity*16+offset*25,offset,U,start,U*V,V,0,0)
+ }
+ const hogSize=tiles.length*4
+ for(let i=0;i<kernels.layers.length;i++){
+  const {kw,d}=kernels.layers[i],final=i===4||i===6
+  const layer=i<5?i:i-2
+  while((tiles.length*4)%alignment)tiles.push(0)
+  const offset=tiles.length*4
+  for(const g of grids){
+   if(i>=5&&!g.extra)continue
+   const width=g.U-2*layer,height=g.V-(layer===4?10:2*layer)
+   const count=(width+1-kw)*(height-2*d)
+   let dst=g.offset
+   if(final){
+    dst=outputs;outputs+=count
+    if(i===4)g.base=dst
+    else g.aux=dst
+   }
+   for(let start=0;start<count;start+=64)
+    tiles.push(g.offset,dst,width,start,count,kernels.offsets[i],kw,d)
+  }
+  const size=tiles.length*4-offset
+  if(size)passes.push({offset,size,src:layer%2,dst:final?2:1-layer%2})
+ }
+ return {capacity,outputs,grids,passes,hogSize,tiles:new Uint32Array(tiles)}
+}
+
+class VideoGPU{
+ constructor(model,{allowSoftware=false}={}){
+  this.allowSoftware=allowSoftware
+  this.model=model
+ }
+ async initialize(){
+  if(!globalThis.navigator?.gpu)throw Error('WebGPU unavailable')
+  const adapter=await navigator.gpu.requestAdapter()
+  if(!adapter)throw Error('WebGPU adapter unavailable')
+  if(!this.allowSoftware&&(adapter.info?.isFallbackAdapter||adapter.isFallbackAdapter))
+   throw Error('Only software WebGPU is available')
+  const device=this.device=await adapter.requestDevice()
+  device.lost.then(()=>{this.lost=true})
+  device.addEventListener('uncapturederror',()=>{this.lost=true})
+  const cnn=device.createShaderModule({code:videoKernel})
+  const hog=device.createShaderModule({code:videoHog})
+  const [pipeline,...preprocess]=await Promise.all(
+   ['convolve','gradient','histogram','normalizeGrid'].map((entryPoint,i)=>
+    device.createComputePipelineAsync({layout:'auto',compute:{module:i?hog:cnn,entryPoint}})))
+  this.pipeline=pipeline
+  this.preprocess=preprocess
+  const kernels=this.kernels=videoCoefficients(this.model)
+  this.weights=this.upload(kernels.data)
+ }
+ upload(data){
+  const b=this.device.createBuffer({size:data.byteLength,usage:GPUBufferUsage.STORAGE,mappedAtCreation:true})
+  new Uint8Array(b.getMappedRange()).set(new Uint8Array(data.buffer,data.byteOffset,data.byteLength))
+  b.unmap()
+  return b
+ }
+ clear(){
+  if(!this.buffers)return
+  for(const b of this.buffers)b.destroy()
+  this.buffers=null
+ }
+ destroy(){
+  this.lost=true
+  this.clear()
+  this.device?.destroy()
+ }
+ prepare(levels,key){
+  if(this.buffers&&this.key===key)return this.plan
+  this.clear()
+  const device=this.device,usage=GPUBufferUsage
+  const plan=videoPlan(levels,this.kernels,device.limits.minStorageBufferOffsetAlignment)
+  const {capacity,outputs,tiles,passes}=plan
+  const buffer=(size,usage)=>device.createBuffer({size,usage})
+  const inputs=capacity*64,bytes=outputs*64
+  const a=buffer(inputs+capacity*25*4,usage.STORAGE|usage.COPY_DST)
+  const b=buffer(inputs,usage.STORAGE)
+  const out=buffer(bytes,usage.STORAGE|usage.COPY_SRC)
+  const read=buffer(bytes,usage.MAP_READ|usage.COPY_DST)
+  const tasks=this.upload(tiles)
+  const grad=buffer(capacity*25*8,usage.STORAGE)
+  const buffers=this.buffers=[a,b,out,read,tasks,grad]
+  // Scratch B holds the histogram until the first convolution overwrites it.
+  const binding=[{buffer:tasks,offset:0,size:plan.hogSize},{buffer:a},{buffer:grad},{buffer:b}]
+  const preprocess=this.preprocess.map((pipeline,i)=>{
+   const indices=[[0,1,2],[0,2,3],[0,1,3]][i]
+   const entries=indices.map(k=>({binding:k,resource:binding[k]}))
+   return {pipeline,group:device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries})}
+  })
+  for(const pass of passes){
+   pass.group=device.createBindGroup({layout:this.pipeline.getBindGroupLayout(0),entries:[
+    {binding:0,resource:{buffer:tasks,offset:pass.offset,size:pass.size}},
+    {binding:1,resource:{buffer:this.weights}},
+    {binding:2,resource:{buffer:buffers[pass.src]}},
+    {binding:3,resource:{buffer:buffers[pass.dst]}}
+   ]})
+  }
+  this.key=key
+  return this.plan={...plan,bytes,preprocess,input:new Float32Array(capacity*41)}
+ }
+ async evaluate(levels,w,h,crowds){
+  const device=this.device
+  const plan=this.prepare(levels,w+'x'+h+':'+crowds)
+  const {input,passes,grids,bytes}=plan
+  for(let i=0;i<levels.length;i++){
+   const {m,g}=levels[i].g
+   input.set(g,plan.capacity*16+grids[i].offset*25)
+   for(let j=0,k=grids[i].offset*16;j<m.length;j+=15,k+=16)
+    for(let c=9;c<15;c++)input[k+c]=(m[j+c]-shifts[c])/divisors[c]
+  }
+  const [a,,out,read]=this.buffers
+  device.queue.writeBuffer(a,0,input)
+  const encoder=device.createCommandEncoder()
+  const pass=encoder.beginComputePass()
+  for(const [i,step] of plan.preprocess.entries()){
+   pass.setPipeline(step.pipeline)
+   pass.setBindGroup(0,step.group)
+   pass.dispatchWorkgroups(plan.hogSize/32,i===0?25:1)
+  }
+  pass.setPipeline(this.pipeline)
+  for(const task of passes){
+   pass.setBindGroup(0,task.group)
+   pass.dispatchWorkgroups(task.size/32)
+  }
+  pass.end()
+  encoder.copyBufferToBuffer(out,0,read,0,bytes)
+  device.queue.submit([encoder.finish()])
+  await read.mapAsync(GPUMapMode.READ)
+  const raw=[],aux=[],{person,config}=this.model
+  try{
+   if(this.lost)throw Error('WebGPU device lost')
+   const features=new Float32Array(read.getMappedRange())
+   for(let i=0;i<grids.length;i++){
+    const {U,V,base,extra,aux:start}=grids[i],{s,oy}=levels[i]
+    const z=person.net.project(features,base*16,U-8,V-14)
+    raw.push(...cells(z,U,s,0,oy))
+    if(extra){
+     const y=this.model.grids[0].project(features,start*16,U-8,V-14)
+     aux.push(...cells(y,U,s,0,oy,1,config[17]/100))
+    }
+   }
+  }finally{read.unmap()}
+  return {raw,aux}
+ }
+ async run(p,w,h,{threshold=.7,crowds=true}={}){
+  if(this.busy||this.lost)throw Error('WebGPU detector unavailable')
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>1080||h>1080||p.length!==4*w*h)
+   throw Error('Invalid video size')
+  this.busy=true
+  try{
+   if(!this.pipeline)await this.initialize()
+   const levels=[]
+   videoPyramid(this.model,p,w,h,crowds,(g,s,oy,extra)=>levels.push({g,s,oy,extra}),true)
+   if(!levels.length)return []
+   const device=this.device
+   device.pushErrorScope('validation')
+   device.pushErrorScope('out-of-memory')
+   let result
+   try{result=await this.evaluate(levels,w,h,crowds)}
+   finally{
+    const errors=await Promise.all([device.popErrorScope(),device.popErrorScope()])
+    if(errors.some(Boolean))throw Error('WebGPU computation failed')
+   }
+   return videoBoxes(this.model,p,w,h,threshold,crowds,result.raw,result.aux)
+  }catch(error){
+   this.destroy()
+   throw error
+  }finally{this.busy=false}
+ }
 }

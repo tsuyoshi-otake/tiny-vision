@@ -138,32 +138,42 @@ function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[]){
  return pairs.length?mergeScale(kept,pairs,overlap):kept
 }
 
-// A and the base network have identical first three convolutions.
-// Reuse the live activation on alternate scales, without another pyramid.
-function smallVideo(model,p,w,h,limit,crowds){
- const {config:c,person:net}=model,[stride,minimum,margin]=model.video
- const f=integral(p,w,h),raw=[],aux=[],a=model.grids[0]
+// Both video engines use the same scales, crop and branch selection.
+// The CPU consumes levels one at a time. WebGPU batches all valid levels.
+function videoPyramid(model,p,w,h,crowds,emit,gpu=false){
+ const c=model.config,f=integral(p,w,h)
  let level=0
  function collect(g,s,oy=0){
-  if(g.U<9||g.V<15)return
-  let b
-  if(crowds&&level++%stride===0){
-   let z
-   if(!!net.net.wasm===!!a.wasm){
-    const pair=net.net.forward(g.m,g.U,g.V,0,null,a)
-    b=pair[0];z=pair[2]
-   }else{b=net.net.run(g);z=a.run(g)}
-   aux.push(...cells(z,g.U,s,0,oy,1,c[17]/100))
-  }else b=net.net.run(g)
-  raw.push(...cells(b,g.U,s,0,oy))
+  if(g.U>=9&&g.V>=15)emit(g,s,oy,crowds&&level++%model.video[0]===0)
  }
  for(const s of [c[8]/10,c[9]/10]){
   if(s>=h/9.6)continue
   const oy=Math.max(0,Math.floor(c[10]/100*h/s)-5)
   const end=Math.min(Math.ceil(c[11]/100*h/s)+10,Math.ceil(h/s)+4)
-  collect(layer(f,w,h,s,p,0,oy,0,end-oy),s,oy)
+  collect(layer(f,w,h,s,p,0,oy,0,end-oy,gpu),s,oy)
  }
- for(let s=6;s<h/9.6;s*=1.18)collect(layer(f,w,h,s,p),s)
+ for(let s=6;s<h/9.6;s*=1.18)collect(layer(f,w,h,s,p,0,0,0,0,gpu),s)
+}
+
+// A and the base network have identical first three convolutions.
+function smallVideo(model,p,w,h,limit,crowds){
+ const raw=[],aux=[],net=model.person.net,a=model.grids[0]
+ videoPyramid(model,p,w,h,crowds,(g,s,oy,extra)=>{
+  let b
+  if(extra){
+   let z
+   if(!!net.wasm===!!a.wasm){
+    const pair=net.forward(g.m,g.U,g.V,0,null,a)
+    b=pair[0];z=pair[2]
+   }else{b=net.run(g);z=a.run(g)}
+   aux.push(...cells(z,g.U,s,0,oy,1,model.config[17]/100))
+  }else b=net.run(g)
+  raw.push(...cells(b,g.U,s,0,oy))
+ })
+ return videoBoxes(model,p,w,h,limit,crowds,raw,aux)
+}
+function videoBoxes(model,p,w,h,limit,crowds,raw,aux){
+ const {config:c,person:net}=model,[,minimum,margin]=model.video
  const boxes=net.combine([voteRank(net,raw,p,w,h,-1.7,true)],h,-Infinity)
  const base=boxes.filter(b=>b.score>=.7),overlap=c[2]/100
  if(!crowds||base.length<minimum)return boxes.filter(b=>b.score>=limit)

@@ -95,4 +95,5 @@ class TinyVision{
   return time===null?a:this.tracker.update(a,time)
  }
 }
+TinyVision.VideoGPU=VideoGPU
 if(typeof module!=='undefined'&&module.exports)module.exports=TinyVision

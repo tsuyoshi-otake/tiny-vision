@@ -2,11 +2,11 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v25 | {{bytes}} B</title>
+<title>tiny-vision 5K v25.1 | {{bytes}} B</title>
 <style>/*CSS*/</style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand">tiny-vision <b class="version">5K v25</b></div>
+<div class="brand">tiny-vision <b class="version">5K v25.1</b></div>
 <div class="model-actions">
 <span class="local">研究用・端末内で実行</span>
 <a id="byte-link" href="#model-size">容量の内訳</a>
@@ -30,6 +30,7 @@
 <div class="tog"><label>人物検出<input id="person" type="checkbox" checked></label>
 <label>追跡の軌跡 <small>動画</small><input id="trail" type="checkbox" checked></label>
 <label id="lightRow" hidden>軽量再生 <small>混雑時の追加検出を省略</small><input id="light" type="checkbox"></label>
+<label id="gpuRow" hidden>WebGPUで検出 <span id="gpuStatus" role="status">再生時のみ</span><input id="gpu" type="checkbox" aria-label="WebGPUで検出" aria-describedby="gpuStatus"></label>
 <div class="coverage">
 <label>見逃しを減らす追加検出<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
 <div id="coverageInfo">

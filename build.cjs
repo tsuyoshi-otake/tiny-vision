@@ -1,5 +1,5 @@
 const fs=require('fs'),f=p=>fs.readFileSync(p),s=p=>f(p).toString(),b=p=>f(p).toString('base64')
-const detector=['grid','simd','network','compress','compact25','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','peers22','overlap24','scale'].map(n=>s('person/'+n+'.js')).join('')
+const detector=['grid','simd','network','compress','compact25','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','peers22','overlap24','scale','video-gpu'].map(n=>s('person/'+n+'.js')).join('')
 fs.writeFileSync('person/detector.js',detector)
 const code=['person/detector.js','track/track.js','runtime.js'].map(s).join('\n')
 // Keep v8's learned parameters. Replace its seven fusion settings and pack
@@ -49,7 +49,7 @@ if(model.length!==4805||model.length>5000||expanded.length!==5334||alternate.len
    base.length!==2254||v13.length!==3045||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v25.js',code)
+fs.writeFileSync('release/tiny-vision-5k-v25.1.js',code)
 fs.writeFileSync('release/vision-5k-v25.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
@@ -76,5 +76,5 @@ const page=s('demo/index.html')
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v25.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v25.1.html',page)
 console.log('HTML',Buffer.byteLength(page))

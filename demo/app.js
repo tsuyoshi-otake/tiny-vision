@@ -12,6 +12,23 @@ let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=nu
 // Only one inference may be in flight. A generation change (seek, pause,
 // source change or another user request) invalidates stale worker replies.
 let worker=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
+// Keep a failure across seeks and scene cuts until playback starts again.
+let gpuFailed=false,gpuEpoch=-1
+function useGPU(){
+ return playing&&$('gpu').checked&&!gpuFailed&&!workerFailed&&!!navigator.gpu
+}
+function updateGPU(){
+ const input=$('gpu'),status=$('gpuStatus')
+ $('gpuRow').hidden=!video
+ input.disabled=!video||!$('person').checked
+ const text=input.disabled||!input.checked?'再生時のみ':
+  !playing?'一時停止中はCPU':!useGPU()?'利用不可・CPUに切替':
+  gpuEpoch===epoch?'WebGPU使用中':'準備中…'
+ if(status.textContent!==text){
+  status.textContent=text
+  status.classList.toggle('active',text==='WebGPU使用中')
+ }
+}
 const overlay=new PlaybackOverlay(),probe=document.createElement('canvas'),mini=document.createElement('canvas')
 const probeCtx=probe.getContext('2d',{willReadFrequently:true}),miniCtx=mini.getContext('2d',{willReadFrequently:true})
 let scanSize=512,average=0,lastStamp=null,clockText=''
@@ -49,9 +66,14 @@ function processFrame(data,opts){
   const logic=`
    const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
    const detect=(${frameDetector.toString()})(tv)
-   let ctx
+   let ctx,detector
+   async function detectGPU(frame,opts){
+    if(!navigator.gpu)throw Error('WebGPU unavailable in worker')
+    detector??=new VideoGPU(tv)
+    return detector.run(frame.data,frame.width,frame.height,{...opts,time:null})
+   }
    self.onmessageerror=()=>self.postMessage({useCanvas:true})
-   self.onmessage=({data:{frame,opts,revision,floor}})=>{
+   self.onmessage=({data:{frame,opts,revision,floor,gpu}})=>{
     const {width,height,source}=frame
     if(source)try{
      if(!ctx||ctx.canvas.width!==width||ctx.canvas.height!==height)
@@ -63,28 +85,42 @@ function processFrame(data,opts){
      return
     }finally{source.close()}
     const t=performance.now()
-    const result=detect(frame,opts,revision,floor)
-    self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
+    const send=result=>self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
+    if(!gpu||!opts.fast)return send(detect(frame,opts,revision,floor))
+    detectGPU(frame,opts).then(boxes=>send({boxes,reused:false,gpu:true}),()=>{
+     // The worker still owns these pixels. Retry this frame on the CPU.
+     detector=null
+     send({...detect(frame,opts,revision,floor),gpu:false})
+    }).catch(e=>{setTimeout(()=>{throw e},0)})
    }`
   const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
   try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
   const id=epoch
+  updateGPU()
   worker.onmessage=({data})=>{
    if(id!==epoch)return
    if(data.useCanvas){planar=false;busy=false;clock=null;return}
+   if(data.gpu===false){
+    gpuFailed=true
+    updateGPU()
+   }else if(data.gpu&&gpuEpoch!==id){
+    gpuEpoch=id
+    updateGPU()
+   }
    finish(data)
   }
   worker.onerror=e=>{
    if(id!==epoch)return
    e.preventDefault()
    cancelInference();workerFailed=true
+   updateGPU()
    if(!playing)predict()
   }
  }
  busy=true
  // Playing frames are single-use. The paused frame remains available to
  // the controls, so keep its pixel buffer in the main thread.
- worker.postMessage({frame:data,opts,revision,floor},playing?[data.source||data.data.buffer]:[])
+ worker.postMessage({frame:data,opts,revision,floor,gpu:useGPU()},playing?[data.source||data.data.buffer]:[])
 }
 function infer(data,time){
  const mode=$('verify').value
@@ -94,7 +130,7 @@ function infer(data,time){
   try{processFrame(data,opts);return}catch{
    cancelInference()
    if(data.source){planar=false;clock=null;return}
-   workerFailed=true
+   workerFailed=true;updateGPU()
   }
  }
  const t=performance.now(),{width,height}=data
@@ -109,6 +145,7 @@ function controls(){
  const people=$('person').checked
  $('lightRow').hidden=!video
  $('light').disabled=!people||!video
+ updateGPU()
  $('trail').disabled=!people||!video
  $('extended').disabled=!people||playing
  $('extended').checked=extended&&!playing
@@ -326,6 +363,7 @@ function tick(){
 }
 function startPlayback(){
  cancelInference()
+ gpuFailed=false
  playing=true;clock=null;lastStamp=null;frame=null
  overlay.reset();controls()
  if(layout(video)&&last.length)overlay.observe(last,videoTime(),probe.width/canvas.width,probe.height/canvas.height)
@@ -514,6 +552,13 @@ $('verify').oninput=()=>{
  predict()
 }
 $('light').oninput=()=>{if(playing){clearTracks();predict()}}
+$('gpu').oninput=()=>{
+ if(playing){
+  cancelInference();clock=lastStamp=null;average=0
+  $('speed').textContent='検出中…'
+ }
+ updateGPU()
+}
 $('trail').oninput=()=>{if(!playing)render(last)}
 $('restore').onclick=()=>{$('threshold').value=.7;changeThreshold()}
 $('strict').onclick=()=>{$('threshold').value=1.2;changeThreshold()}

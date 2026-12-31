@@ -148,6 +148,12 @@ class GridNet {
    if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
    if(layer===2&&fine)third=fine.forward(a.subarray(src,src+W*H*16),W,H,3)
   }
+  const out=this.project(a,src,W,H)
+  if(fine)return [out,second,third]
+  return other?[out,second]:out
+ }
+ // Both engines use the same box regression and patch features.
+ project(a,src,W,H){
   const out=new Float32Array(W*H*5)
   out.fm=new Float32Array(W*H*12)
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -162,7 +168,6 @@ class GridNet {
     out[u*5+j]=s
    }
   }
-  if(fine)return [out,second,third]
-  return other?[out,second]:out
+  return out
  }
 }

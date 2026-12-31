@@ -13,9 +13,9 @@ function integral(p,w,h){
  }
  return f
 }
-function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
+function layer(f,w,h,s,p,ox=0,oy=0,uc,vc,gpu=false){
  const U=uc||Math.ceil(w/s)+6,V=vc||Math.ceil(h/s)+4,W=U*5,H=V*5
- const g=new Float32Array(W*H),a=new Float32Array(U*V*8)
+ const g=new Float32Array(W*H)
  const r=(z,max)=>Math.max(0,Math.min(max-1,Math.round(z)))
  const X=new Int32Array(2*W)
  for(let x=0;x<W;x++){
@@ -29,6 +29,37 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
    g[y*W+x]=(f[n+v]-f[n+u]-f[m+v]+f[m+u])/((d-b)*(v-u))
   }
  }
+ const m=new Uint8Array(U*V*15)
+ const norm=gpu?null:histogramGrid(g,U,V,m)
+ // Additional channels preserve edges, luminance, chroma and image position.
+ const clip=x=>Math.min(255,Math.max(0,Math.round(x)))
+ const scale=clip(175+52*Math.log2(12*s/h))
+ for(let x=0;x<U;x++){
+  const px=(x-2.5+ox)*s
+  X[2*x]=r(px,w)
+  X[2*x+1]=clip(350*Math.abs(px/w-.5))
+ }
+ for(let y=0,i=0;y<V;y++){
+  const py=(y-1.5+oy)*s,row=r(py,h)*w,pos=clip(64+128*py/h)
+  for(let x=0;x<U;x++,i++){
+   const k=i*15
+   if(norm)m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
+   const t=y*5*W+x*5+2*W+2
+   let l=0
+   for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
+   m[k+9]=clip(l/9)
+   const p0=4*(row+X[2*x])
+   m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
+   m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
+   m[k+12]=scale
+   m[k+13]=pos
+   m[k+14]=X[2*x+1]
+  }
+ }
+ return gpu?{U,V,m,s,g}:{U,V,m,s}
+}
+function histogramGrid(g,U,V,m){
+ const W=U*5,H=V*5,a=new Float32Array(U*V*8)
  for(let y=2;y<H-3;y++){
   const row=(y-2)/5,yy=row|0,fy=row-yy
   for(let x=2;x<W-3;x++){
@@ -53,7 +84,6 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
   let i=y*U+x
   blk[i]=1/Math.sqrt(2000+norm[i]+norm[i+1]+norm[i+U]+norm[i+U+1])
  }
- const m=new Uint8Array(U*V*15)
  for(let i=U+1;i<U*(V-1)-1;i++){
   const b0=blk[i],b1=blk[i-1],b2=blk[i-U],b3=blk[i-U-1]
   for(let j=0;j<8;j++){
@@ -61,30 +91,5 @@ function layer(f,w,h,s,p,ox=0,oy=0,uc,vc){
    m[i*15+j]=Math.round(127*(Math.min(.25,u*b0)+Math.min(.25,u*b1)+Math.min(.25,u*b2)+Math.min(.25,u*b3)))
   }
  }
- // Additional channels preserve edges, luminance, chroma and image position.
- const clip=x=>Math.min(255,Math.max(0,Math.round(x)))
- const scale=clip(175+52*Math.log2(12*s/h))
- for(let x=0;x<U;x++){
-  const px=(x-2.5+ox)*s
-  X[2*x]=r(px,w)
-  X[2*x+1]=clip(350*Math.abs(px/w-.5))
- }
- for(let y=0,i=0;y<V;y++){
-  const py=(y-1.5+oy)*s,row=r(py,h)*w,pos=clip(64+128*py/h)
-  for(let x=0;x<U;x++,i++){
-   const k=i*15
-   m[k+8]=clip(34*Math.log1p(Math.sqrt(norm[i])/8))
-   const t=y*5*W+x*5+2*W+2
-   let l=0
-   for(let j=-1;j<=1;j++)for(let h=-1;h<=1;h++)l+=g[t+W*j*2+h*2]
-   m[k+9]=clip(l/9)
-   const p0=4*(row+X[2*x])
-   m[k+10]=clip(128+(p[p0]-p[p0+2])*1.4)
-   m[k+11]=clip(128+(2*p[p0+1]-p[p0]-p[p0+2])*1.2)
-   m[k+12]=scale
-   m[k+13]=pos
-   m[k+14]=X[2*x+1]
-  }
- }
- return {U,V,m,s}
+ return norm
 }
