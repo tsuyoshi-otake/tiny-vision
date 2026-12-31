@@ -72,3 +72,14 @@ test('photo path preserves the original output, including when the second pass i
  assert.deepEqual(det.run(p,144,132),found.boxes)
  assert.deepEqual(found.boxes.slice(0,found.base.length),found.base)
 })
+
+test('expanded-only comparison changes only the calibrated coefficients and source mask',()=>{
+ const control=fs.readFileSync(path.join(__dirname,'vision-expanded-only.bin'))
+ const result=require('./results/specialist.json')
+ const a=unpack(model),z=unpack(control)
+ assert.equal(digest(control),result.expandedModel)
+ assert.equal(digest(z.rank),result.training.sha256)
+ assert.deepEqual(a.body,z.body)
+ assert.deepEqual(parse(z.settings),{...parse(a.settings),mask:7})
+ assert.notDeepEqual(a.rank,z.rank)
+})
