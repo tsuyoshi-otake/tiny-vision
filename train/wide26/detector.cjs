@@ -7,14 +7,17 @@ const {instrument,original,api,digest}=require('./trace.cjs')
 const {readHead,proposals}=require('./proposals.cjs')
 const {more,defaults}=require('./views.cjs')
 const {generate,DIM}=require('./features.cjs')
+const {consensus}=require('./consensus.cjs')
 const SIZE=5000
 function pack(head,rank,options={}){
  const {ratio=74,limit=60,cap=20,table=defaults,threshold=35,nms=40,vote=55,
         blend=50,protect=255,boost=100,mask=127}=options
  assert(head.length===30&&rank.length===127&&table.length===20)
- const settings=[ratio,limit,cap,...table,threshold,nms,vote,blend,protect,boost,mask]
+ const decision=options.consensus?[threshold,nms,vote,options.minimum,protect,options.align,mask]:
+  [threshold,nms,vote,blend,protect,boost,mask]
+ const settings=[ratio,limit,cap,...table,...decision]
  assert(settings.every(v=>Number.isInteger(v)&&v>=0&&v<=255))
- const bytes=Buffer.concat([original,Buffer.from('W26A'),head,Buffer.from(settings),rank,Buffer.alloc(4)])
+ const bytes=Buffer.concat([original,Buffer.from(options.consensus?'W26B':'W26A'),head,Buffer.from(settings),rank,Buffer.alloc(4)])
  assert.equal(bytes.length,SIZE)
  bytes.writeUInt32LE(crc32(bytes.subarray(0,-4)),SIZE-4)
  unpack(bytes)
@@ -24,18 +27,20 @@ function unpack(src){
  const b=Buffer.from(src)
  assert.equal(b.length,SIZE,'Expected a packed 5000-byte research model')
  assert.equal(crc32(b.subarray(0,-4)),b.readUInt32LE(SIZE-4),'Invalid model checksum')
- assert(b.subarray(0,4805).equals(original)&&b.toString('ascii',4805,4809)==='W26A','Incompatible release')
+ const mode=b.toString('latin1',4805,4809)
+ assert(b.subarray(0,4805).equals(original)&&['W26A','W26B'].includes(mode),'Incompatible release')
  const head=b.subarray(4809,4839)
  const [ratio,limit,cap]=b.subarray(4839,4842)
  const table=Array.from(b.subarray(4842,4862))
  const [threshold,nms,vote,blend,protect,boost,mask]=b.subarray(4862,4869)
  assert([37,74].includes(ratio)&&limit>0&&limit<=60&&cap>0&&cap<=64)
  for(let i=0;i<20;i+=5)assert(table[i]&&table[i+1]&&table[i+2]<=50&&table[i+3]>=24&&table[i+3]<=64&&table[i+4]<=1)
- assert(threshold>0&&threshold<100&&nms>0&&nms<=100&&vote>0&&vote<=100&&blend<=100&&mask<128&&mask&1)
+ assert(threshold>0&&threshold<100&&nms>0&&nms<=100&&vote>0&&vote<=100&&(mode==='W26B'?blend>0&&boost>0&&boost<=100:blend<=100)&&mask<128&&mask&1)
  const weights=Array.from({length:DIM},(_,j)=>b.readInt8(4869+j)*2**((b[4984+Math.floor(j/15)]-128)/12))
  const bias=b.readFloatLE(4992)
  assert(Number.isFinite(bias))
- return {head,ratio,limit,cap,table,threshold,nms,vote,blend,protect,boost,mask,weights,bias}
+ const params=mode==='W26B'?{consensus:true,minimum:blend,align:boost}:{blend,boost}
+ return {head,ratio,limit,cap,table,threshold,nms,vote,protect,mask,weights,bias,...params}
 }
 function rank(rows,c){
  return rows.map(({b,source,x})=>{
@@ -45,6 +50,7 @@ function rank(rows,c){
  })
 }
 function select(ranked,c){
+ if(c.consensus)return consensus(ranked,c)
  const candidates=[],voters=[]
  for(const {b,source,z} of ranked){
   const normal=source===0&&b.score>=.7

@@ -1,0 +1,11 @@
+{
+  "consensus": true,
+  "ratio": 74,
+  "mask": 127,
+  "threshold": 25,
+  "nms": 30,
+  "vote": 50,
+  "minimum": 100,
+  "protect": 100,
+  "align": 30
+}
