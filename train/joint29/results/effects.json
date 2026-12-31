@@ -1,0 +1,173 @@
+{
+  "sha256": "b6a70205341cff99ca17984f41ca0d2bbcd0436e681a70baabd28754fe5e9dbf",
+  "draws": 10000,
+  "seed": 2601,
+  "val8": {
+    "joint": {
+      "tp": 388,
+      "fp": 122,
+      "fn": 406,
+      "f1": 0.5950920245398773,
+      "smallWideTP": 4
+    },
+    "controls": {
+      "bothOff": {
+        "tp": 388,
+        "fp": 122,
+        "fn": 406,
+        "f1": 0.5950920245398773,
+        "smallWideTP": 4,
+        "jointMinusControlPoints": 0,
+        "paired95Points": [
+          -0.31993219979871146,
+          0.32095341692864876
+        ],
+        "kept": 387,
+        "new": 1,
+        "lost": 1
+      },
+      "noB5": {
+        "tp": 387,
+        "fp": 122,
+        "fn": 407,
+        "f1": 0.5940138142747505,
+        "smallWideTP": 4,
+        "jointMinusControlPoints": 0.10782102651267778,
+        "paired95Points": [
+          0,
+          0.3498955989377439
+        ],
+        "kept": 387,
+        "new": 1,
+        "lost": 0
+      },
+      "noMain": {
+        "tp": 388,
+        "fp": 122,
+        "fn": 406,
+        "f1": 0.5950920245398773,
+        "smallWideTP": 4,
+        "jointMinusControlPoints": 0,
+        "paired95Points": [
+          -0.31993219979871146,
+          0.32095341692864876
+        ],
+        "kept": 387,
+        "new": 1,
+        "lost": 1
+      }
+    }
+  },
+  "check8": {
+    "joint": {
+      "tp": 550,
+      "fp": 186,
+      "fn": 648,
+      "f1": 0.5687693898655636,
+      "smallWideTP": 11
+    },
+    "controls": {
+      "bothOff": {
+        "tp": 552,
+        "fp": 189,
+        "fn": 646,
+        "f1": 0.5693656523981434,
+        "smallWideTP": 11,
+        "jointMinusControlPoints": -0.059626253257982764,
+        "paired95Points": [
+          -0.3161206634835545,
+          0.13920957292945513
+        ],
+        "kept": 550,
+        "new": 0,
+        "lost": 2
+      },
+      "noB5": {
+        "tp": 553,
+        "fp": 187,
+        "fn": 645,
+        "f1": 0.5706914344685242,
+        "smallWideTP": 11,
+        "jointMinusControlPoints": -0.19220446029606375,
+        "paired95Points": [
+          -0.4869584962287288,
+          0.044397411570096246
+        ],
+        "kept": 550,
+        "new": 0,
+        "lost": 3
+      },
+      "noMain": {
+        "tp": 549,
+        "fp": 187,
+        "fn": 649,
+        "f1": 0.5677352637021716,
+        "smallWideTP": 11,
+        "jointMinusControlPoints": 0.10341261633919352,
+        "paired95Points": [
+          0,
+          0.2781564325569641
+        ],
+        "kept": 549,
+        "new": 1,
+        "lost": 0
+      }
+    }
+  },
+  "combined": {
+    "joint": {
+      "tp": 938,
+      "fp": 308,
+      "fn": 1054,
+      "f1": 0.5793699814700433,
+      "smallWideTP": 15
+    },
+    "controls": {
+      "bothOff": {
+        "tp": 940,
+        "fp": 311,
+        "fn": 1052,
+        "f1": 0.5797101449275363,
+        "smallWideTP": 15,
+        "jointMinusControlPoints": -0.03401634574929924,
+        "paired95Points": [
+          -0.2264077278857135,
+          0.14281010667944738
+        ],
+        "kept": 937,
+        "new": 1,
+        "lost": 3
+      },
+      "noB5": {
+        "tp": 940,
+        "fp": 309,
+        "fn": 1052,
+        "f1": 0.580067880283863,
+        "smallWideTP": 15,
+        "jointMinusControlPoints": -0.06978988138197639,
+        "paired95Points": [
+          -0.2671475738466489,
+          0.10527071415663558
+        ],
+        "kept": 937,
+        "new": 1,
+        "lost": 3
+      },
+      "noMain": {
+        "tp": 937,
+        "fp": 309,
+        "fn": 1055,
+        "f1": 0.5787523162445954,
+        "smallWideTP": 15,
+        "jointMinusControlPoints": 0.061766522544781655,
+        "paired95Points": [
+          -0.08676840613228709,
+          0.2242350606027399
+        ],
+        "kept": 936,
+        "new": 2,
+        "lost": 1
+      }
+    }
+  }
+}
