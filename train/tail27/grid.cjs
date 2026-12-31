@@ -92,11 +92,11 @@ function peaks(model,p,w,h,raw,base,side){
   return b
  })
 }
-function extract(engine,p,w,h,heads,config=null){
+function extract(engine,p,w,h,heads,config=null,projection=project){
  const model=engine.model
  const raw=heads.map(()=>[]),old=[]
  const original=engine.run(p,w,h,(a,b,W,H,s,top)=>{
-  for(let i=0;i<heads.length;i++)raw[i].push(...project(heads[i],a,b,W,H,s))
+  for(let i=0;i<heads.length;i++)raw[i].push(...projection(heads[i],a,b,W,H,s))
   old.push(...api.hypotheses(top,W+8,s,0,0,model.config[15]/100))
  })
  const base=original.filter(b=>b.score>=.7)

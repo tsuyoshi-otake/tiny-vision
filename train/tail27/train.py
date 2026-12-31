@@ -43,6 +43,7 @@ def initial():
 
 def loss(batch,params,wide):
     w,b,v,c=params
+    n=len(b)
     x=batch[:,:48]
     a=batch[:,48:64]
     g=batch[:,64:]
@@ -50,8 +51,8 @@ def loss(batch,params,wide):
     f=x@np.hstack((w,w[k]))+np.tile(b,2)
     s=expit(f)
     y=f*s
-    l=np.column_stack((a[:,:8],y[:,:4]))
-    r=np.column_stack((a[:,8:],y[:,4:]))
+    l=np.column_stack((a[:,:8],y[:,:n]))
+    r=np.column_stack((a[:,8:],y[:,n:]))
     flip=np.array([1,-1,1,1,1],'f')
     z=l@v+(r@v)*flip+c
     # Balance small / missed positives against high scoring B negatives.
@@ -69,7 +70,7 @@ def loss(batch,params,wide):
     d=np.column_stack((delta@v[8:].T,(delta*flip)@v[8:].T))*(s+y*(1-s))
     gw=x.T@d
     gb=d.sum(0)
-    return value/len(z),[gw[:,:4]+gw[k,4:],gb[:4]+gb[4:],gv,gc]
+    return value/len(z),[gw[:,:n]+gw[k,n:],gb[:n]+gb[n:],gv,gc]
 
 
 def train(data,wide,epochs):
