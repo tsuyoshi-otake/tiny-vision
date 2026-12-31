@@ -1,0 +1,437 @@
+{
+  "images": 617,
+  "control": {
+    "tp": 983,
+    "fp": 363,
+    "bgFP": 73,
+    "smallTP": 170,
+    "smallWideTP": 10,
+    "f1": 0.6211690363349132
+  },
+  "reports": [
+    {
+      "name": "original",
+      "hash": "17ac7a88f5a840853b11ac70ef078fb75a9713876138d076017d85ae61c48cd5",
+      "thresholds": 100,
+      "best": {
+        "floor": 52,
+        "tp": 984,
+        "fp": 365,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6212121212121212
+      },
+      "bestOverall": {
+        "floor": 52,
+        "tp": 984,
+        "fp": 365,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6212121212121212
+      },
+      "bestWithMoreTP": {
+        "floor": 52,
+        "tp": 984,
+        "fp": 365,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6212121212121212
+      },
+      "sample": [
+        {
+          "floor": 1,
+          "tp": 1041,
+          "fp": 1717,
+          "bgFP": 139,
+          "smallTP": 212,
+          "smallWideTP": 35,
+          "f1": 0.454883111208215
+        },
+        {
+          "floor": 5,
+          "tp": 1018,
+          "fp": 600,
+          "bgFP": 92,
+          "smallTP": 197,
+          "smallWideTP": 27,
+          "f1": 0.5923770730288042
+        },
+        {
+          "floor": 10,
+          "tp": 1006,
+          "fp": 477,
+          "bgFP": 81,
+          "smallTP": 187,
+          "smallWideTP": 17,
+          "f1": 0.6093276801938219
+        },
+        {
+          "floor": 20,
+          "tp": 998,
+          "fp": 418,
+          "bgFP": 75,
+          "smallTP": 180,
+          "smallWideTP": 15,
+          "f1": 0.617001545595054
+        },
+        {
+          "floor": 30,
+          "tp": 990,
+          "fp": 387,
+          "bgFP": 74,
+          "smallTP": 174,
+          "smallWideTP": 11,
+          "f1": 0.6195244055068836
+        },
+        {
+          "floor": 50,
+          "tp": 984,
+          "fp": 368,
+          "bgFP": 73,
+          "smallTP": 171,
+          "smallWideTP": 11,
+          "f1": 0.6206244087038789
+        },
+        {
+          "floor": 75,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 100,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        }
+      ]
+    },
+    {
+      "name": "eligible.bin",
+      "hash": "81c648153d6374600bacce73f97b2b42f25cd9e4994baaed4c63ca89e95e169e",
+      "thresholds": 100,
+      "best": {
+        "floor": 67,
+        "tp": 983,
+        "fp": 363,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6211690363349132
+      },
+      "bestOverall": {
+        "floor": 67,
+        "tp": 983,
+        "fp": 363,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6211690363349132
+      },
+      "bestWithMoreTP": {
+        "floor": 52,
+        "tp": 984,
+        "fp": 366,
+        "bgFP": 73,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6210160934048595
+      },
+      "sample": [
+        {
+          "floor": 1,
+          "tp": 1042,
+          "fp": 2244,
+          "bgFP": 157,
+          "smallTP": 213,
+          "smallWideTP": 36,
+          "f1": 0.40822722820763957
+        },
+        {
+          "floor": 5,
+          "tp": 1023,
+          "fp": 679,
+          "bgFP": 93,
+          "smallTP": 199,
+          "smallWideTP": 29,
+          "f1": 0.581084919057086
+        },
+        {
+          "floor": 10,
+          "tp": 1007,
+          "fp": 490,
+          "bgFP": 80,
+          "smallTP": 187,
+          "smallWideTP": 19,
+          "f1": 0.6073582629674307
+        },
+        {
+          "floor": 20,
+          "tp": 993,
+          "fp": 404,
+          "bgFP": 75,
+          "smallTP": 176,
+          "smallWideTP": 14,
+          "f1": 0.6175373134328358
+        },
+        {
+          "floor": 30,
+          "tp": 984,
+          "fp": 385,
+          "bgFP": 74,
+          "smallTP": 171,
+          "smallWideTP": 11,
+          "f1": 0.617314930991217
+        },
+        {
+          "floor": 50,
+          "tp": 984,
+          "fp": 368,
+          "bgFP": 74,
+          "smallTP": 171,
+          "smallWideTP": 11,
+          "f1": 0.6206244087038789
+        },
+        {
+          "floor": 75,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 100,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        }
+      ]
+    },
+    {
+      "name": "paired.bin",
+      "hash": "b8f00bf7b8a424b12322702e29701be7ef60b37531489cadb5bdf9c0699795cb",
+      "thresholds": 100,
+      "best": {
+        "floor": 37,
+        "tp": 983,
+        "fp": 363,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6211690363349132
+      },
+      "bestOverall": {
+        "floor": 37,
+        "tp": 983,
+        "fp": 363,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6211690363349132
+      },
+      "bestWithMoreTP": {
+        "floor": 11,
+        "tp": 988,
+        "fp": 393,
+        "bgFP": 75,
+        "smallTP": 171,
+        "smallWideTP": 11,
+        "f1": 0.6175
+      },
+      "sample": [
+        {
+          "floor": 1,
+          "tp": 1043,
+          "fp": 3291,
+          "bgFP": 181,
+          "smallTP": 213,
+          "smallWideTP": 36,
+          "f1": 0.3390216154721274
+        },
+        {
+          "floor": 5,
+          "tp": 1009,
+          "fp": 550,
+          "bgFP": 81,
+          "smallTP": 188,
+          "smallWideTP": 23,
+          "f1": 0.5973949082297217
+        },
+        {
+          "floor": 10,
+          "tp": 989,
+          "fp": 397,
+          "bgFP": 75,
+          "smallTP": 171,
+          "smallWideTP": 11,
+          "f1": 0.6171606864274571
+        },
+        {
+          "floor": 20,
+          "tp": 983,
+          "fp": 372,
+          "bgFP": 74,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6194076874606175
+        },
+        {
+          "floor": 30,
+          "tp": 983,
+          "fp": 364,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6209728363866077
+        },
+        {
+          "floor": 50,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 75,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 100,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        }
+      ]
+    },
+    {
+      "name": "strong.bin",
+      "hash": "2cb20dcf58ec49704e4c586558b213085fd2d4f6bf211a3f4edde068028b3c5e",
+      "thresholds": 100,
+      "best": {
+        "floor": 19,
+        "tp": 983,
+        "fp": 363,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6211690363349132
+      },
+      "bestOverall": {
+        "floor": 19,
+        "tp": 983,
+        "fp": 363,
+        "bgFP": 73,
+        "smallTP": 170,
+        "smallWideTP": 10,
+        "f1": 0.6211690363349132
+      },
+      "bestWithMoreTP": {
+        "floor": 7,
+        "tp": 984,
+        "fp": 412,
+        "bgFP": 76,
+        "smallTP": 171,
+        "smallWideTP": 10,
+        "f1": 0.6121306376360809
+      },
+      "sample": [
+        {
+          "floor": 1,
+          "tp": 1041,
+          "fp": 3261,
+          "bgFP": 178,
+          "smallTP": 211,
+          "smallWideTP": 35,
+          "f1": 0.340140499918314
+        },
+        {
+          "floor": 5,
+          "tp": 992,
+          "fp": 533,
+          "bgFP": 79,
+          "smallTP": 177,
+          "smallWideTP": 15,
+          "f1": 0.5933014354066986
+        },
+        {
+          "floor": 10,
+          "tp": 983,
+          "fp": 377,
+          "bgFP": 74,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6184334696445423
+        },
+        {
+          "floor": 20,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 30,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 50,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 75,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        },
+        {
+          "floor": 100,
+          "tp": 983,
+          "fp": 363,
+          "bgFP": 73,
+          "smallTP": 170,
+          "smallWideTP": 10,
+          "f1": 0.6211690363349132
+        }
+      ]
+    }
+  ]
+}

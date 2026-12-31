@@ -47,15 +47,24 @@ def samples(f,rows,digest):
     assert not f.read()
 
 
-def train(x,y,weights):
+def train(x,y,weights,pairs=None):
     mu=x.mean(0)
     std=np.maximum(x.std(0),.05)
     a=np.ascontiguousarray((x-mu)/std)
+    # Optional pairwise logistic loss on difficult negatives from the same image.
+    if pairs is not None:
+        pos,neg,strength=pairs
+        diff=a[pos]-a[neg]
     def loss(theta):
         pred=a@theta[:-1]+theta[-1]
         value=weights@(np.logaddexp(0,pred)-pred*y)+5*(theta[:-1]@theta[:-1])
         grad=weights*(expit(pred)-y)
-        return value,np.r_[a.T@grad+10*theta[:-1],grad.sum()]
+        dw=a.T@grad+10*theta[:-1]
+        if pairs is not None:
+            gap=diff@theta[:-1]
+            value+=strength*np.logaddexp(0,-gap).sum()
+            dw-=strength*(diff.T@expit(-gap))
+        return value,np.r_[dw,grad.sum()]
     r=minimize(loss,np.r_[np.zeros(DIM),-4.],jac=True,method='L-BFGS-B',
                options={'ftol':1e-11,'maxiter':400})
     if not r.success:raise ValueError(r.message)

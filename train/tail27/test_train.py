@@ -26,6 +26,15 @@ class TailTests(unittest.TestCase):
             p[:]=before
             self.assertAlmostEqual((a-b)/2e-5,float(np.sum(grads[i]*d)),places=5)
 
+    def test_hard_negatives(self):
+        from pairs import mine
+        groups=np.array([0,0,0,0,0,1,1,2,3])
+        logits=np.array([1,3,2,4,0,4,8,0,5])
+        truth=np.array([1,0,0,0,0,1,0,1,0])
+        pos,neg=mine(groups,logits,truth)
+        np.testing.assert_array_equal(pos,[0,0,0,5])
+        np.testing.assert_array_equal(neg,[3,1,2,6])
+
     def test_codec(self):
         (w,b,h,c),buf=encode(initial())
         script="""const {decode}=require('./grid.cjs')
