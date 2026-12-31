@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v24 | 4,917 B</title>
+<title>tiny-vision 5K v24.1 | 4,917 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -132,7 +132,7 @@ body.expanded{overflow:hidden}
 @media(max-width:359px){.bar .brand svg{display:none}.bar .brand{font-size:15px}#byte-link{font-size:10px}}
 </style></head>
 <body>
-<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v24</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">4,917 B <span>↓</span></button></div></header>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 12V7h8m10 0h8v8m0 8v8h-8m-10 0H3v-8"/><circle cx="16" cy="16" r="5" fill="currentColor" stroke="none"/></svg>tiny-vision <b class="version">5K v24.1</b></div><span class="local">研究用・端末内で実行</span><a id="byte-link" href="#model-size">容量の内訳</a><button aria-label="重みファイルを保存" id="bytes">4,917 B <span>↓</span></button></div></header>
 <main class="wrap">
 <div class="heading"><h1>人物の検出と追跡</h1><div class="actions"><button id="cam">カメラ</button><button id="load" class="big">＋　画像・動画を開く</button></div></div>
 <input type="file" id="pick" hidden accept="image/*,video/*">
@@ -2246,13 +2246,15 @@ class FrameMotion {
    const v=Math.round(y+h*py[k])
    if(u<2||v<2||u+2>=W||v+2>=H)continue
    const pos=(v-2)*W+u-2
-   let lo=255,hi=0
+   let lo=255,hi=0,still=0
    for(let j=0;j<5;j++)for(let i=pos+j*W;i<pos+j*W+5;i++){
-    lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])
+    lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);still+=Math.abs(a[i]-b[i])
    }
    if(hi-lo<12)continue
-   let best=550,dx=0,dy=0
-   // Prefer a stationary match on ties (e.g. a repeated vertical edge).
+   // Integer costs let us seed an upper bound with the stationary error
+   // plus one. Equal matches retain the original raster-order tie break.
+   if(!still){xs.push(0);ys.push(0);continue}
+   let best=Math.min(550,still+1),dx=0,dy=0
    const l=Math.max(-4,2-u),r=Math.min(4,W-3-u)
    const top=Math.max(-4,2-v),bottom=Math.min(4,H-3-v)
    for(let j=top;j<=bottom;j++)for(let i=l;i<=r;i++){
@@ -2648,7 +2650,10 @@ function sampleLuma(bytes,layout,source,w,h){
    const p=bytes[a+l]+fx*(bytes[a+r]-bytes[a+l])
    const q=bytes[b+l]+fx*(bytes[b+r]-bytes[b+l])
    const y0=p+fy*(q-p)
-   gray[i]=Math.max(0,Math.min(255,Math.round(full?y0:(y0-16)*255/219)))
+   // Round only within the byte range. Test the lower boundary before
+   // adding .5 so its immediate floating-point predecessor stays zero.
+   const value=full?y0:(y0-16)*255/219
+   gray[i]=value<.5?0:Math.min(255,(value+.5)|0)
   }
  }
  return gray
