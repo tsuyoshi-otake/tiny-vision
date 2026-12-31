@@ -72,13 +72,15 @@ class FrameMotion {
    const v=Math.round(y+h*py[k])
    if(u<2||v<2||u+2>=W||v+2>=H)continue
    const pos=(v-2)*W+u-2
-   let lo=255,hi=0
+   let lo=255,hi=0,still=0
    for(let j=0;j<5;j++)for(let i=pos+j*W;i<pos+j*W+5;i++){
-    lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])
+    lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);still+=Math.abs(a[i]-b[i])
    }
    if(hi-lo<12)continue
-   let best=550,dx=0,dy=0
-   // Prefer a stationary match on ties (e.g. a repeated vertical edge).
+   // Integer costs let us seed an upper bound with the stationary error
+   // plus one. Equal matches retain the original raster-order tie break.
+   if(!still){xs.push(0);ys.push(0);continue}
+   let best=Math.min(550,still+1),dx=0,dy=0
    const l=Math.max(-4,2-u),r=Math.min(4,W-3-u)
    const top=Math.max(-4,2-v),bottom=Math.min(4,H-3-v)
    for(let j=top;j<=bottom;j++)for(let i=l;i<=r;i++){

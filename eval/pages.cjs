@@ -19,11 +19,11 @@ assert.deepEqual(expanded.subarray(0,2393),previous.subarray(0,2393))
 const TinyVision=require('..')
 assert.deepEqual(Buffer.from(new TinyVision(model).coverage),previous.subarray(2260))
 const bytes=model.length.toLocaleString('en-US')
-assert.ok(html.includes('<title>tiny-vision 5K v24 | '+bytes+' B</title>'))
+assert.ok(html.includes('<title>tiny-vision 5K v24.1 | '+bytes+' B</title>'))
 assert.ok(html.includes('id="bytes">'+bytes+' B '))
 assert.ok(html.includes('id="detectorBytes">'+bytes+'</b> B'))
 assert.match(html,/<input id="light" type="checkbox"/)
-assert.ok(html.includes('class="version">5K v24<'))
+assert.ok(html.includes('class="version">5K v24.1<'))
 for(const mode of ['standard','support','off']){
  assert.ok(html.includes('<option value="'+mode+'" data-hint="'))
 }

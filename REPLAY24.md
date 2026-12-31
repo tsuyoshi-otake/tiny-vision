@@ -1,5 +1,7 @@
 # tiny-vision 5K v24 の再現手順
 
+v24の公開当時のビルドとハッシュを照合するときは、[コミット 8fc0eef](https://github.com/tsuyoshi-otake/tiny-vision/tree/8fc0eef99db0fa0d9a484a35c07da30a4ff1684a)を使ってください。v24.1は人物検出器を引き継ぎ、動画の追跡処理とHTMLを更新しました。[v24.1の配布物と検証手順](REPLAY24.1.md)を参照してください。
+
 ## 配布物と集計を確かめる
 
 Node.js 24.22.3、Python 3.12、NumPy、GNU coreutils を使用しました。リポジトリのルートで実行します。最初の集計には同梱の予測を使用できます。

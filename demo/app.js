@@ -250,7 +250,10 @@ function sampleLuma(bytes,layout,source,w,h){
    const p=bytes[a+l]+fx*(bytes[a+r]-bytes[a+l])
    const q=bytes[b+l]+fx*(bytes[b+r]-bytes[b+l])
    const y0=p+fy*(q-p)
-   gray[i]=Math.max(0,Math.min(255,Math.round(full?y0:(y0-16)*255/219)))
+   // Round only within the byte range. Test the lower boundary before
+   // adding .5 so its immediate floating-point predecessor stays zero.
+   const value=full?y0:(y0-16)*255/219
+   gray[i]=value<.5?0:Math.min(255,(value+.5)|0)
   }
  }
  return gray

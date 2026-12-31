@@ -55,6 +55,6 @@ for(const {start,size} of rows){
  assert.ok(md.includes('| '+start+end+' |'))
 }
 assert.ok(md.includes('[重みファイル](release/vision-5k-v24.bin)'))
-assert.ok(fs.readFileSync('release/tiny-vision-5k-v24.html','utf8').includes(html),'standalone byte table')
+assert.ok(fs.readFileSync('release/tiny-vision-5k-v24.1.html','utf8').includes(html),'standalone byte table')
 assert.ok(fs.readFileSync('README.md','utf8').includes(md),'refresh the README with node model-bytes.cjs')
 console.log('Verified all 49 v24 byte ranges, the recovered v20 prefix and both appended classifiers.')
