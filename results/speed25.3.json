@@ -1,0 +1,177 @@
+{
+ "node": {
+  "script": "bench/engine25.cjs",
+  "version": "v26.15.1",
+  "cpu": "AMD Ryzen 7 9700X",
+  "unit": "ms",
+  "photo": {
+   "photos": 60,
+   "runs": [
+    {
+     "v25.2": {
+      "mean": 654.6,
+      "median": 655.6
+     },
+     "v25.3": {
+      "mean": 142.7,
+      "median": 138.7
+     },
+     "speedup": 4.6
+    },
+    {
+     "v25.2": {
+      "mean": 773.5,
+      "median": 740.9
+     },
+     "v25.3": {
+      "mean": 156.5,
+      "median": 140.9
+     },
+     "speedup": 4.9
+    },
+    {
+     "v25.2": {
+      "mean": 561,
+      "median": 561.7
+     },
+     "v25.3": {
+      "mean": 114.6,
+      "median": 116.3
+     },
+     "speedup": 4.9
+    }
+   ]
+  },
+  "video": {
+   "photos": 200,
+   "runs": [
+    {
+     "v25.2": {
+      "mean": 81.3,
+      "median": 80.3
+     },
+     "v25.3": {
+      "mean": 16.4,
+      "median": 16.1
+     },
+     "speedup": 5
+    },
+    {
+     "v25.2": {
+      "mean": 102.4,
+      "median": 102.6
+     },
+     "v25.3": {
+      "mean": 21.4,
+      "median": 21.4
+     },
+     "speedup": 4.8
+    },
+    {
+     "v25.2": {
+      "mean": 84.4,
+      "median": 87.5
+     },
+     "v25.3": {
+      "mean": 17.5,
+      "median": 17.7
+     },
+     "speedup": 4.8
+    }
+   ]
+  }
+ },
+ "chrome": {
+  "version": "159, headless",
+  "gpu": "NVIDIA GeForce RTX 4060 Ti",
+  "unit": "ms",
+  "photos": [
+   {
+    "key": "qfront",
+    "w": 1008,
+    "h": 672,
+    "cpu25.2": 1306.7,
+    "cpu25.3": 252.8,
+    "webgpu25.3": 438.5
+   },
+   {
+    "key": "station",
+    "w": 960,
+    "h": 640,
+    "cpu25.2": 1400.6,
+    "cpu25.3": 267,
+    "webgpu25.3": 479.3
+   },
+   {
+    "key": "rain",
+    "w": 960,
+    "h": 640,
+    "cpu25.2": 1388.8,
+    "cpu25.3": 241,
+    "webgpu25.3": 425.7
+   }
+  ],
+  "playback": [
+   {
+    "engine": "cpu",
+    "seconds": 8,
+    "detections_per_s": 13.48,
+    "median": 12.6,
+    "p95": 16.1,
+    "frames": 201,
+    "dropped": 0,
+    "draws_per_s": 60
+   },
+   {
+    "engine": "webgpu",
+    "seconds": 8,
+    "detections_per_s": 13.48,
+    "median": 30,
+    "p95": 44.4,
+    "frames": 200,
+    "dropped": 0,
+    "draws_per_s": 59.9
+   },
+   {
+    "engine": "cpu",
+    "seconds": 8,
+    "detections_per_s": 14.34,
+    "median": 17,
+    "p95": 19.1,
+    "frames": 200,
+    "dropped": 0,
+    "draws_per_s": 59.9
+   },
+   {
+    "engine": "webgpu",
+    "seconds": 8,
+    "detections_per_s": 13.37,
+    "median": 24.5,
+    "p95": 33.6,
+    "frames": 200,
+    "dropped": 0,
+    "draws_per_s": 60
+   },
+   {
+    "engine": "cpu",
+    "seconds": 8,
+    "detections_per_s": 14.5,
+    "median": 15.7,
+    "p95": 18.5,
+    "frames": 200,
+    "dropped": 0,
+    "draws_per_s": 60.1
+   },
+   {
+    "engine": "webgpu",
+    "seconds": 8,
+    "detections_per_s": 13.1,
+    "median": 31.7,
+    "p95": 50.8,
+    "frames": 200,
+    "dropped": 0,
+    "draws_per_s": 59.9
+   }
+  ]
+ }
+}

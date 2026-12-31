@@ -4,18 +4,21 @@ function zoomView(net,...args){return runViews(net,zoomViewSteps(net,...args))}
 function* zoomViewSteps(net,p,w,h,cfg){
  const [crop,s0,s1,s2,s3]=cfg
  const W=w*2,H=Math.floor(h*(crop/100))*2
- const a=new Uint8Array(W*H*4)
- for(let y=0;y<H;y++){
-  const row=(y>>1)*w,bottom=Math.min(h-1,(y>>1)+1)*w
-  for(let x=0,i=y*W*4;x<W;x++,i+=4){
-   const k=x>>1,l=Math.min(w-1,k+(x&1))
-   const u=4*(row+k),v=4*(row+l),d=y&1?4*(bottom-row):0
-   for(let c=0;c<3;c++)a[i+c]=(p[u+c]+p[v+c]+p[u+d+c]+p[v+d+c]+2)>>2
-   a[i+3]=255
+ const a=resample(p,W,H,'warp_double',[],a=>{
+  for(let y=0;y<H;y++){
+   const row=(y>>1)*w,bottom=Math.min(h-1,(y>>1)+1)*w
+   for(let x=0,i=y*W*4;x<W;x++,i+=4){
+    const k=x>>1,l=Math.min(w-1,k+(x&1))
+    const u=4*(row+k),v=4*(row+l),d=y&1?4*(bottom-row):0
+    for(let c=0;c<3;c++)a[i+c]=(p[u+c]+p[v+c]+p[u+d+c]+p[v+d+c]+2)>>2
+    a[i+3]=255
+   }
   }
- }
+ })
  const raw=yield {p:a,w:W,h:H,phase:[1,.5,-.5],scales:[s0/10,s1/10,s2/10,s3/10]}
- return voteRank(net,raw,a,W,H,-2,true).map(d=>({...d,x:d.x/2,y:d.y/2,w:d.w/2,h:d.h/2}))
+ const found=voteRank(net,raw,a,W,H,-2,true)
+ dropView(a)
+ return found.map(d=>({...d,x:d.x/2,y:d.y/2,w:d.w/2,h:d.h/2}))
 }
 
 function localSupport(box,others,overlap,floor){
@@ -53,22 +56,25 @@ function* borderViewSteps(net,p,w,h,cfg){
  const x0=Math.round(w*factor*side/100),y0=Math.round(h*factor*top/100)
  const W=2*x0+Math.round(w*factor),H=y0+Math.round(h*factor*(1+bottom/100))
  if(W<3||H<anchor)return []
- const a=new Uint8Array(W*H*4)
  function idx(t,n){
   t=t<0?-t-1:t>=n?2*n-1-t:t
   return Math.min(n-1,Math.max(0,t))
  }
- const xs=new Uint32Array(W)
- for(let x=0;x<W;x++)xs[x]=idx(Math.floor((x-x0+.5)/factor),w)*4
- for(let y=0,i=0;y<H;y++){
-  const row=idx(Math.floor((y-y0+.5)/factor),h)*w*4
-  for(let x=0;x<W;x++,i+=4){
-   const j=row+xs[x]
-   a[i]=p[j];a[i+1]=p[j+1];a[i+2]=p[j+2];a[i+3]=255
+ const a=resample(p,W,H,'warp_border',[factor,x0,y0],a=>{
+  const xs=new Uint32Array(W)
+  for(let x=0;x<W;x++)xs[x]=idx(Math.floor((x-x0+.5)/factor),w)*4
+  for(let y=0,i=0;y<H;y++){
+   const row=idx(Math.floor((y-y0+.5)/factor),h)*w*4
+   for(let x=0;x<W;x++,i+=4){
+    const j=row+xs[x]
+    a[i]=p[j];a[i+1]=p[j+1];a[i+2]=p[j+2];a[i+3]=255
+   }
   }
- }
+ })
  const raw=yield {p:a,w:W,h:H,minH:anchor}
- return net.combine([voteRank(net,raw,a,W,H,-2.8,true)],H,-Infinity).map(b=>({
+ const found=net.combine([voteRank(net,raw,a,W,H,-2.8,true)],H,-Infinity)
+ dropView(a)
+ return found.map(b=>({
   x:(b.x-x0)/factor,y:(b.y-y0)/factor,w:b.w/factor,h:b.h/factor,score:b.score,label:'person'
  }))
 }

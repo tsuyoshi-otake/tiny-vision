@@ -97,6 +97,11 @@ function cluster(raw,W,H,cap=15,local=0){
  return out
 }
 function appearance(d,p,W,H){
+ const raster=rasterOf(p)
+ if(raster){
+  d.xf.push(...raster.kernels.appearance(raster,d))
+  return d.xf
+ }
  const g=[]
  for(let j=0;j<16;j++){
   const a=[]

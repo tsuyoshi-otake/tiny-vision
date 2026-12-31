@@ -110,13 +110,15 @@ class GridNet {
   return this.forward(grid.m,grid.U,grid.V,0)
  }
  // The two pyramid models have identical first and second convolutions.
+ // Either companion can be missing.
  // SIMD and scalar accumulation can round differently, so never mix them.
  // Optional third head shares layer three with the first head as well.
  pair(grid,other,fine){
   if(fine&&(fine===this||fine===other||other===this||
-      !!fine.wasm!==!!this.wasm||!!this.wasm!==!!other.wasm))
-   return [this.run(grid),other.run(grid),fine.run(grid)]
-  if(other===this||!!this.wasm!==!!other.wasm)return [this.run(grid),other.run(grid)]
+      !!fine.wasm!==!!this.wasm||(other&&!!this.wasm!==!!other.wasm)))
+   return [this.run(grid),other?.run(grid),fine.run(grid)]
+  if(!other&&!fine)return [this.run(grid)]
+  if(other&&(other===this||!!this.wasm!==!!other.wasm))return [this.run(grid),other.run(grid)]
   return this.forward(grid.m,grid.U,grid.V,0,other,fine)
  }
  forward(m,W,H,first,other,fine){

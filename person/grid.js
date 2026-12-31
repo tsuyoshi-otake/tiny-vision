@@ -13,8 +13,11 @@ function integral(p,w,h){
  }
  return f
 }
+// Columns and rows of a level. Smaller levels cannot hold one receptive field.
+function gridSize(w,h,s,rows=0){return [Math.ceil(w/s)+6,rows||Math.ceil(h/s)+4]}
+function usable([U,V]){return U>=9&&V>=15}
 function layer(f,w,h,s,p,ox=0,oy=0,uc,vc,gpu=false){
- const U=uc||Math.ceil(w/s)+6,V=vc||Math.ceil(h/s)+4,W=U*5,H=V*5
+ const [u,v]=gridSize(w,h,s),U=uc||u,V=vc||v,W=U*5,H=V*5
  const g=new Float32Array(W*H)
  const r=(z,max)=>Math.max(0,Math.min(max-1,Math.round(z)))
  const X=new Int32Array(2*W)

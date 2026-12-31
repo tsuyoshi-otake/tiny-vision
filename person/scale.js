@@ -23,30 +23,19 @@ function needsFine(model,boxes){
 
 // Count only levels large enough to produce cells. The CPU consumes each
 // level immediately, while WebGPU batches the same levels in scan order.
-function* photoLevels(cfg,p,w,h,useFine,gpu=false){
- const f=integral(p,w,h)
+function* photoLevels(cfg,w,h,useFine){
  let level=0
  for(let s=cfg[0]/10;s<h/8;s*=cfg[1]/100){
-  const g=layer(f,w,h,s,p,0,0,0,0,gpu)
-  if(g.U<9||g.V<15)continue
-  yield {g,s,extra:useFine&&level<cfg[27]}
-  level++
+  const size=gridSize(w,h,s)
+  if(usable(size))yield {s,ox:0,oy:0,size,extra:useFine&&level++<cfg[27]}
  }
-}
-
-function photoPyramid(model,p,w,h,useFine,gpu=false){
- return Array.from(photoLevels(model.config,p,w,h,useFine,gpu))
 }
 
 // Keep the standalone scan signature used by training scripts.
 function scanPyramid(grids,p,w,h,cfg,fine){
- const raw=[[],[],[]]
- for(const {g,s,extra} of photoLevels(cfg,p,w,h,!!fine)){
-  const [a,b,c]=grids[0].pair(g,grids[1],extra?fine:null)
-  if(c)raw[2].push(...cells(c,g.U,s,0,0,1,cfg[17]/100))
-  raw[0].push(...cells(a,g.U,s,0,0,1,cfg[17]/100))
-  raw[1].push(...cells(b,g.U,s,0,0,1,cfg[15]/100))
- }
+ const raw=[[],[],[]],widths=[cfg[17],cfg[15],cfg[17]]
+ for(const [{s,ox,oy,size},found] of scanLevels(photoLevels(cfg,w,h,!!fine),{p,w,h},...grids,fine))
+  for(const [i,z] of found.entries())if(z)raw[i].push(...hypotheses(z,size[0],s,ox,oy,widths[i]/100))
  return raw
 }
 
@@ -160,36 +149,29 @@ function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[],provide
 
 // Both video engines use the same scales, crop and branch selection.
 // The CPU consumes levels one at a time. WebGPU batches all valid levels.
-function videoPyramid(model,p,w,h,crowds,emit,gpu=false){
- const c=model.config,f=integral(p,w,h)
- let level=0
- function collect(g,s,oy=0){
-  if(g.U>=9&&g.V>=15)emit(g,s,oy,crowds&&level++%model.video[0]===0)
- }
+function* videoLevels(model,w,h,crowds){
+ const c=model.config,levels=[]
  for(const s of [c[8]/10,c[9]/10]){
   if(s>=h/9.6)continue
   const oy=Math.max(0,Math.floor(c[10]/100*h/s)-5)
   const end=Math.min(Math.ceil(c[11]/100*h/s)+10,Math.ceil(h/s)+4)
-  collect(layer(f,w,h,s,p,0,oy,0,end-oy,gpu),s,oy)
+  levels.push([s,oy,end-oy])
  }
- for(let s=6;s<h/9.6;s*=1.18)collect(layer(f,w,h,s,p,0,0,0,0,gpu),s)
+ for(let s=6;s<h/9.6;s*=1.18)levels.push([s,0,0])
+ let level=0
+ for(const [s,oy,rows] of levels){
+  const size=gridSize(w,h,s,rows)
+  if(usable(size))yield {s,ox:0,oy,size,extra:crowds&&level++%model.video[0]===0}
+ }
 }
 
 // A and the base network have identical first three convolutions.
 function smallVideo(model,p,w,h,limit,crowds){
- const raw=[],aux=[],net=model.person.net,a=model.grids[0]
- videoPyramid(model,p,w,h,crowds,(g,s,oy,extra)=>{
-  let b
-  if(extra){
-   let z
-   if(!!net.wasm===!!a.wasm){
-    const pair=net.forward(g.m,g.U,g.V,0,null,a)
-    b=pair[0];z=pair[2]
-   }else{b=net.run(g);z=a.run(g)}
-   aux.push(...cells(z,g.U,s,0,oy,1,model.config[17]/100))
-  }else b=net.run(g)
-  raw.push(...cells(b,g.U,s,0,oy))
- })
+ const raw=[],aux=[],{person,grids,config}=model
+ for(const [{s,ox,oy,size},[z,,extra]] of scanLevels(videoLevels(model,w,h,crowds),{p,w,h},person.net,null,grids[0])){
+  if(extra)aux.push(...hypotheses(extra,size[0],s,ox,oy,config[17]/100))
+  raw.push(...hypotheses(z,size[0],s,ox,oy))
+ }
  return videoBoxes(model,p,w,h,limit,crowds,raw,aux)
 }
 function videoBoxes(model,p,w,h,limit,crowds,raw,aux){

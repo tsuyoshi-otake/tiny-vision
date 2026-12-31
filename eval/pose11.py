@@ -18,11 +18,13 @@ from report11 import ROOT, overlap, read, verify
 SIZES = {'val8': 200, 'check8': 300, 'bgtest8': 150}
 # From v13 on, the saved rows contain boxes only. Both reports use these
 # presets. v24 keeps v23fast and the earlier support/off results unchanged.
+# v25.3 was run again in every preset, because its SIMD engine rounds differently.
 BOX_MODELS = (
     'v13', 'v131.2', 'v14', 'v141.2', 'v15', 'v151.2', 'v16', 'v161.2',
     'v17', 'v171.2', 'v18', 'v181.2', 'v19', 'v191.2', 'v20', 'v201.2',
     'v21', 'v211.2', 'v21support', 'v22', 'v221.2', 'v22support', 'v22off',
     'v23', 'v231.2', 'v24', 'v241.2', 'v22fast', 'v23fast',
+    'v25.3', 'v25.31.2', 'v25.3support', 'v25.3off', 'v25.3fast',
 )
 BOX_TAGS = {model.removesuffix('1.2') for model in BOX_MODELS}
 MODELS = ('v8', 'v11', 'v11fast', 'v11wide', 'v11wide1.2', 'v11plus', 'v11plus1.2',
