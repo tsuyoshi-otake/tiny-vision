@@ -1,5 +1,5 @@
 const fs=require('fs'),f=p=>fs.readFileSync(p),s=p=>f(p).toString(),b=p=>f(p).toString('base64')
-const detector=['grid','simd','network','compress','compact21','rice','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','peers22','overlap24','scale'].map(n=>s('person/'+n+'.js')).join('')
+const detector=['grid','simd','network','compress','compact25','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','peers22','overlap24','scale'].map(n=>s('person/'+n+'.js')).join('')
 fs.writeFileSync('person/detector.js',detector)
 const code=['person/detector.js','track/track.js','runtime.js'].map(s).join('\n')
 // Keep v8's learned parameters. Replace its seven fusion settings and pack
@@ -24,9 +24,7 @@ if(score.length!==68||detail.length!==627||config.length!==25)throw Error('Unexp
 const v13=Buffer.concat([base.subarray(0,-7),mix,wide,far,zoom,border,support,score,detail,config])
 // Reuse the first 2 convolutions. Include all learned scales and
 // calibration settings in the size limit, including the video preset.
-const packRank=require('./pack-rank.cjs')
 const alternate=f('person/deltas18.bin'),rank=f('person/rank.bin'),heads=f('person/head.bin')
-const packed=[packRank(rank.subarray(0,165)),packRank(rank.subarray(165)),packRank(heads)]
 // First cell, step, overlap, area cap, margin, head gain/floor/cap,
 // two video scales, vertical band and minimum visible width and height,
 // proposal cap, width limit, second margin, first width limit (hundredths).
@@ -35,22 +33,24 @@ const extra=Buffer.from([32,127,36,120,55,20,80,2,42,50,31,69,5,24,15,250,35,135
 // Coordinate vote, minimum group size, number of fine levels, margin and feet alignment.
 const vote=f('person/vote17.bin'),fine=f('person/far17.bin')
 if(vote.length!==1||fine.length!==54)throw Error('Unexpected v17 components')
-const compact=Buffer.concat([v13.subarray(0,2393),packRank(detail,16),config])
 // Minimum crowd size, B proposal limit, A suppression IoU and score penalty.
 const peaks=Buffer.from([3,32,47,40])
 const filter=f('person/filter20.bin')
 if(filter.length!==147)throw Error('Unexpected verification classifier size')
-const expanded=Buffer.concat([compact,alternate,...packed,extra,vote,Buffer.from([2,4,44,65]),fine,peaks,packRank(filter.subarray(0,143),8),filter.subarray(143)])
-// Keep detections with strong head or cross-grid support. Protect small
-// boxes below 75 px. The mean support threshold is -100/100. Use a 30% cutoff in support mode.
-// Still scene count and cutoff, video stride, minimum group size and agreement margin.
-const model=Buffer.concat([require('./pack21.cjs')(expanded),Buffer.from([75,100,30,40]),f("person/peers22.bin"),Buffer.from([2,35,2,3,20]),f("person/overlap24.bin")])
-if(model.length!==4917||model.length>5000||compact.length!==2968||alternate.length!==1156||rank.length!==330||heads.length!==372||
-   base.length!==2254||!v13.equals(f('release/vision-5k-v13.bin'))||
+// In v25 the rank coefficients go straight into the adaptive encoder.
+// The 4-byte guard prefix in filter is followed by the three limits and
+// the empty-scene margin. The video preset and overlap limits are included.
+const expanded=Buffer.concat([
+ v13,alternate,rank,heads,extra,vote,Buffer.from([2,4,44,65]),fine,peaks,filter,
+ Buffer.from([75,100,30,40]),f('person/peers22.bin'),Buffer.from([2,35,2,3,20]),f('person/overlap24.bin')
+])
+const model=require('./pack25.cjs')(expanded)
+if(model.length!==4805||model.length>5000||expanded.length!==5334||alternate.length!==1156||rank.length!==330||heads.length!==372||
+   base.length!==2254||v13.length!==3045||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v24.js',code)
-fs.writeFileSync('release/vision-5k-v24.bin',model)
+fs.writeFileSync('release/tiny-vision-5k-v25.js',code)
+fs.writeFileSync('release/vision-5k-v25.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
 const pages=process.argv.includes('--pages')
@@ -76,5 +76,5 @@ const page=s('demo/index.html')
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v24.1.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v25.html',page)
 console.log('HTML',Buffer.byteLength(page))

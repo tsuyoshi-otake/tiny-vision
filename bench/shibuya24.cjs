@@ -11,7 +11,9 @@ const items=corpus.items.filter(r=>Number.isInteger(r.frame))
 assert.equal(items.length,21)
 const W=512,H=288,warmup=3,trials=2
 const options={fast:true,extended:false,time:null,threshold:.7}
-const tags=['v23','v24'],models={},results={}
+// --v25 checks lossless model replacement on the same annotated frames.
+const check=process.argv.includes('--v25')
+const tags=check?['v24','v25']:['v23','v24'],models={},results={}
 for(const tag of tags){
  const js='release/tiny-vision-5k-'+tag+'.js',weights=read('release/vision-5k-'+tag+'.bin')
  const Model=require(path.join(root,js))
@@ -64,7 +66,7 @@ function match(item,boxes){
  }
  return out
 }
-const frames=decode(),rows=items.map(r=>({frame:r.frame}))
+const predictions=new Map(),frames=decode(),rows=items.map(r=>({frame:r.frame}))
 for(const p of frames.slice(0,warmup))for(const tag of tags)models[tag].run(p,W,H,options)
 // Reverse the order on the second pass. Count each person just once.
 for(let trial=0;trial<trials;trial++)for(const [i,p] of frames.entries()){
@@ -72,6 +74,10 @@ for(let trial=0;trial<trials;trial++)for(const [i,p] of frames.entries()){
   const start=performance.now()
   const boxes=models[tag].run(p,W,H,options)
   const ms=performance.now()-start
+  if(check){
+   if(predictions.has(i))assert.deepEqual(boxes,predictions.get(i),'different boxes on frame '+items[i].frame)
+   else predictions.set(i,boxes)
+  }
   const counts=match(items[i],boxes)
   if(!trial)rows[i][tag]={counts,ms:[]}
   else assert.deepEqual(counts,rows[i][tag].counts)
@@ -86,7 +92,7 @@ for(const tag of tags){
  const timing={n:ms.length,median_ms:median(ms),p95_ms:ms[Math.ceil(ms.length*.95)-1]}
  results[tag]={...results[tag],counts,recall:counts.tp/counts.people,timing}
 }
-const pairedRatio=median(rows.flatMap(r=>r.v24.ms.map((v,i)=>v/r.v23.ms[i])).sort((a,b)=>a-b))
+const pairedRatio=median(rows.flatMap(r=>r[tags[1]].ms.map((v,i)=>v/r[tags[0]].ms[i])).sort((a,b)=>a-b))
 const settings={width:W,height:H,warmup,trials,options,iou:.5,ignoreIoA:.5}
 const inputs={video:corpus.video_sha256,labels:sha(read('corpus/shibuya.json')),node:process.version,
  ffmpeg:execFileSync('ffmpeg',['-version'],{encoding:'utf8'}).split('\n')[0]}

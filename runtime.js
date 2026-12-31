@@ -1,29 +1,24 @@
-// v24 adds a photo-only check for separate people in overlapping boxes.
+// v25 stores every detector field in one adaptive stream.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  constructor(input){
-  if(!(input instanceof Uint8Array)||input.length!==4917)throw Error('Invalid TinyVision weights')
+  if(!(input instanceof Uint8Array)||input.length!==4805)throw Error('Invalid TinyVision weights')
+  const bytes=expand25(input)
   // A second person must have independent support and a retained neighbour.
-  const pair=this.pair=input.subarray(-85)
+  const pair=this.pair=bytes.subarray(5249,5334)
   const pairView=new DataView(pair.buffer,pair.byteOffset,pair.byteLength)
   if(!Number.isFinite(pairView.getFloat32(74,true))||pairView.getFloat32(74,true)<=0||
      !Number.isFinite(pairView.getFloat32(78,true))||!pair[82]||pair[82]>=100||
      !pair[83]||pair[83]>=100||!pair[84]||pair[84]>100)
    throw Error('Invalid overlap settings')
-  input=input.subarray(0,-85)
   // Video A-grid level stride, minimum group size, and agreement margin.
-  const video=this.video=input.subarray(-3)
+  const video=this.video=bytes.subarray(5246,5249)
   if(!video[0]||!video[1]||video[2]>100)throw Error('Invalid video settings')
   // Minimum number of base detections and shared cutoff for the
   // small-person and weak-evidence checks at the standard setting.
-  const scene=this.scene=input.subarray(-5,-3)
+  const scene=this.scene=bytes.subarray(5244,5246)
   if(!scene[0]||!scene[1]||scene[1]>=100)throw Error('Invalid scene settings')
-  input=input.subarray(0,-5)
-  const bytes=expand21(input.subarray(0,-106))
-  const c=this.coverage=new Uint8Array(785)
-  c.set(bytes.subarray(2260,2393))
-  c.set(unpackRank(bytes.subarray(2393,2943),611,16),133)
-  c.set(bytes.subarray(2943,2968),760)
+  const c=this.coverage=bytes.subarray(2260,3045)
   if(!c[0]||c[0]>=100||c[1]>100||!c[12]||c[12]>100||!c[14]||!c[15]||!c[16]||!c[17])throw Error('Invalid coverage settings')
   if(!c[23]||c[23]>100||c.subarray(24,28).includes(0)||!c[37]||c[37]>100||!c[41])throw Error('Invalid context settings')
   const learned=c.subarray(65)
@@ -39,30 +34,40 @@ class TinyVision{
      config.subarray(4,10).some((lo,i)=>lo+256*config[i+10]<80))
    throw Error('Invalid detail settings')
   this.person=new BodyDetector(bytes.subarray(0,2260))
-  this.grids=alternateGrids(bytes,bytes.subarray(2968,4124))
-  this.rank=[unpackRank(bytes.subarray(4124,4267),153),unpackRank(bytes.subarray(4267,4408),153)]
-  this.headWeights=unpackRank(bytes.subarray(4408,4761),360)
-  this.config=bytes.subarray(4761,4791)
+  this.grids=alternateGrids(bytes,bytes.subarray(3045,4201))
+  this.rank=[bytes.subarray(4201,4366),bytes.subarray(4366,4531)]
+  this.headWeights=bytes.subarray(4531,4903)
+  this.config=bytes.subarray(4903,4933)
   const v=this.config
   if(v[0]<25||v[1]<110||!v[2]||v[2]>100||!v[3]||v[3]>120||
      v[8]<25||v[9]<25||v[10]>=v[11]||v[11]>100||!v[12]||!v[13]||!v[14]||v[14]>64||v[15]<135||v[17]<135)
    throw Error('Invalid scale settings')
   if(!v[20]||!v[23]||v[19]>100)throw Error('Invalid distance settings')
   if(v[25]>64||!v[26]||!v[27]||v[27]>8)throw Error('Invalid group settings')
-  this.fine=new DataView(bytes.buffer,bytes.byteOffset+4791,54)
+  this.fine=new DataView(bytes.buffer,bytes.byteOffset+4933,54)
   const scale=this.fine.getFloat32(46,true)
   if(!Number.isFinite(scale)||scale<=0||!Number.isFinite(this.fine.getFloat32(50,true)))
    throw Error('Invalid fine classifier scale')
-  const peaks=this.peaks=bytes.subarray(4845,4849)
+  const peaks=this.peaks=bytes.subarray(4987,4991)
   if(!peaks[0]||peaks[1]<v[14]||peaks[1]>64||!peaks[2]||peaks[2]>100||peaks[3]>100)
    throw Error('Invalid peak settings')
-  const classifier=unpackRank(bytes.subarray(4849,4973),135,8)
+  const classifier=bytes.subarray(4991,5134)
   this.verifier=new DataView(classifier.buffer,classifier.byteOffset,143)
-  const guard=this.guard=input.subarray(-110,-103)
-  const margin=input[input.length-103]
+  // Rank coefficients now decode directly to int8. Their trailing affine
+  // parameters still require positive scales and a finite bias.
+  for(const block of [...this.rank,this.headWeights,classifier]){
+   const n=block===classifier?8:12
+   const view=new DataView(block.buffer,block.byteOffset+block.length-n,n)
+   for(let i=0;i<n;i+=4){
+    const v=view.getFloat32(i,true)
+    if(!Number.isFinite(v)||(i<n-4&&v<=0))throw Error('Invalid classifier scale')
+   }
+  }
+  const guard=this.guard=bytes.subarray(5134,5141)
+  const margin=bytes[5141]
   if(!margin||margin>40)throw Error('Invalid empty-scene margin')
   this.emptyMargin=margin/100
-  const peer=this.peerWeights=input.subarray(-102)
+  const peer=this.peerWeights=bytes.subarray(5142,5244)
   const pd=new DataView(peer.buffer,peer.byteOffset,102)
   const step=pd.getFloat32(84,true)
   if(!(step>0)||!Number.isFinite(step)||!Number.isFinite(pd.getFloat32(88,true))||

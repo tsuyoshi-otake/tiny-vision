@@ -293,21 +293,19 @@ function expandDetector(bytes){
  raw.set(bytes.subarray(p,p+190),1845)
  return {raw,length:p+190}
 }
-// One adaptive rANS stream for the v20 parameters. The last four guard
-// bytes are literal and editable. The checksum covers the other 4,973
-// expanded bytes. It catches accidental corruption, not malicious changes.
-function checksum21(a){
+// Adaptive rANS. The CRC covers all 5334 expanded bytes.
+function checksum25(a){
  let crc=-1
- for(let p=0;p<a.length-4;p++){
+ for(let p=0;p<a.length;p++){
   crc^=a[p]
   for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)
  }
  return ~crc>>>0
 }
 
-// Reconstruct the canonical v20 frequency allocation and payload from
+// Reconstruct the grid frequency allocation and payload from
 // the decoded kernel symbols. This avoids storing three redundant tables.
-function restore21(codes,dst){
+function restore25(codes,dst){
  const hist=new Uint32Array(8),freq=new Uint16Array(8).fill(1),start=new Uint16Array(8)
  for(const c of codes)hist[c]++
  for(let i=0;i<248;i++){
@@ -335,9 +333,10 @@ function restore21(codes,dst){
  new DataView(dst.buffer,dst.byteOffset,11).setUint32(7,state,true)
 }
 
-// The build encoder uses this same field order with a reader for the old
-// kernels. During inference only the decoder callbacks are active.
-function fields21(model,bits,symbol,end,readGrid){
+// Both directions use this field order. The encoder supplies readGrid,
+// while the decoder supplies each value through the bits/symbol callbacks.
+// end() reports the file bytes consumed for one of the 49 published rows.
+function fields25(model,bits,symbol,end,readGrid){
  const reference=new Uint8Array(4920),affine=new Uint16Array(80),head=new Uint8Array(30)
  function signed(x,n){return x<<(32-n)>>(32-n)}
  function residual(ctx,delta,n){
@@ -351,28 +350,38 @@ function fields21(model,bits,symbol,end,readGrid){
   const n=counts.reduce((a,b)=>a+b),off=reference.length-n
   const section=model.subarray(start,stop)
   const codes=readGrid?readGrid(section,n):new Uint8Array(n)
-  end() // One shared state replaces all three original rANS headers.
+  if(!branch)end() // One header serves all three grids.
   let i=0
   for(const count of counts){
    for(let k=0;k<count;k++,i++){
+    const step=i+off<4536?3:1
+    const x=i%step,y=Math.floor(i/step)%3
+    let sum=(x?signed(codes[i-1],3):0)+(y?signed(codes[i-step],3):0)
     if(!branch){
-     // Predict the sign from signed left and upper filter neighbors.
-     const step=i<4536?3:1
-     const x=i%step,y=Math.floor(i/step)%3
-     const sum=(x?signed(codes[i-1],3):0)+(y?signed(codes[i-step],3):0)
+     // Adjacent orientation bins in the first HOG layer are related.
+     const channel=Math.floor(i/9)%15
+     if(i<1080&&channel&&channel<8)sum+=2*signed(codes[i-9],3)
      const sign=sum<0?-1:1
      codes[i]=(symbol(Math.min(3,Math.abs(sum)),8,(codes[i]*sign)&7)*sign)&7
     }else{
-     // Orient deltas towards the nearest end of the three-bit range.
-     const ref=reference[i+off],sign=ref>=4?-1:1
-     const room=ref>=4?ref-4:3-ref
-     codes[i]=(symbol(10*branch+Math.min(branch,room),8,(codes[i]*sign)&7)*sign)&7
+     // Store the absolute distance between signed weights. Near a range
+     // boundary only one sign may be possible, so omit the redundant bit.
+     const ref=signed(reference[i+off],3),room=Math.min(3-ref,ref+4)
+     const delta=signed(ref+codes[i],3)-ref
+     const d=symbol(10*branch+(room===0?1:0),8,Math.abs(delta))
+     let sign=ref<0?1:-1
+     if(d&&d<=room){
+      sign=sum<0?-1:1
+      if(symbol(10*branch+2+(sum?1:0),2,+(delta*sign<0)))sign=-sign
+     }
+     if(ref+d*sign< -4||ref+d*sign>3)throw Error('Invalid grid distance')
+     codes[i]=(d*sign)&7
     }
     reference[i+off]=(reference[i+off]+codes[i])&7
    }
    end()
   }
-  if(!readGrid)restore21(codes,section)
+  if(!readGrid)restore25(codes,section)
   // Preserve half-float bit patterns. A and B predict the exact bit
   // difference from their reference, including sign changes and carries.
   const m=32*(5-shared)
@@ -410,6 +419,23 @@ function fields21(model,bits,symbol,end,readGrid){
   }
   end()
  }
+ // Signed-byte predictors use only previously decoded coefficients.
+ // Use a shared alphabet for the upper zigzag nibble and four raw bits.
+ function rank(start,count,context=()=>0,predict=()=>0){
+  // The signed view wraps both the forward and inverse deltas modulo 256.
+  const w=new Int8Array(model.buffer,model.byteOffset+start,count)
+  for(let i=0;i<count;i++){
+   const ref=Math.round(predict(w,i)),q=signed(w[i]-ref,8),z=(q<<1)^(q>>31)
+   const v=16*symbol(70+context(i),16,z>>4)+bits(z,4)
+   w[i]=ref+((v>>>1)^-(v&1))
+  }
+  return w
+ }
+ function hog(w,i,j){
+  return ((j%8?w[i-1]:0)+(j%32>=8?w[i-8]:0)+(j>=32?w[i-32]:0))/4
+ }
+
+ // Base grid, four patch classifiers and the contour classifier.
  grid(0,0,1697,0)
  for(let k=0;k<5;k++){
   const start=1887+60*k,n=k<4?54:112
@@ -422,22 +448,46 @@ function fields21(model,bits,symbol,end,readGrid){
  }
  literal(2245,2246);literal(2246,2247)
  config(2247,2260);config(2260,2283);config(2283,2325)
- literal(2325,2393);literal(2393,2943);config(2943,2968)
- grid(1,2968,3186,3)
- grid(2,3280,3998,2)
- literal(4124,4267);literal(4267,4408);literal(4408,4761)
- config(4761,4779);config(4779,4786);literal(4786,4787);config(4787,4791)
- literal(4791,4845);config(4845,4847);config(4847,4849)
- literal(4849,4965);literal(4965,4973)
+ // Preserve the raw scales and biases at the end of each classifier.
+ const score=rank(2325,48)
+ literal(2373,2393)
+ rank(2393,611,()=>0,(w,i)=>i<48?score[i]/2:i<51?0:
+  i<499?hog(w,i,i-51):i>=507?w[i-8]/2:0)
+ literal(3004,3020);config(3020,3045)
+
+ // Shared layers, auxiliary grids A/B, rankers and head classifier.
+ grid(1,3045,3263,3)
+ grid(2,3357,4075,2)
+ const group=i=>i<45?0:1
+ const first=rank(4201,153,group)
+ literal(4354,4366)
+ rank(4366,153,group,(_,i)=>first[i]/2)
+ literal(4519,4531)
+ rank(4531,360,()=>2,(w,i)=>i<320?hog(w,i,i):0)
+ literal(4891,4903)
+ config(4903,4921);config(4921,4928);literal(4928,4929);config(4929,4933)
+ rank(4933,46,()=>0,(_,i)=>i<45?first[i]/2:0)
+ literal(4979,4987);config(4987,4989);config(4989,4991)
+
+ // Base verification, crowd evidence, and overlapping people.
+ rank(4991,135);end()
+ literal(5126,5134)
+ config(5134,5141);config(5141,5142)
+ rank(5142,84);end()
+ literal(5226,5234)
+ config(5234,5244);config(5244,5246);config(5246,5249)
+ rank(5249,74);end()
+ literal(5323,5331)
+ config(5331,5334)
 }
 
 // The first four bytes are the rANS state, followed by CRC-32. All
 // adaptive alphabets start with a half-count per symbol. The decoder
 // reconstructs frequencies solely from preceding decoded symbols.
-function expand21(bytes,report){
- if(!(bytes instanceof Uint8Array)||bytes.length<12)throw Error('Invalid compact weights')
+function expand25(bytes,report){
+ if(!(bytes instanceof Uint8Array)||bytes.length<8)throw Error('Invalid compact weights')
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
- const model=new Uint8Array(4977),tables=new Map(),lower=1<<23
+ const model=new Uint8Array(5334),tables=new Map(),lower=1<<23
  let pos=8,state=view.getUint32(0,true),row=0,start=0
  if(state<lower||state>=lower*256)throw Error('Invalid compact state')
  function end(){
@@ -447,7 +497,7 @@ function expand21(bytes,report){
  function advance(lo,hi){
   state=(state>>>16)*(hi-lo)+(state&65535)-lo
   while(state<lower){
-   if(pos>=bytes.length-4)throw Error('Truncated compact weights')
+   if(pos>=bytes.length)throw Error('Truncated compact weights')
    state=state*256+bytes[pos++]
   }
  }
@@ -467,44 +517,10 @@ function expand21(bytes,report){
   t[v]+=2;t[n]+=2
   return v
  }
- fields21(model,bits,symbol,end)
- if(pos!==bytes.length-4||state!==lower)throw Error('Invalid compact weight stream')
- if(view.getUint32(4,true)!==checksum21(model))throw Error('Invalid compact checksum')
- model.set(bytes.subarray(pos),4973)
- pos+=4;end()
+ fields25(model,bits,symbol,end)
+ if(pos!==bytes.length||state!==lower)throw Error('Invalid compact weight stream')
+ if(view.getUint32(4,true)!==checksum25(model))throw Error('Invalid compact checksum')
  return model
-}
-// Each Rice stream holds signed 8-bit coefficients, followed by the
-// original scale(s) and bias as float32 values. Bit order is LSB first.
-function unpackRank(bytes,count,tailBytes=12){
- if(tailBytes!==8&&tailBytes!==12&&tailBytes!==16)throw Error('Invalid parameter length')
- if(!(bytes instanceof Uint8Array)||!Number.isSafeInteger(count)||count<1)
-  throw Error('Invalid rank input')
- const n=bytes.length-tailBytes
- if(n<Math.ceil(6*count/8)||n>Math.ceil(13*count/8))throw Error('Invalid rank length')
- const tail=new DataView(bytes.buffer,bytes.byteOffset+n,tailBytes)
- for(let i=0;i<tailBytes;i+=4){
-  const v=tail.getFloat32(i,true)
-  if(!Number.isFinite(v)||(i<tailBytes-4&&v<=0))throw Error('Invalid classifier scale')
- }
- const dst=new Uint8Array(count+tailBytes)
- let bit=0
- function read(){
-  if(bit>=8*n)throw Error('Truncated rank')
-  const value=(bytes[Math.floor(bit/8)]>>>(bit%8))&1
-  bit++
-  return value
- }
- for(let i=0;i<count;i++){
-  let q=0
-  while(!read())if(++q>7)throw Error('Invalid rank quotient')
-  let z=q<<5
-  for(let k=0;k<5;k++)z|=read()<<k
-  dst[i]=(z>>>1)^-(z&1)
- }
- if(Math.ceil(bit/8)!==n||(bit%8&&bytes[n-1]>>>(bit%8)))throw Error('Invalid rank padding')
- dst.set(bytes.subarray(n),count)
- return dst
 }
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
 function cluster(raw,W,H,cap=15,local=0){
