@@ -1,0 +1,85 @@
+{
+  "before": {
+    "images": 617,
+    "people": 1819,
+    "tp": 977,
+    "fp": 361,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 73,
+    "bgWithFP": 51,
+    "small": 563,
+    "smallTP": 168,
+    "wide": 351,
+    "wideTP": 63,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 158,
+    "largeWide": 181,
+    "largeWideTP": 53,
+    "largeOther": 1075,
+    "largeOtherTP": 756,
+    "fn": 842,
+    "precision": 0.7301943198804185,
+    "recall": 0.537108301264431,
+    "f1": 0.6189420335761799,
+    "smallRecall": 0.2984014209591474,
+    "wideRecall": 0.1794871794871795,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4020356234096692,
+    "largeWideRecall": 0.292817679558011,
+    "largeOtherRecall": 0.7032558139534884
+  },
+  "models": [
+    {
+      "strength": 0,
+      "hash": "79910353cdcfe9e5045d43f92ad05a6573eb5bf3a4a08bb6eaeb5a1ad2cab39b",
+      "kept": 960,
+      "new": 0,
+      "lost": 17,
+      "tp": 960,
+      "fp": 357,
+      "bgFP": 68,
+      "f1": 0.6122448979591837,
+      "delta": -0.6697135616996253,
+      "ci": [
+        -1.138119544000582,
+        -0.23515609130012605
+      ]
+    },
+    {
+      "strength": 1,
+      "hash": "887e277222a457f53cbcc9d133d76b7a2f694c394acf5ff4b346c83434fb2dfb",
+      "kept": 973,
+      "new": 0,
+      "lost": 4,
+      "tp": 973,
+      "fp": 358,
+      "bgFP": 71,
+      "f1": 0.6177777777777778,
+      "delta": -0.11642557984021806,
+      "ci": [
+        -0.32615428812539093,
+        0.07657821182013302
+      ]
+    },
+    {
+      "strength": 8,
+      "hash": "ac961525d829e0a5232081832ea37dc755222f458b4f449db05060a5926a1dbd",
+      "kept": 975,
+      "new": 0,
+      "lost": 2,
+      "tp": 975,
+      "fp": 358,
+      "bgFP": 72,
+      "f1": 0.6186548223350253,
+      "delta": -0.028721124115460572,
+      "ci": [
+        -0.18551358569066645,
+        0.10917538591299625
+      ]
+    }
+  ],
+  "chosen": 8
+}
