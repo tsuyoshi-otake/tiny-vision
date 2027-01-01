@@ -1,0 +1,1542 @@
+{
+  "sha256": "04da1dc538d1b4c5b3b9187acae16ca047df3c17cfa24f1cf3b6213cd6fe21dd",
+  "bodySHA256": "d1c9509b69e16f709fa6017318a9171b92ea6481cd9b6243717d0544a10ea52e",
+  "images": 617,
+  "missed": 842,
+  "legacyBCovered": 303,
+  "baseline": {
+    "images": 617,
+    "people": 1819,
+    "tp": 977,
+    "fp": 361,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 73,
+    "bgWithFP": 51,
+    "small": 563,
+    "smallTP": 168,
+    "wide": 351,
+    "wideTP": 63,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 158,
+    "largeWide": 181,
+    "largeWideTP": 53,
+    "largeOther": 1075,
+    "largeOtherTP": 756,
+    "fn": 842,
+    "precision": 0.7301943198804185,
+    "recall": 0.537108301264431,
+    "f1": 0.6189420335761799,
+    "smallRecall": 0.2984014209591474,
+    "wideRecall": 0.1794871794871795,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4020356234096692,
+    "largeWideRecall": 0.292817679558011,
+    "largeOtherRecall": 0.7032558139534884
+  },
+  "lite": {
+    "images": 617,
+    "people": 1819,
+    "tp": 983,
+    "fp": 363,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 73,
+    "bgWithFP": 51,
+    "small": 563,
+    "smallTP": 170,
+    "wide": 351,
+    "wideTP": 65,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 160,
+    "largeWide": 181,
+    "largeWideTP": 55,
+    "largeOther": 1075,
+    "largeOtherTP": 758,
+    "fn": 836,
+    "precision": 0.7303120356612184,
+    "recall": 0.5404068169323805,
+    "f1": 0.6211690363349132,
+    "smallRecall": 0.3019538188277087,
+    "wideRecall": 0.18518518518518517,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4071246819338422,
+    "largeWideRecall": 0.30386740331491713,
+    "largeOtherRecall": 0.7051162790697675
+  },
+  "noRanker": {
+    "images": 617,
+    "people": 1819,
+    "tp": 982,
+    "fp": 358,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 72,
+    "bgWithFP": 50,
+    "small": 563,
+    "smallTP": 170,
+    "wide": 351,
+    "wideTP": 65,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 160,
+    "largeWide": 181,
+    "largeWideTP": 55,
+    "largeOther": 1075,
+    "largeOtherTP": 757,
+    "fn": 837,
+    "precision": 0.7328358208955223,
+    "recall": 0.5398570643210555,
+    "f1": 0.6217157328268439,
+    "smallRecall": 0.3019538188277087,
+    "wideRecall": 0.18518518518518517,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4071246819338422,
+    "largeWideRecall": 0.30386740331491713,
+    "largeOtherRecall": 0.7041860465116279
+  },
+  "previousStableRecorded": {
+    "best": {
+      "tp": 983,
+      "fp": 360,
+      "bgFP": 72,
+      "smallWideTP": 10,
+      "f1": 0.6217583807716635,
+      "c": {
+        "aspect": 50,
+        "peers": 3,
+        "margin": 100,
+        "limit": 10,
+        "shield": 160,
+        "agreement": 60,
+        "support": 0,
+        "blend": 0,
+        "mask": 15,
+        "minimum": 2,
+        "overlap": 30,
+        "floor": 50
+      }
+    },
+    "sideOnly": {
+      "tp": 982,
+      "fp": 358,
+      "bgFP": 72,
+      "smallWideTP": 10,
+      "f1": 0.6217157328268439,
+      "additions": 0,
+      "c": {
+        "aspect": 50,
+        "peers": 3,
+        "margin": 100,
+        "limit": 10,
+        "shield": 160,
+        "agreement": 60,
+        "support": 0,
+        "blend": 0,
+        "mask": 8,
+        "minimum": 3,
+        "overlap": 15,
+        "floor": 55
+      }
+    }
+  },
+  "selected": {
+    "minimum": 2,
+    "floor": 64,
+    "tp": 988,
+    "fp": 359,
+    "fn": 831,
+    "bgFP": 72,
+    "smallWideTP": 11,
+    "f1": 0.624131396083386,
+    "groups": {
+      "all": {
+        "covered": 314,
+        "afterPeers": 209,
+        "afterOverlap": 144,
+        "aboveFloor": 6,
+        "matchedBeforeRanker": 5,
+        "matchedByRanker": 6,
+        "matchedFinal": 11
+      },
+      "onlyDirect": {
+        "covered": 51,
+        "afterPeers": 42,
+        "afterOverlap": 33,
+        "aboveFloor": 6,
+        "matchedBeforeRanker": 0,
+        "matchedByRanker": 6,
+        "matchedFinal": 6
+      },
+      "absentFromAll": {
+        "covered": 34,
+        "afterPeers": 28,
+        "afterOverlap": 23,
+        "aboveFloor": 4,
+        "matchedBeforeRanker": 0,
+        "matchedByRanker": 4,
+        "matchedFinal": 4
+      },
+      "smallWide": {
+        "covered": 44,
+        "afterPeers": 30,
+        "afterOverlap": 26,
+        "aboveFloor": 1,
+        "matchedBeforeRanker": 0,
+        "matchedByRanker": 1,
+        "matchedFinal": 1
+      }
+    }
+  },
+  "sensitivity": [
+    {
+      "minimum": 2,
+      "floor": 100,
+      "tp": 982,
+      "fp": 358,
+      "fn": 837,
+      "bgFP": 72,
+      "smallWideTP": 10,
+      "f1": 0.6217157328268439,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 0,
+          "matchedFinal": 5
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 0,
+          "matchedFinal": 0
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 0,
+          "matchedFinal": 0
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 0,
+          "matchedFinal": 0
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 64,
+      "tp": 988,
+      "fp": 359,
+      "fn": 831,
+      "bgFP": 72,
+      "smallWideTP": 11,
+      "f1": 0.624131396083386,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 6,
+          "matchedFinal": 11
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 6,
+          "matchedFinal": 6
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 60,
+      "tp": 988,
+      "fp": 361,
+      "fn": 831,
+      "bgFP": 72,
+      "smallWideTP": 11,
+      "f1": 0.6237373737373737,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 6,
+          "matchedFinal": 11
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 6,
+          "matchedFinal": 6
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 50,
+      "tp": 989,
+      "fp": 376,
+      "fn": 830,
+      "bgFP": 72,
+      "smallWideTP": 11,
+      "f1": 0.6212311557788944,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 7,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 7,
+          "matchedFinal": 12
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 7,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 7,
+          "matchedFinal": 7
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 40,
+      "tp": 990,
+      "fp": 406,
+      "fn": 829,
+      "bgFP": 76,
+      "smallWideTP": 11,
+      "f1": 0.6158631415241057,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 8,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 8,
+          "matchedFinal": 13
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 7,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 7,
+          "matchedFinal": 7
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 30,
+      "tp": 998,
+      "fp": 453,
+      "fn": 821,
+      "bgFP": 82,
+      "smallWideTP": 13,
+      "f1": 0.6103975535168196,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 16,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 16,
+          "matchedFinal": 21
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 11,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 11,
+          "matchedFinal": 11
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 7,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 7,
+          "matchedFinal": 7
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 3,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 3,
+          "matchedFinal": 3
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 25,
+      "tp": 1010,
+      "fp": 496,
+      "fn": 809,
+      "bgFP": 84,
+      "smallWideTP": 14,
+      "f1": 0.6075187969924812,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 28,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 28,
+          "matchedFinal": 33
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 14,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 14,
+          "matchedFinal": 14
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 9,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 9,
+          "matchedFinal": 9
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 20,
+      "tp": 1026,
+      "fp": 561,
+      "fn": 793,
+      "bgFP": 87,
+      "smallWideTP": 15,
+      "f1": 0.6024662360540223,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 44,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 44,
+          "matchedFinal": 49
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 17,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 17,
+          "matchedFinal": 17
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 10,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 10,
+          "matchedFinal": 10
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 5,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 5,
+          "matchedFinal": 5
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 15,
+      "tp": 1040,
+      "fp": 689,
+      "fn": 779,
+      "bgFP": 96,
+      "smallWideTP": 16,
+      "f1": 0.5862457722660653,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 59,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 58,
+          "matchedFinal": 63
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 20,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 20,
+          "matchedFinal": 20
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 12,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 12,
+          "matchedFinal": 12
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 6,
+          "matchedFinal": 6
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 10,
+      "tp": 1066,
+      "fp": 926,
+      "fn": 753,
+      "bgFP": 114,
+      "smallWideTP": 23,
+      "f1": 0.5594332196273943,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 85,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 84,
+          "matchedFinal": 89
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 25,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 25,
+          "matchedFinal": 25
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 15,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 15,
+          "matchedFinal": 15
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 13,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 13,
+          "matchedFinal": 13
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 5,
+      "tp": 1095,
+      "fp": 1466,
+      "fn": 724,
+      "bgFP": 148,
+      "smallWideTP": 31,
+      "f1": 0.5,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 114,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 113,
+          "matchedFinal": 118
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 28,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 28,
+          "matchedFinal": 28
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 18,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 18,
+          "matchedFinal": 18
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 21,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 21,
+          "matchedFinal": 21
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 2,
+      "tp": 1117,
+      "fp": 2515,
+      "fn": 702,
+      "bgFP": 216,
+      "smallWideTP": 34,
+      "f1": 0.4098330581544671,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 136,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 135,
+          "matchedFinal": 140
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 33,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 33,
+          "matchedFinal": 33
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 23,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 23,
+          "matchedFinal": 23
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 24,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 24,
+          "matchedFinal": 24
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 1,
+      "tp": 1123,
+      "fp": 3161,
+      "fn": 696,
+      "bgFP": 257,
+      "smallWideTP": 36,
+      "f1": 0.3680157299688678,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 142,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 141,
+          "matchedFinal": 146
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 33,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 33,
+          "matchedFinal": 33
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 23,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 23,
+          "matchedFinal": 23
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 26,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 26,
+          "matchedFinal": 26
+        }
+      }
+    },
+    {
+      "minimum": 2,
+      "floor": 0,
+      "tp": 1125,
+      "fp": 3772,
+      "fn": 694,
+      "bgFP": 279,
+      "smallWideTP": 36,
+      "f1": 0.3350208457415128,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 209,
+          "afterOverlap": 144,
+          "aboveFloor": 144,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 143,
+          "matchedFinal": 148
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 42,
+          "afterOverlap": 33,
+          "aboveFloor": 33,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 33,
+          "matchedFinal": 33
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 28,
+          "afterOverlap": 23,
+          "aboveFloor": 23,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 23,
+          "matchedFinal": 23
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 30,
+          "afterOverlap": 26,
+          "aboveFloor": 26,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 26,
+          "matchedFinal": 26
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 100,
+      "tp": 982,
+      "fp": 358,
+      "fn": 837,
+      "bgFP": 72,
+      "smallWideTP": 10,
+      "f1": 0.6217157328268439,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 0,
+          "matchedFinal": 5
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 0,
+          "matchedFinal": 0
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 0,
+          "matchedFinal": 0
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 0,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 0,
+          "matchedFinal": 0
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 64,
+      "tp": 988,
+      "fp": 360,
+      "fn": 831,
+      "bgFP": 72,
+      "smallWideTP": 11,
+      "f1": 0.6239343227028734,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 6,
+          "matchedFinal": 11
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 6,
+          "matchedFinal": 6
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 60,
+      "tp": 988,
+      "fp": 362,
+      "fn": 831,
+      "bgFP": 72,
+      "smallWideTP": 11,
+      "f1": 0.6235405490691069,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 6,
+          "matchedFinal": 11
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 6,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 6,
+          "matchedFinal": 6
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 50,
+      "tp": 989,
+      "fp": 379,
+      "fn": 830,
+      "bgFP": 72,
+      "smallWideTP": 11,
+      "f1": 0.6206463759021023,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 7,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 7,
+          "matchedFinal": 12
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 7,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 7,
+          "matchedFinal": 7
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 40,
+      "tp": 992,
+      "fp": 421,
+      "fn": 827,
+      "bgFP": 80,
+      "smallWideTP": 11,
+      "f1": 0.6138613861386139,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 10,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 10,
+          "matchedFinal": 15
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 7,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 7,
+          "matchedFinal": 7
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 1,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 1,
+          "matchedFinal": 1
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 30,
+      "tp": 1006,
+      "fp": 500,
+      "fn": 813,
+      "bgFP": 102,
+      "smallWideTP": 13,
+      "f1": 0.6051127819548873,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 24,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 24,
+          "matchedFinal": 29
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 12,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 12,
+          "matchedFinal": 12
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 8,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 8,
+          "matchedFinal": 8
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 3,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 3,
+          "matchedFinal": 3
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 25,
+      "tp": 1022,
+      "fp": 569,
+      "fn": 797,
+      "bgFP": 112,
+      "smallWideTP": 14,
+      "f1": 0.5994134897360703,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 40,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 40,
+          "matchedFinal": 45
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 15,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 15,
+          "matchedFinal": 15
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 10,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 10,
+          "matchedFinal": 10
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 4,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 4,
+          "matchedFinal": 4
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 20,
+      "tp": 1044,
+      "fp": 688,
+      "fn": 775,
+      "bgFP": 133,
+      "smallWideTP": 15,
+      "f1": 0.5880033793297663,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 62,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 62,
+          "matchedFinal": 67
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 18,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 18,
+          "matchedFinal": 18
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 11,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 11,
+          "matchedFinal": 11
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 5,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 5,
+          "matchedFinal": 5
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 15,
+      "tp": 1075,
+      "fp": 921,
+      "fn": 744,
+      "bgFP": 193,
+      "smallWideTP": 20,
+      "f1": 0.563564875491481,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 94,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 93,
+          "matchedFinal": 98
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 22,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 22,
+          "matchedFinal": 22
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 14,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 14,
+          "matchedFinal": 14
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 10,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 10,
+          "matchedFinal": 10
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 10,
+      "tp": 1117,
+      "fp": 1374,
+      "fn": 702,
+      "bgFP": 322,
+      "smallWideTP": 29,
+      "f1": 0.5183294663573086,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 136,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 135,
+          "matchedFinal": 140
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 28,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 28,
+          "matchedFinal": 28
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 18,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 18,
+          "matchedFinal": 18
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 19,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 19,
+          "matchedFinal": 19
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 5,
+      "tp": 1167,
+      "fp": 2549,
+      "fn": 652,
+      "bgFP": 701,
+      "smallWideTP": 41,
+      "f1": 0.421680216802168,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 186,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 185,
+          "matchedFinal": 190
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 35,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 35,
+          "matchedFinal": 35
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 23,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 23,
+          "matchedFinal": 23
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 31,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 31,
+          "matchedFinal": 31
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 2,
+      "tp": 1206,
+      "fp": 5175,
+      "fn": 613,
+      "bgFP": 1549,
+      "smallWideTP": 47,
+      "f1": 0.2941463414634146,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 225,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 224,
+          "matchedFinal": 229
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 42,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 42,
+          "matchedFinal": 42
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 29,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 29,
+          "matchedFinal": 29
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 37,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 37,
+          "matchedFinal": 37
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 1,
+      "tp": 1216,
+      "fp": 7359,
+      "fn": 603,
+      "bgFP": 2320,
+      "smallWideTP": 50,
+      "f1": 0.2339811429670964,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 235,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 234,
+          "matchedFinal": 239
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 42,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 42,
+          "matchedFinal": 42
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 29,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 29,
+          "matchedFinal": 29
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 40,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 40,
+          "matchedFinal": 40
+        }
+      }
+    },
+    {
+      "minimum": 0,
+      "floor": 0,
+      "tp": 1219,
+      "fp": 9778,
+      "fn": 600,
+      "bgFP": 3275,
+      "smallWideTP": 50,
+      "f1": 0.19023096129837702,
+      "groups": {
+        "all": {
+          "covered": 314,
+          "afterPeers": 314,
+          "afterOverlap": 238,
+          "aboveFloor": 238,
+          "matchedBeforeRanker": 5,
+          "matchedByRanker": 237,
+          "matchedFinal": 242
+        },
+        "onlyDirect": {
+          "covered": 51,
+          "afterPeers": 51,
+          "afterOverlap": 42,
+          "aboveFloor": 42,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 42,
+          "matchedFinal": 42
+        },
+        "absentFromAll": {
+          "covered": 34,
+          "afterPeers": 34,
+          "afterOverlap": 29,
+          "aboveFloor": 29,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 29,
+          "matchedFinal": 29
+        },
+        "smallWide": {
+          "covered": 44,
+          "afterPeers": 44,
+          "afterOverlap": 40,
+          "aboveFloor": 40,
+          "matchedBeforeRanker": 0,
+          "matchedByRanker": 40,
+          "matchedFinal": 40
+        }
+      }
+    }
+  ]
+}
