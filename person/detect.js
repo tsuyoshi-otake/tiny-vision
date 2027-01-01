@@ -59,11 +59,11 @@ function* sampleLevels(levels,{p,w,h,f},gpu=false){
 }
 // Strongest cells per network. The second network shares two layers with the
 // first. The third shares three and only runs on levels marked extra.
-function* scanLevels(levels,image,first,second,third){
+function* scanLevels(levels,image,first,second,third,observeB){
  const raster=rasterOf(image.p),others=level=>[second,level.extra?third:null]
- if(raster)for(const level of levels)yield [level,raster.kernels.scan(raster,level,[first,...others(level)])]
+ if(raster)for(const level of levels)yield [level,raster.kernels.scan(raster,level,[first,...others(level)],observeB)]
  else for(const {g,...level} of sampleLevels(levels,image))
-  yield [level,first.pair(g,...others(level)).map(z=>z&&strongest(z))]
+  yield [level,first.pair(g,...others(level),observeB&&((a,W,H)=>observeB(a,W,H,level.s))).map(z=>z&&strongest(z))]
 }
 function cpuView(net,view){
  const raw=[]

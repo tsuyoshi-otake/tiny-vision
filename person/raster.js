@@ -100,13 +100,19 @@ class Kernels{
   return a
  }
  // Strongest cells of one level for each network, in the format of strongest().
- scan(r,{s,ox,oy,size:[U,V]},networks){
+ scan(r,{s,ox,oy,size:[U,V]},networks,observe){
   const {code}=this,mark=this.top
   if(!r.summed)code.integral(r.pixels,r.w,r.h,r.integral)
   r.summed=true
   const work=this.alloc(4*code.scan_size(r.w,U,V))
   const nets=networks.map(net=>net?this.networks.get(net):0)
   const counts=code.scan(r.pixels,r.integral,r.w,r.h,U,V,s,ox,oy,...nets,work,this.records)
+  // B runs last and its fifth layer is still in the second scratch plane.
+  // Consume it before freeing work. Never retain views of WASM memory.
+  if(observe){
+   const W=U-8,H=V-14
+   observe(this.floats(work+4*(16*U*V+16),16*W*H),W,H,s)
+  }
   this.top=mark
   return nets.map((net,i)=>net?this.floats(this.records+4*i*TOP*RECORD,(counts>>8*i&255)*RECORD).slice():null)
  }

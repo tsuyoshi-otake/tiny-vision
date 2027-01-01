@@ -1,10 +1,11 @@
-// v25 stores every detector field in one adaptive stream.
+// v26 keeps the v25 stream as a standalone prefix for fast detection.
 // Coordinates use the top-left pixel origin.
 class TinyVision{
  // simd:false selects plain JavaScript, the reference for the SIMD engine.
  constructor(input,{simd=true}={}){
-  if(!(input instanceof Uint8Array)||input.length!==4805)throw Error('Invalid TinyVision weights')
-  const bytes=expand25(input)
+  if(!(input instanceof Uint8Array)||![4805,5000].includes(input.length))throw Error('Invalid TinyVision weights')
+  this.mix=input.length===5000?photoMix.decode(input):null
+  const bytes=expand25(input.subarray(0,4805))
   // A second person must have independent support and a retained neighbour.
   const pair=this.pair=bytes.subarray(5249,5334)
   const pairView=new DataView(pair.buffer,pair.byteOffset,pair.byteLength)
@@ -81,8 +82,14 @@ class TinyVision{
   this.kernels=simd?Kernels.open([this.person.net,...this.grids]):null
  }
  reset(){this.tracker.reset()}
- run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,crowds=true,extended=!fast,verify=true}={}){
+ run(p,w,h,{people=true,threshold=.7,minHeight=64,time=null,fast=false,crowds=true,extended=!fast,verify=true,mix=true}={}){
   if(p.length!==w*h*4||w<1||h<1||!(minHeight>=24))throw Error('Invalid input')
+  // The mixed classifier was calibrated at exactly these photo settings.
+  // Only track its final output, never an individual transformed view.
+  if(people&&mix&&this.mix&&!fast&&extended&&verify===true&&threshold===.7&&minHeight===64){
+   const boxes=photoMix.run(this,p,w,h)
+   return time===null?boxes:this.tracker.update(boxes,time)
+  }
   const a=people?this.accelerate(p,w,h,()=>{
    if(fast&&!extended&&minHeight===64)return smallVideo(this,p,w,h,threshold,crowds)
    if(!fast)return runViews(this.person,this.photoViews(p,w,h,threshold,minHeight,extended,verify))
@@ -105,14 +112,14 @@ class TinyVision{
  // A photo (including a paused frame) has more views than a playing frame.
  // Only grid inference crosses the CPU/GPU boundary. All decisions about
  // which views to open, the thresholds and merging use this same code.
- *photoViews(p,w,h,threshold,minHeight,extended,verify,gpu=false){
+ *photoViews(p,w,h,threshold,minHeight,extended,verify,gpu=false,pyramid=null){
   if(!extended||minHeight>64||minHeight>h||w*h>this.config[3]*10000)
    return yield* this.person.views(p,w,h,threshold,minHeight,false,extended?this.coverage:null)
   const empty=[],detail=[]
   const boxes=yield* this.person.views(p,w,h,-Infinity,minHeight,false,this.coverage,(b,z)=>{
    if(z>=-this.emptyMargin)empty.push({...b,score:.7+(z+this.emptyMargin)})
   },verify?(b,z)=>detail.push({...b,score:z}):null)
-  const streams=gpu?yield {alternate:true,useFine:needsFine(this,boxes)}:null
+  const streams=gpu?yield {alternate:true,useFine:needsFine(this,boxes)}:pyramid?.(needsFine(this,boxes))
   return scaleAdditions(this,p,w,h,boxes,verify,empty,detail,streams).filter(b=>b.score>=threshold)
  }
 }

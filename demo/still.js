@@ -13,13 +13,16 @@ function frameDetector(model,photo){
    lastFrame=revision
   }
   // Fast playback bypasses this cache. Keep each photo mode separate.
-  const key=!opts.extended?'basic':opts.verify===false?'extended':opts.verify==='support'?'support':'verified'
-  const limit=Math.min(floor,opts.threshold)
+  // Consensus scores rank accepted detections. In particular, recovered B
+  // detections can have negative scores. Never threshold them a second time.
+  const mixed=!photo&&opts.mix&&opts.extended&&opts.verify===true&&opts.threshold===.7
+  const key=mixed?'mix':!opts.extended?'basic':opts.verify===false?'extended':opts.verify==='support'?'support':'verified'
+  const limit=mixed ? .7 : Math.min(floor,opts.threshold)
   // The tracker and renderer may change their copies of the boxes.
-  const select=boxes=>boxes.filter(b=>b.score>=opts.threshold).map(b=>({...b}))
+  const select=boxes=>(mixed?boxes:boxes.filter(b=>b.score>=opts.threshold)).map(b=>({...b}))
   const saved=cache.get(key)
   if(saved&&saved.limit<=limit)return {boxes:select(saved.boxes),reused:true}
-  const current=cache,settings={...opts,time:null,threshold:limit}
+  const current=cache,settings={...opts,mix:!!mixed,time:null,threshold:limit}
   function save(boxes){
    current.set(key,{boxes,limit})
    return {boxes:select(boxes),reused:false}
