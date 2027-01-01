@@ -1,0 +1,698 @@
+{
+  "key": "hard",
+  "c": {
+    "view": 0,
+    "minimum": 3,
+    "overlap": 20,
+    "nms": 36,
+    "floor": 30,
+    "peers": 3,
+    "margin": 100,
+    "limit": 10,
+    "protect": 160,
+    "aspect": 50,
+    "agreement": 60,
+    "vote": 0
+  },
+  "bytes": 5000,
+  "sha256": "6b66525ff9dd5e6c68e24741d83387a2a4b3bdcffae43a2f649e2cb45514fa76",
+  "trials": 24960,
+  "choices": [
+    {
+      "key": "plain",
+      "view": 0,
+      "trials": 4992,
+      "rankSHA256": "155463b865426109e57819a2715f876bda1567be1c49a33342540c047459d893",
+      "best": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 48
+        },
+        "tp": 986,
+        "fp": 364,
+        "bgFP": 72,
+        "rankTP": 4,
+        "rankFP": 6,
+        "novel": 2,
+        "f1": 0.6222783212369832
+      },
+      "unique": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 48
+        },
+        "tp": 986,
+        "fp": 364,
+        "bgFP": 72,
+        "rankTP": 4,
+        "rankFP": 6,
+        "novel": 2,
+        "f1": 0.6222783212369832
+      },
+      "unrestricted": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 48
+        },
+        "tp": 986,
+        "fp": 364,
+        "bgFP": 72,
+        "rankTP": 4,
+        "rankFP": 6,
+        "novel": 2,
+        "f1": 0.6222783212369832
+      }
+    },
+    {
+      "key": "contrast",
+      "view": 0,
+      "trials": 4992,
+      "rankSHA256": "66dd7e0f4d613f5b6e72944aaa509351e522157c981065289502985f51d7f718",
+      "best": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 52
+        },
+        "tp": 984,
+        "fp": 359,
+        "bgFP": 72,
+        "rankTP": 2,
+        "rankFP": 1,
+        "novel": 1,
+        "f1": 0.6223908918406073
+      },
+      "unique": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 52
+        },
+        "tp": 984,
+        "fp": 359,
+        "bgFP": 72,
+        "rankTP": 2,
+        "rankFP": 1,
+        "novel": 1,
+        "f1": 0.6223908918406073
+      },
+      "unrestricted": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 52
+        },
+        "tp": 984,
+        "fp": 359,
+        "bgFP": 72,
+        "rankTP": 2,
+        "rankFP": 1,
+        "novel": 1,
+        "f1": 0.6223908918406073
+      }
+    },
+    {
+      "key": "novel",
+      "view": 0,
+      "trials": 4992,
+      "rankSHA256": "b88131b38694bae25391af401bb295447cef02ed696eaf3415f20fc7dc50b073",
+      "best": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 58
+        },
+        "tp": 984,
+        "fp": 359,
+        "bgFP": 72,
+        "rankTP": 2,
+        "rankFP": 1,
+        "novel": 2,
+        "f1": 0.6223908918406073
+      },
+      "unique": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 58
+        },
+        "tp": 984,
+        "fp": 359,
+        "bgFP": 72,
+        "rankTP": 2,
+        "rankFP": 1,
+        "novel": 2,
+        "f1": 0.6223908918406073
+      },
+      "unrestricted": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 58
+        },
+        "tp": 984,
+        "fp": 359,
+        "bgFP": 72,
+        "rankTP": 2,
+        "rankFP": 1,
+        "novel": 2,
+        "f1": 0.6223908918406073
+      }
+    },
+    {
+      "key": "hard",
+      "view": 0,
+      "trials": 4992,
+      "rankSHA256": "c0c940364d47bf6b31b1de5401c596e6fe5df11f5441b12d1cac04c45483db63",
+      "best": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 20,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 30
+        },
+        "tp": 986,
+        "fp": 361,
+        "bgFP": 72,
+        "rankTP": 4,
+        "rankFP": 3,
+        "novel": 4,
+        "f1": 0.6228679722046747
+      },
+      "unique": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 20,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 30
+        },
+        "tp": 986,
+        "fp": 361,
+        "bgFP": 72,
+        "rankTP": 4,
+        "rankFP": 3,
+        "novel": 4,
+        "f1": 0.6228679722046747
+      },
+      "unrestricted": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 20,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 30
+        },
+        "tp": 986,
+        "fp": 361,
+        "bgFP": 72,
+        "rankTP": 4,
+        "rankFP": 3,
+        "novel": 4,
+        "f1": 0.6228679722046747
+      }
+    },
+    {
+      "key": "group",
+      "view": 0,
+      "trials": 4992,
+      "rankSHA256": "c62ba5600204654b360b0b4db869c6da546ba06f589ba04375ef2b23f3c60599",
+      "best": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 72
+        },
+        "tp": 983,
+        "fp": 358,
+        "bgFP": 72,
+        "rankTP": 1,
+        "rankFP": 0,
+        "novel": 1,
+        "f1": 0.6221518987341772
+      },
+      "unique": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 72
+        },
+        "tp": 983,
+        "fp": 358,
+        "bgFP": 72,
+        "rankTP": 1,
+        "rankFP": 0,
+        "novel": 1,
+        "f1": 0.6221518987341772
+      },
+      "unrestricted": {
+        "c": {
+          "peers": 3,
+          "margin": 100,
+          "limit": 10,
+          "view": 0,
+          "protect": 160,
+          "aspect": 50,
+          "agreement": 60,
+          "vote": 0,
+          "overlap": 10,
+          "nms": 36,
+          "minimum": 3,
+          "floor": 72
+        },
+        "tp": 983,
+        "fp": 358,
+        "bgFP": 72,
+        "rankTP": 1,
+        "rankFP": 0,
+        "novel": 1,
+        "f1": 0.6221518987341772
+      }
+    }
+  ],
+  "baseline": {
+    "images": 617,
+    "people": 1819,
+    "tp": 977,
+    "fp": 361,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 73,
+    "bgWithFP": 51,
+    "small": 563,
+    "smallTP": 168,
+    "wide": 351,
+    "wideTP": 63,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 158,
+    "largeWide": 181,
+    "largeWideTP": 53,
+    "largeOther": 1075,
+    "largeOtherTP": 756,
+    "fn": 842,
+    "precision": 0.7301943198804185,
+    "recall": 0.537108301264431,
+    "f1": 0.6189420335761799,
+    "smallRecall": 0.2984014209591474,
+    "wideRecall": 0.1794871794871795,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4020356234096692,
+    "largeWideRecall": 0.292817679558011,
+    "largeOtherRecall": 0.7032558139534884
+  },
+  "candidate": {
+    "images": 617,
+    "people": 1819,
+    "tp": 986,
+    "fp": 361,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 72,
+    "bgWithFP": 50,
+    "small": 563,
+    "smallTP": 171,
+    "wide": 351,
+    "wideTP": 67,
+    "smallWide": 170,
+    "smallWideTP": 11,
+    "smallOther": 393,
+    "smallOtherTP": 160,
+    "largeWide": 181,
+    "largeWideTP": 56,
+    "largeOther": 1075,
+    "largeOtherTP": 759,
+    "fn": 833,
+    "precision": 0.7319970304380103,
+    "recall": 0.5420560747663551,
+    "f1": 0.6228679722046747,
+    "smallRecall": 0.3037300177619893,
+    "wideRecall": 0.1908831908831909,
+    "smallWideRecall": 0.06470588235294118,
+    "smallOtherRecall": 0.4071246819338422,
+    "largeWideRecall": 0.30939226519337015,
+    "largeOtherRecall": 0.706046511627907
+  },
+  "deltaF1Points": 0.3925938628494774,
+  "seed": 2601,
+  "draws": 10000,
+  "paired95Points": [
+    0.10810186688604562,
+    0.6916617323285301
+  ],
+  "perPhoto": {
+    "f1Gains": 13,
+    "f1Losses": 4,
+    "f1Ties": 600,
+    "tpUp": 9,
+    "tpDown": 1,
+    "fpUp": 5,
+    "fpDown": 5
+  },
+  "control": {
+    "images": 617,
+    "people": 1819,
+    "tp": 982,
+    "fp": 361,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 71,
+    "bgWithFP": 49,
+    "small": 563,
+    "smallTP": 170,
+    "wide": 351,
+    "wideTP": 64,
+    "smallWide": 170,
+    "smallWideTP": 9,
+    "smallOther": 393,
+    "smallOtherTP": 161,
+    "largeWide": 181,
+    "largeWideTP": 55,
+    "largeOther": 1075,
+    "largeOtherTP": 757,
+    "fn": 837,
+    "precision": 0.731198808637379,
+    "recall": 0.5398570643210555,
+    "f1": 0.6211258697027198,
+    "smallRecall": 0.3019538188277087,
+    "wideRecall": 0.18233618233618235,
+    "smallWideRecall": 0.052941176470588235,
+    "smallOtherRecall": 0.40966921119592875,
+    "largeWideRecall": 0.30386740331491713,
+    "largeOtherRecall": 0.7041860465116279
+  },
+  "controlVsBase": {
+    "deltaF1Points": 0.21838361265398287,
+    "paired95Points": [
+      -0.05944412114814446,
+      0.499406684772985
+    ]
+  },
+  "candidateVsControl": {
+    "deltaF1Points": 0.17421025019549452,
+    "paired95Points": [
+      -0.08456659619450191,
+      0.46278950011849895
+    ],
+    "boxChangedImages": 18,
+    "tpOrFpChangedImages": 17
+  },
+  "gtIdentity": {
+    "candidateVsRelease": {
+      "kept": 976,
+      "new": 10,
+      "lost": 1
+    },
+    "candidateVsControl": {
+      "kept": 981,
+      "new": 5,
+      "lost": 1
+    },
+    "controlVsRelease": {
+      "kept": 975,
+      "new": 7,
+      "lost": 2
+    }
+  },
+  "rawComparison": {
+    "control": {
+      "images": 617,
+      "people": 1819,
+      "tp": 983,
+      "fp": 363,
+      "ignored": 4,
+      "backgrounds": 168,
+      "bgFP": 73,
+      "bgWithFP": 51,
+      "small": 563,
+      "smallTP": 170,
+      "wide": 351,
+      "wideTP": 65,
+      "smallWide": 170,
+      "smallWideTP": 10,
+      "smallOther": 393,
+      "smallOtherTP": 160,
+      "largeWide": 181,
+      "largeWideTP": 55,
+      "largeOther": 1075,
+      "largeOtherTP": 758,
+      "fn": 836,
+      "precision": 0.7303120356612184,
+      "recall": 0.5404068169323805,
+      "f1": 0.6211690363349132,
+      "smallRecall": 0.3019538188277087,
+      "wideRecall": 0.18518518518518517,
+      "smallWideRecall": 0.058823529411764705,
+      "smallOtherRecall": 0.4071246819338422,
+      "largeWideRecall": 0.30386740331491713,
+      "largeOtherRecall": 0.7051162790697675
+    },
+    "controlVsBase": {
+      "deltaF1Points": 0.22270027587332208,
+      "paired95Points": [
+        0.04361868611194586,
+        0.4298835031647741
+      ]
+    },
+    "candidateVsControl": {
+      "deltaF1Points": 0.1698935869761553,
+      "paired95Points": [
+        -0.02623690753064123,
+        0.38022536112531924
+      ],
+      "boxChangedImages": 12,
+      "tpOrFpChangedImages": 12
+    },
+    "gtIdentity": {
+      "candidateVsRelease": {
+        "kept": 976,
+        "new": 10,
+        "lost": 1
+      },
+      "candidateVsControl": {
+        "kept": 982,
+        "new": 4,
+        "lost": 1
+      },
+      "controlVsRelease": {
+        "kept": 977,
+        "new": 6,
+        "lost": 0
+      }
+    }
+  },
+  "ablations": {
+    "noViews": {
+      "baseline": {
+        "images": 617,
+        "people": 1819,
+        "tp": 986,
+        "fp": 361,
+        "ignored": 4,
+        "backgrounds": 168,
+        "bgFP": 72,
+        "bgWithFP": 50,
+        "small": 563,
+        "smallTP": 171,
+        "wide": 351,
+        "wideTP": 67,
+        "smallWide": 170,
+        "smallWideTP": 11,
+        "smallOther": 393,
+        "smallOtherTP": 160,
+        "largeWide": 181,
+        "largeWideTP": 56,
+        "largeOther": 1075,
+        "largeOtherTP": 759,
+        "fn": 833,
+        "precision": 0.7319970304380103,
+        "recall": 0.5420560747663551,
+        "f1": 0.6228679722046747,
+        "smallRecall": 0.3037300177619893,
+        "wideRecall": 0.1908831908831909,
+        "smallWideRecall": 0.06470588235294118,
+        "smallOtherRecall": 0.4071246819338422,
+        "largeWideRecall": 0.30939226519337015,
+        "largeOtherRecall": 0.706046511627907
+      },
+      "deltaF1Points": 0,
+      "paired95Points": [
+        0,
+        0
+      ],
+      "changedImages": 0
+    },
+    "noRanker": {
+      "baseline": {
+        "images": 617,
+        "people": 1819,
+        "tp": 982,
+        "fp": 358,
+        "ignored": 4,
+        "backgrounds": 168,
+        "bgFP": 72,
+        "bgWithFP": 50,
+        "small": 563,
+        "smallTP": 170,
+        "wide": 351,
+        "wideTP": 65,
+        "smallWide": 170,
+        "smallWideTP": 10,
+        "smallOther": 393,
+        "smallOtherTP": 160,
+        "largeWide": 181,
+        "largeWideTP": 55,
+        "largeOther": 1075,
+        "largeOtherTP": 757,
+        "fn": 837,
+        "precision": 0.7328358208955223,
+        "recall": 0.5398570643210555,
+        "f1": 0.6217157328268439,
+        "smallRecall": 0.3019538188277087,
+        "wideRecall": 0.18518518518518517,
+        "smallWideRecall": 0.058823529411764705,
+        "smallOtherRecall": 0.4071246819338422,
+        "largeWideRecall": 0.30386740331491713,
+        "largeOtherRecall": 0.7041860465116279
+      },
+      "deltaF1Points": 0.11522393778308215,
+      "paired95Points": [
+        -0.03511160720602868,
+        0.2911086647068517
+      ],
+      "changedImages": 6
+    },
+    "rankerAdditions": 7
+  },
+  "ranker": {
+    "boxes": 7,
+    "tp": 4,
+    "fp": 3,
+    "ignored": 0
+  }
+}

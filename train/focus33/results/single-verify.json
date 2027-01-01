@@ -1,0 +1,51 @@
+{
+  "parity": true,
+  "sha256": "6b66525ff9dd5e6c68e24741d83387a2a4b3bdcffae43a2f649e2cb45514fa76",
+  "photos": [
+    {
+      "id": 127588,
+      "base": 2,
+      "boxes": 2,
+      "added": 0,
+      "cases": [
+        "regular"
+      ]
+    },
+    {
+      "id": 415076,
+      "base": 8,
+      "boxes": 8,
+      "added": 0,
+      "cases": [
+        "control"
+      ]
+    },
+    {
+      "id": 344622,
+      "base": 7,
+      "boxes": 8,
+      "added": 1,
+      "cases": [
+        "addition"
+      ]
+    },
+    {
+      "id": 535617,
+      "base": 0,
+      "boxes": 0,
+      "added": 0,
+      "cases": [
+        "empty"
+      ]
+    },
+    {
+      "id": 108094,
+      "base": 2,
+      "boxes": 1,
+      "added": 0,
+      "cases": [
+        "veto"
+      ]
+    }
+  ]
+}

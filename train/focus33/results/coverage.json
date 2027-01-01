@@ -1,0 +1,68 @@
+{
+  "all": {
+    "people": 314,
+    "smallView": 107,
+    "warpedView": 92,
+    "either": 161,
+    "corroboratedAtReleaseThreshold": 64,
+    "gates": [
+      {
+        "minimum": 0,
+        "beforeOverlap": 314,
+        "below15": 224,
+        "below35": 288
+      },
+      {
+        "minimum": 1,
+        "beforeOverlap": 277,
+        "below15": 187,
+        "below35": 251
+      },
+      {
+        "minimum": 2,
+        "beforeOverlap": 209,
+        "below15": 133,
+        "below35": 186
+      },
+      {
+        "minimum": 3,
+        "beforeOverlap": 151,
+        "below15": 86,
+        "below35": 128
+      }
+    ]
+  },
+  "onlyDirect": {
+    "people": 51,
+    "smallView": 5,
+    "warpedView": 11,
+    "either": 15,
+    "corroboratedAtReleaseThreshold": 4,
+    "gates": [
+      {
+        "minimum": 0,
+        "beforeOverlap": 51,
+        "below15": 35,
+        "below35": 49
+      },
+      {
+        "minimum": 1,
+        "beforeOverlap": 49,
+        "below15": 33,
+        "below35": 47
+      },
+      {
+        "minimum": 2,
+        "beforeOverlap": 42,
+        "below15": 26,
+        "below35": 40
+      },
+      {
+        "minimum": 3,
+        "beforeOverlap": 35,
+        "below15": 21,
+        "below35": 33
+      }
+    ]
+  }
+}
