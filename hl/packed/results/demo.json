@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "chromium": "143.0.7499.0",
+  "id": 313762,
+  "count": 1,
+  "boxesSHA256": "a1c2002922559e3efe462dba51734c52c90727c5b81590a094a07b9af2c873c0",
+  "overlaySHA256": "6719324d219b92d4b5a4d529990dbdac613962ddd3615536366bdc48a87580ce",
+  "htmlSHA256": "c14aae8bc0692002266759e7e69c72490affae79aa521162b95a8e28ae00aa53",
+  "modelSHA256": "3a6bf2b2ab42a400531fafeb8453c58d92370530c3c76436db82c1aded72a6ec",
+  "modelBytes": 5000,
+  "rows": 55,
+  "errors": []
+}
