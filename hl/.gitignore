@@ -1,0 +1,5 @@
+__pycache__/
+debug.elf
+*.so
+fresh/data/
+fresh/keypoints.json
