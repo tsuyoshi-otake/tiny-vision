@@ -1,20 +1,22 @@
-# tiny-vision 5K v26.2
+# tiny-vision 5K v26.4 HL
 
-写真や動画から人物を見つけ、枠と人数を表示します。重みと判定設定は合計 **5,000バイト** です。ブラウザーの中だけで動き、画像や映像を外部に送信しません。
+写真や動画の中の人物を検出し、人数と枠を表示します。動画では一人ずつに一時IDを付けて追跡します。**モデルは5,000バイト**。ブラウザー内で処理するため、選んだ画像や映像をサーバーに送信しません。
 
-[公開デモ](https://tsuyoshi-otake.github.io/tiny-vision/) ・ [単体HTML](release/tiny-vision-5k-v26.2.html) ・ [JavaScript](release/tiny-vision-5k-v26.2.js) ・ [重み](release/vision-5k-v26.bin) ・ [検証手順](REPLAY26.2.md) ・ [MIT（自作コード）と配布モデルの利用条件](#利用条件と出典)
+[公開デモ](https://tsuyoshi-otake.github.io/tiny-vision/) ・ [単体HTML](release/tiny-vision-5k-v26.4.html) ・ [JavaScript](release/tiny-vision-5k-v26.4.js) ・ [重み](release/vision-5k-v26.bin) ・ [検証手順](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/REPLAY.md) ・ [利用条件と出典](#利用条件と出典)
 
-**v26.2は同じ重みで写真の検出を高速化しました。** [第2回の併用版](train/tail27/README.md)を使い、人物が残ると確定した段階で画像の変換と追加の走査を並行して始めます。CPUの計算量をさらに抑えたい場合は「写真の精度を優先」をオフにすると、v25.3と同じ方式に戻せます。動画再生とカメラでは従来どおり軽い設定で検出・追跡します。
+**v26.4では、写真のどこまでを追加で調べるかを見直しました。** Heuristic Learning（HL）で、画像の特徴に応じて効率のよい探索順を選ぶ規則を学習しました。v26.2のCNNと重みをそのまま使い、COCOの540枚で検出枠・得点・ラベル・出力順がすべて一致しました。動画再生中とカメラでは引き続き軽い設定で検出・追跡します。
 
-| 項目 | 値 |
+| 項目 | 結果 |
 |---|---|
-| 重みと判定設定 | 5,000 / 5,000 B（[内訳](#重みと判定設定の内訳)） |
-| 写真の検出F1（COCO val2017の固定200枚） | **59.63%**（[同じ条件のYOLO11n-segは81.38%](#yolo11n-segとの比較)） |
-| 写真の検出F1（固定200枚と追加300枚の合計） | **58.17%**（[v25.3は57.74%](#500枚での結果)） |
-| 写真1枚の処理時間 | 最大8並列の連続処理でChromiumのHTTP配信時は平均2,280 msから749 ms、Node.jsは2,858 msから1,259 msに短縮（[測定条件](#処理速度)） |
-| 動作環境 | WebAssembly SIMDに対応したブラウザーとNode.js。非対応の環境では通常のJavaScriptで動作 |
+| 重みと判定設定 | 5,000 / 5,000 B（[容量の内訳](#重みと判定設定の内訳)） |
+| 写真の検出F1 | [固定500枚](#500枚での結果)で **58.17%**、[追加40枚](#検出精度)で **23.33%**。どちらもv26.2と同じ |
+| YOLO11n-segとの比較 | [固定200枚](#yolo11n-segとの比較)でtiny-visionは59.63%、YOLO11n-segは81.38% |
+| ブラウザーでの写真検出 | Chromiumの同期処理で平均833 msから593 msへ **28.9%短縮**（18枚、[測定条件](#処理速度)） |
+| 動作環境 | ブラウザーとNode.js。WebAssembly SIMDが使えないときはJavaScriptで動作 |
 
-5,000 Bの上限に含むのは、重み、判定設定、復号用のヘッダー、形式識別子、チェックサムと予約領域です。実行に使うJavaScript（210,395 B）、画像、作業メモリは含みません。
+5,000 Bには重み、モデル内の判定設定、復号用のヘッダー、形式識別子、チェックサムと予約領域を含みます。HLの規則は推論用JavaScriptに含めました。JavaScript（WASM込み）は218,906 B、モデルと合わせて223,906 Bです。画面も含む単体HTMLは296,829 Bです。画像や作業メモリの容量は別です。
+
+自作コードはMITライセンス、同梱モデルは非商用の研究用です。[利用条件](#利用条件と出典)をご確認ください。
 
 ## ブラウザーで試す
 
@@ -35,11 +37,18 @@
 
 動画の番号は移動を追うための一時IDです。すれ違いや遮蔽で入れ替わることがあります。一時的に見失った人は最長0.2秒間だけ点線で示し、人数に含めません。
 
-インターネットに接続せずに使うときは[単体HTML](release/tiny-vision-5k-v26.2.html)を保存して開きます。単体HTMLにサンプルの写真と動画は入っていません。
+インターネットに接続せずに使うときは[単体HTML](release/tiny-vision-5k-v26.4.html)を保存して開きます。単体HTMLにサンプルの写真と動画は入っていません。
 
 ## 検出精度
 
-v26.2では、[COCOの500枚を再評価](results/coco26.2.json)しました。標準のCPU設定で、直列処理と最大8並列の判定処理のどちらも、**全500枚でv26.1と検出枠・得点・ラベル・出力順が一致**しました。モデルファイルも[採用時の5,000バイト](train/tail27/vision-mix.bin)と一致しています。v25.3と他の設定の数値には過去の記録を使っています。
+v26.4をWASM、AVX2、AVX-512の各経路で540枚ずつ実行し、[v26.2と照合済みの検出記録](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/parity/results/outputs.jsonl.gz)と比較しました。3経路とも全件で出力が一致しました。うち90枚はv26.2・v26.3・v26.4を再実行し、同期と最大8並列の両方で一致を確認しました。
+
+| 評価群 | 正解人数 | 正検出 | 誤検出 | 見逃し | v26.2 F1 | v26.4 F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| 固定500枚 | 1,992 | 945 | 312 | 1,047 | 58.17% | 58.17% |
+| 追加40枚 | 86 | 14 | 20 | 72 | 23.33% | 23.33% |
+
+追加40枚は[v26.3で選んだ人物あり30枚と背景10枚](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/holdout263/README.md)を再利用しました。86人中72人を見逃しており、画像によって精度に大きな差があります。今回は互換性と速度の検証です。[画像別の集計](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/results/per-image.csv)と[従来の500枚の評価](results/coco26.2.json)を参照してください。以下の比較用設定には過去の測定値を用いています。
 
 ### YOLO11n-segとの比較
 
@@ -72,7 +81,7 @@ COCO val2017の固定200枚に写る、高さ32画素以上の非群衆人物794
 | しきい値1.20 | 774 | 179 | 1,218 | 81.22% | 38.86% | 52.56% |
 | 動画の再生用 | 729 | 131 | 1,263 | 84.77% | 36.60% | 51.12% |
 
-500枚では正検出が7人増え、誤検出が7件減りました。F1の差は+0.431ポイント（95%区間 +0.024〜+0.856）です。写真ごとのF1は24枚で上がり、14枚で下がり、462枚で同じでした。固定200枚と追加300枚は過去の実験でも使っており、区間は複数のモデルを比較して選んだことへの補正を含みません。
+500枚ではv25.3の標準と比べて正検出が7人増え、誤検出が7件減りました。F1の差は+0.431ポイント（95%区間 +0.024〜+0.856）です。写真ごとのF1は24枚で上がり、14枚で下がり、462枚で同じでした。固定200枚と追加300枚は過去の実験でも使っており、区間は複数のモデルを比較して選んだことへの補正を含みません。
 
 [人物の注釈がない背景写真150枚](train/tail27/results/mix-bgtest8.json)では、併用版で52枚に82枠、v25.3の標準で52枚に83枠、遠景・混雑を優先で55枚に88枠を誤って検出しました。
 
@@ -95,6 +104,27 @@ COCO val2017の固定200枚に写る、高さ32画素以上の非群衆人物794
 遠くの小さい人、画面の端で切れた人、重なった人の見逃しが多く残っています。写真は立っている人に偏っているため、座った人だけの場面などは十分に評価できていません。[条件別の全結果](results/pose11-summary.csv)と[画面端・遮蔽・隣接の結果](results/groups11-summary.csv)も公開しています。
 
 ## 処理速度
+
+### v26.4とv26.2の比較
+
+1枚あたりの平均検出時間です。同じ画像を3版で処理し、画像の復号・描画を除いて測りました。短縮率はv26.2比です。
+
+| 実行条件 | 写真 | v26.2 | v26.3 | v26.4 | 短縮率 |
+|---|---:|---:|---:|---:|---:|
+| Chromium 143・同期 | 18枚 | 832.8 ms | 675.8 ms | **592.6 ms** | **28.9%** |
+| Node.js・同期 | 90枚 | 854.3 ms | 817.8 ms | **476.9 ms** | **44.2%** |
+| Node.js・最大8並列 | 90枚 | 402.4 ms | 352.5 ms | **236.4 ms** | **41.2%** |
+
+**公開デモはブラウザーのWASM版です。** 表のChromiumは同期処理の測定で、公開デモは環境に応じてWeb Workerも使います。再生中の動画やカメラの高速化率は測定していません。
+
+Node.jsのv26.4はLinux x86-64のAMD EPYC 9V74で[任意のAVX-512アドオン](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/REPLAY.md)を併用した数値です。最大8並列での全スレッド合計CPU時間は1枚平均1,246.4 msから913.9 msへ26.7%減りました。同期処理で走査した格子点数は90枚合計で19.5%減りました。
+
+90枚は固定群の先頭から10枚ごとに50枚と追加40枚です。Chromiumではこの90枚から5枚ごとに18枚を使いました。共有環境で一部の計測を別々の論理CPUに固定して並行し、メモリ不足で中断した区間は再実行しました。
+
+[ブラウザーの記録](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/results/time-browser.json) ・ [Node.jsの記録](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/results/native-summary.json) ・ [検証と再現手順](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/REPLAY.md)
+
+<details>
+<summary>過去の計測結果（v26.2以前）</summary>
 
 ### Node.jsでv26.1の並列版と比較
 
@@ -167,7 +197,17 @@ COCO val2017の固定200枚に写る、高さ32画素以上の非群衆人物794
 
 スマートフォンとSafariでの速度は測定していません。
 
+</details>
+
 ## しくみ
+
+**HLで写真の探索順を選ぶ仕組み**
+
+開発用の180枚を使い、[13種類の特徴と62,652通りの規則](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/results/search.json)を比較しました。32ビット整数乗算のオーバーフローを使って画像上の128地点を選び、左右の画素の明るさの差から、追加検出の順番を決めます。同期処理では、残りの探索が人物の採否に影響しないと判定できる場合に限り、最大2回の探索を省きます。並列処理では優先度の高い探索を先に始めます。
+
+候補の絞り込みや共通の計算結果の再利用も組み合わせています。開発用180枚で、画像ごとに探索順を変える効果は、同じ省略条件で最良の固定順を使ったときに比べて格子点数で約0.95%でした。[実装と測定の詳細](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/README.md)
+
+**検出から追跡まで**
 
 1. **特徴を作る**　画像の輝度から、輪郭の向きの分布などを格子ごとに求めます。
 2. **人を探す**　縮尺を変えながら、3ビットの小さなCNNで人のいる位置を探します。学習データの異なる[追加の検出器](person/scale.js)も、最初の層を共有して使います。
@@ -180,18 +220,11 @@ COCO val2017の固定200枚に写る、高さ32画素以上の非群衆人物794
 
 ## JavaScriptから使う
 
-Node.jsで画像1枚を調べる場合は、次の2行です。
-
-```sh
-npm install
-node cli.cjs samples/station.webp
-```
-
-1画像につき1行のJSONを出力します。長辺が1,080画素を超える画像は縮小します。複数のファイルを渡すと、各画像に写真用の処理を適用し、10 fpsの連続フレームとして追跡します。CLIで従来版を使う場合は `node cli.cjs --v25 samples/station.webp` を実行します。
+Node.jsでは `npm install` のあと、次のようにv26.4の推論用JavaScriptと共通の重みを読み込みます。従来の `require('.')` と `node cli.cjs samples/station.webp` は、再現用にv26.2を維持しています。
 
 ```js
 const fs = require('node:fs')
-const TinyVision = require('./release/tiny-vision-5k-v26.2.js')
+const TinyVision = require('./release/tiny-vision-5k-v26.4.js')
 const model = new TinyVision(fs.readFileSync('release/vision-5k-v26.bin'))
 
 // rgba は左上から行順に並べた1画素4バイトの配列
@@ -217,10 +250,10 @@ const people = model.run(rgba, width, height)
 
 ### Node.jsで写真を並列処理する
 
-標準設定で複数の写真を順に調べる場合は、[ワーカーを再利用](photo-pool.cjs)できます。1つのプールは同時に1枚を処理します。入力のRGBA配列は処理が完了するまで変更しないでください。
+標準設定で複数の写真を順に調べる場合は、[ワーカーを再利用](release/photo-pool-v26.4.cjs)できます。1つのプールは同時に1枚を処理します。入力のRGBA配列は処理が完了するまで変更しないでください。
 
 ```js
-const { createPool } = require('./photo-pool.cjs')
+const { createPool } = require('./release/photo-pool-v26.4.cjs')
 const bytes = require('node:fs').readFileSync('release/vision-5k-v26.bin')
 
 async function detectPhotos(frames) {
@@ -340,16 +373,16 @@ try {
 
 ## ビルドとテスト
 
-Node.js 24以降を使います。
+Node.js 24以降を使います。v26.4の公開デモを更新する場合は、リポジトリのルートで次を実行します。
 
 ```sh
 npm install
-npm run build         # release/ のJavaScript、重み、単体HTML
-node model-bytes.cjs  # このREADMEの容量表
-npm run pages         # サンプル付きの公開用ファイルを public/ に作成
-npm test
-node eval/pages.cjs
+node demo/build264.cjs --pages
 ```
+
+[公開用ビルド](demo/build264.cjs)は、v26.2のビルドとサンプルの検査を実行してから、検証済みのv26.4エンジンを組み込みます。単体HTMLを `release/` に、サンプル付きデモを `public/` に出力します。単体HTMLだけ作る場合は `--pages` を省略できます。
+
+`npm run build`、`npm run pages`、`npm test` はv26.2の再現用です。`npm run pages` だけを実行すると `public/` がv26.2に戻るため、公開時は上記のコマンドを使ってください。
 
 SIMDのコードを変更したときだけ `npm run kernels` を実行します。Rustと `wasm32-unknown-unknown` ターゲットが必要です。[v26.2の検証手順](REPLAY26.2.md)と、[併用版の学習・評価手順](train/tail27/README.md)を公開しています。過去の版の記録は各 `REPLAY*.md` にあります。
 
