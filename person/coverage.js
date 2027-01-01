@@ -33,12 +33,16 @@ function clipPerson(e,w,h,scale=1,pad=0){
 // When a scene already has people, use a denser grid near the horizon.
 // Cap the work on large inputs and reuse the luminance integral.
 function farView(net,...args){return runViews(net,farViewSteps(net,...args))}
-function* farViewSteps(net,p,w,h,base,f,settings){
+function* farViewSteps(net,p,w,h,base,f,settings,memo){
  if(!base.length)return []
  const [crop,areaLimit,areaRef,s1,s2,s3,maxScale,maxH,overlap,cut,center]=settings
  const area=w*h,scales=area<=areaLimit*10000?[s1/10,s2/10]:[s3/10*Math.max(1,Math.sqrt(area/(areaRef*10000)))]
- const raw=yield {p,w,h,f,scales:scales.filter(s=>s<maxScale/10),rows:h*(crop/100)}
- const small=voteRank(net,raw,p,w,h,-2,true)
+ let small=memo?.far
+ if(!small){
+  const raw=yield {p,w,h,f,scales:scales.filter(s=>s<maxScale/10),rows:h*(crop/100)}
+  small=voteRank(net,raw,p,w,h,-2,true)
+  if(memo)memo.far=small
+ }
  const ranked=peers(small.map(d=>({...d,far:true})).concat(base),1,0)
  const extra=[]
  for(const {far,...d} of ranked){
@@ -49,9 +53,17 @@ function* farViewSteps(net,p,w,h,base,f,settings){
  return extra
 }
 
+// Only the underlying candidates are shared between two minimum heights.
+// The normal detections, eligibility checks and support scores can change.
+function* sharedView(memo,key,steps){
+ if(!memo)return yield* steps
+ return memo[key]??=(yield* steps)
+}
+
 function coverage(net,...args){return runViews(net,coverageSteps(net,...args))}
-function* coverageSteps(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,onDetail){
- const wide=yield* wideViewSteps(net,p,w,h,minH,fast,settings)
+function* coverageSteps(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,onDetail,memo){
+ const start=Math.max(settings[2]/1.125,minH)
+ const wide=yield* sharedView(memo,'wide'+start,wideViewSteps(net,p,w,h,minH,fast,settings))
  const [rel,overlap,weight,cut,boost,pivot,penalty,weakCut,pad]=settings.subarray(3)
  // Use a fixed reference for cross-view support and suppression. Moving
  // the display threshold should only remove or restore the same boxes.
@@ -70,11 +82,11 @@ function* coverageSteps(net,p,w,h,normal,minH,fast,f,settings,views=[],onEmpty,o
   const score=rescore(c,wide,overlap,weakCut,penalty/2)
   if(score>b.score)extra.push({...clipPerson(c,w,h,1,c.w*pad/100),score})
  }
- if(minH<=64)extra.push(...yield* farViewSteps(net,p,w,h,base,f,settings.subarray(12)))
+ if(minH<=64)extra.push(...yield* farViewSteps(net,p,w,h,base,f,settings.subarray(12),memo))
  let kept=base.slice()
  for(const b of extra.sort((a,b)=>b.score-a.score))
   if(!kept.some(e=>iou(b,e)>overlap/100)&&!normal.some(e=>e.score>b.score&&iou(b,e)>overlap/100))kept.push(b)
- if(!fast&&minH<=64&&settings.length>23)kept=yield* contextPeopleSteps(net,p,w,h,normal,wide,views,kept,settings.subarray(23),onEmpty,onDetail)
+ if(!fast&&minH<=64&&settings.length>23)kept=yield* contextPeopleSteps(net,p,w,h,normal,wide,views,kept,settings.subarray(23),onEmpty,onDetail,memo)
  // Retain original weak hypotheses at lower thresholds unless replaced.
  const additions=kept.slice(base.length)
  for(const b of normal)if(b.score<.7&&!additions.some(e=>e.score>=b.score&&iou(b,e)>overlap/100))kept.push(b)

@@ -111,18 +111,12 @@ function transform(p,w,h,sx,sy,border,flip){
  }
  return {data,W,H,restore}
 }
-function more(model,p,w,h,table,scan){
- const views=[]
- for(let i=0;i<table.length;i+=5){
-  const [sx,sy,border,minHeight,flip]=table.slice(i,i+5),opt={minHeight,threshold:-10}
-  if(sx===100&&sy===100&&!border&&!flip)views.push(scan(minHeight))
-  else{
-   const {data,W,H,restore}=transform(p,w,h,sx,sy,border,flip)
-   const found=model.run(data,W,H,opt)
-   views.push(found.map(restore).filter(b=>b.w>0&&b.h>0))
-  }
- }
- return views
+// A transformed view is independent. Never update the tracker in a helper.
+function transformed(model,p,w,h,source){
+ const [sx,sy,border,minHeight,flip]=model.mix.table.slice((source-1)*5,source*5)
+ const {data,W,H,restore}=transform(p,w,h,sx,sy,border,flip)
+ return model.run(data,W,H,{minHeight,threshold:-10,mix:false})
+  .map(restore).filter(b=>b.w>0&&b.h>0)
 }
 
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max))
@@ -184,49 +178,83 @@ function vector(model,p,w,h,b,source,views,base,looks){
  if(v.length!==DIM)throw Error('Invalid photo descriptor')
  return Float32Array.from(v)
 }
-function generate(model,p,w,h,grid,other,index,mask=127){
- const views=[grid.original,...other,grid.legacy,grid.wide[index]].map((v,i)=>mask&(1<<i)?v:[])
- const base=grid.original.filter(b=>b.score>=.7),looks=new Map(),rows=[]
- model.accelerate(p,w,h,()=>{
-  for(const [source,view] of views.entries())for(const b of view){
-   if(!(b.w>0&&b.h>0))continue
-   const x=vector(model,p,w,h,b,source,views,base,looks)
-   rows.push({b,source,x})
+// Can the last serial transform (view 3) affect a single decision?
+// Use only the shipped vote and suppression rules. See REPLAY26.1.md for
+// the area bounds. Round in favour of running the view at every boundary.
+function needsThird(views,base,c){
+ if(c.mask!==127||c.vote!==50||c.nms!==30)return true
+ // The proof needs positive areas. A clipped primary can be off-screen.
+ if(base.some(p=>!(p.w>0&&p.h>0)))return true
+ for(const b of base){
+  if(b.h<c.minimum||b.score>=c.protect/50)continue
+  let votes=0
+  for(const i of [2,4,5])if(views[i].some(a=>a.w>0&&a.h>0&&iou(a,b)>=.5))votes++
+  if(votes===1)return true
+ }
+ const area=b=>b.w*b.h
+ const intersection=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*
+                            Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y))
+ // A new box from view 3 needs two known votes. A box from a known
+ // view can count itself here, but still needs one other known vote.
+ // A primary cannot vote for an addition without also suppressing it.
+ // Precompute the tightest area bound against all primaries once per
+ // voter. This keeps the test quadratic even on crowded photos.
+ const voters=views.slice(1).map(v=>v.filter(b=>b.w>0&&b.h>0&&b.score>=.7).map(q=>{
+  const size=area(q)
+  let bound=Infinity
+  for(const p of base)bound=Math.min(bound,2*size/3+3*area(p)/13-intersection(p,q))
+  return {q,size,bound}
+ }))
+ for(let i=1;i<voters.length;i++)for(const a of voters[i])
+  for(let j=0;j<i;j++)for(const b of voters[j]){
+   const A=a.size,B=b.size,eps=1e-7*(1+A+B)
+   const min=Math.max(.5*Math.max(A,B),A+B-3*intersection(a.q,b.q))
+   if(min>2*Math.min(A,B)+eps)continue
+   if(4*min/39<=Math.min(a.bound,b.bound)+eps)return true
   }
- })
- return rows
+ return false
 }
 
-function rank(rows,c){
- return rows.map(({b,source,x})=>{
-  let z=c.bias
-  for(let i=0;i<DIM;i++)z+=c.weights[i]*x[i]
-  return {b,source,z}
- })
+// Two different views must vote. Weak boxes can corroborate a primary,
+// but only strong boxes may vote for a new detection.
+function supported(b,views,source,vote){
+ let count=0
+ for(let i=source?0:2;i<(source?7:6);i++){
+  if(i===source)continue
+  if(views[i].some(a=>(!source||a.score>=.7)&&iou(a,b)>=vote)&&++count===2)return true
+ }
+ return false
 }
-
-function consensus(ranked,c){
- const views=Array.from({length:7},()=>[])
- for(const r of ranked)views[r.source].push(r)
- const primary=views[0].filter(r=>r.b.score>=.7)
- const overlap=c.nms/100,alignment=c.align/100
+function consensus(model,p,w,h,streams,base){
+ const c=model.mix,overlap=c.nms/100,alignment=c.align/100,vote=c.vote/100
+ const views=streams.map((v,i)=>c.mask&(1<<i)?v:[])
+ const valid=views.map(v=>v.filter(b=>b.w>0&&b.h>0))
+ const primary=valid[0].filter(b=>b.score>=.7)
  const kept=[]
- for(const {b} of primary){
-  // Do not veto small people just because they disappear after resampling.
-  if(b.h>=c.minimum&&b.score<c.protect/50){
-   const support=views.slice(2,6).filter(v=>v.some(t=>iou(t.b,b)>=c.vote/100))
-   if(support.length<2)continue
-  }
+ for(const b of primary){
+  if(b.h>=c.minimum&&b.score<c.protect/50&&!supported(b,valid,0,vote))continue
   kept.push({...b,score:1+b.score})
  }
- const additions=[]
- for(const r of views.slice(1,5).flat()){
-  const {b,source,z}=r,score=1/(1+Math.exp(-z))
-  if(b.score<.7||score<c.threshold/100||primary.some(a=>iou(a.b,b)>=overlap))continue
+ // Apply necessary conditions before extracting the 115 features. Leave
+ // all seven original streams intact as evidence for the remaining boxes.
+ const pending=[]
+ for(let source=1;source<=4;source++)for(const b of valid[source]){
+  if(b.score<.7||primary.some(a=>iou(a,b)>=overlap))continue
   if(!kept.some(a=>Math.abs(a.h/b.h-1)<1.5*alignment&&Math.abs(a.y-b.y)<alignment*b.h))continue
-  const votes=views.filter((v,i)=>i!==source&&v.some(t=>t.b.score>=.7&&iou(t.b,b)>=c.vote/100))
-  if(votes.length>=2)additions.push({...b,score})
+  if(supported(b,valid,source,vote))pending.push({b,source})
  }
+ if(!pending.length)return kept
+ const additions=model.accelerate(p,w,h,()=>{
+  const looks=new Map(),out=[]
+  for(const {b,source} of pending){
+   const x=vector(model,p,w,h,b,source,views,base,looks)
+   let z=c.bias
+   for(let i=0;i<DIM;i++)z+=c.weights[i]*x[i]
+   const score=logit(z)
+   if(score>=c.threshold/100)out.push({...b,score})
+  }
+  return out
+ })
  for(const b of additions.sort((a,b)=>b.score-a.score))
   if(!kept.some(a=>iou(a,b)>=overlap))kept.push(b)
  return kept
@@ -245,16 +273,18 @@ function add(control,base,legacy,cfg){
  return out
 }
 
-// Memoize the two original-raster pyramids only within one photo. The
-// optional fine network changes with the scene, so it is part of the key.
-function run(model,p,w,h){
- const c=model.mix,pyramids=new Map()
+// Only share completed scans of this photo and this backend. A partial
+// SIMD attempt may restart in JS, with a different set of candidates.
+function run(model,p,w,h,dispatch){
+ const c=model.mix,cache=new Map()
  let side=[],old=[]
  function scan(minHeight){
   return model.accelerate(p,w,h,()=>{
+   const simd=!!rasterOf(p)
+   if(!cache.has(simd))cache.set(simd,{pyramids:new Map()})
+   const memo=cache.get(simd),{pyramids}=memo
    function pyramid(fine){
     if(pyramids.has(fine))return pyramids.get(fine)
-    // A failed SIMD scan can restart in JS. Commit only a complete level set.
     const raw=[]
     const observe=minHeight===64?(a,W,H,s)=>{
      raw.push(...project(c.head,a,W,H,s,c.ratio,c.limit))
@@ -264,15 +294,35 @@ function run(model,p,w,h){
     pyramids.set(fine,streams)
     return streams
    }
-   return runViews(model.person,model.photoViews(p,w,h,-10,minHeight,true,true,false,pyramid))
+   return runViews(model.person,model.photoViews(p,w,h,-10,minHeight,true,true,false,pyramid,memo))
   })
  }
  const original=scan(64),base=original.filter(b=>b.score>=.7)
  if(!base.length)return []
- const [legacy,wide]=model.accelerate(p,w,h,()=>[old,side].map(raw=>summarize(model,p,w,h,raw,base,c.cap)))
- const views=more(model,p,w,h,c.table,scan)
- const rows=generate(model,p,w,h,{original,legacy,wide:[wide]},views,0,c.mask)
- return add(consensus(rank(rows,c),c),base,legacy,c.recovery)
+ const views=[original,[],[],[],[]]
+ function finish(){
+  const boxes=consensus(model,p,w,h,views,base)
+  return add(boxes,base,views[5],c.recovery)
+ }
+ // Launch the two large resamplings first. Keep the original pixels local
+ // and always merge in table order, regardless of worker completion order.
+ const jobs=[]
+ async function submit(i){
+  try{views[i]=await dispatch(i)}
+  catch{views[i]=transformed(model,p,w,h,i)}
+ }
+ function evaluate(i){
+  const [sx,sy,border,minHeight,flip]=c.table.slice((i-1)*5,i*5)
+  if(sx===100&&sy===100&&!border&&!flip)views[i]=scan(minHeight)
+  else if(dispatch&&i>=3)jobs.push(submit(i))
+  else views[i]=transformed(model,p,w,h,i)
+ }
+ // In serial mode defer view 3 until its necessity can be tested.
+ // With helpers, starting it early avoids waiting for the largest view.
+ for(const i of dispatch?[4,3,2,1]:[4,2,1])evaluate(i)
+ views.push(...model.accelerate(p,w,h,()=>[old,side].map(raw=>summarize(model,p,w,h,raw,base,c.cap))))
+ if(!dispatch&&needsThird(views,base,c))evaluate(3)
+ return jobs.length?Promise.all(jobs).then(finish):finish()
 }
-return {decode,run}
+return {decode,run,transformed}
 })()

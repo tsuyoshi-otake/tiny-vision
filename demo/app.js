@@ -12,7 +12,7 @@ let extended=$('extended').checked
 let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[]
 // Only one inference may be in flight. A generation change (seek, pause,
 // source change or another user request) invalidates stale worker replies.
-let worker=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
+let worker=null,workerPath=null,busy=false,workerFailed=false,epoch=0,debounce=0,videoCallback=0
 // Choose the default once: the SIMD engine, or WebGPU where SIMD is missing.
 // Changing media must never override a manual choice.
 const gpuAvailable=typeof Worker!=='undefined'&&!!navigator.gpu
@@ -58,7 +58,11 @@ function cancelInference(){
  if(reading){reading=null;plane=null}
  clearTimeout(debounce)
  epoch++
- if(worker)worker.terminate()
+ if(worker){
+  worker.terminate()
+  URL.revokeObjectURL(workerPath)
+  workerPath=null
+ }
  worker=null;busy=false;localDetect=null
 }
 function finish({boxes,time,ms,width,height,reused}){
@@ -86,7 +90,27 @@ function processFrame(data,opts){
   const logic=`
    const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
    const createDetector=(${frameDetector.toString()})
-   const detect=createDetector(tv)
+   // Only independent transforms run off-thread. Keep the original pixels
+   // in this worker for the shared scans, consensus and any failed transform.
+   const canFork=tv.mix&&tv.kernels&&typeof Worker==='function'&&
+    navigator.hardwareConcurrency>=4&&(!navigator.deviceMemory||navigator.deviceMemory>=4)
+   const detect=createDetector(tv,null,canFork?parallel:null)
+   function parallel(data,width,height){
+    return tv.runPhoto(data,width,height,view=>new Promise((resolve,reject)=>{
+     const helper=new Worker(self.location.href)
+     const timeout=setTimeout(()=>finish(),30000)
+     function finish(boxes){
+      clearTimeout(timeout)
+      helper.terminate()
+      if(Array.isArray(boxes))resolve(boxes)
+      else reject(Error('Unavailable photo worker'))
+     }
+     helper.onmessage=e=>finish(e.data)
+     helper.onmessageerror=()=>finish()
+     helper.onerror=e=>{e.preventDefault();finish()}
+     try{helper.postMessage({view,frame:{data,width,height}})}catch{finish()}
+    }))
+   }
    let ctx,detector,detectPhoto
    async function detectGPU(frame,opts,revision,floor){
     if(!navigator.gpu)throw Error('WebGPU unavailable in worker')
@@ -99,8 +123,9 @@ function processFrame(data,opts){
     return {boxes,reused:false}
    }
    self.onmessageerror=()=>self.postMessage({useCanvas:true})
-   self.onmessage=({data:{frame,opts,revision,floor,gpu}})=>{
+   self.onmessage=({data:{frame,opts,revision,floor,gpu,view}})=>{
     const {width,height,source}=frame
+    if(view!==undefined)return self.postMessage(tv.photoView(frame.data,width,height,view))
     if(source)try{
      if(!ctx||ctx.canvas.width!==width||ctx.canvas.height!==height)
       ctx=new OffscreenCanvas(width,height).getContext('2d',{willReadFrequently:true})
@@ -112,15 +137,20 @@ function processFrame(data,opts){
     }finally{source.close()}
     const t=performance.now()
     const send=result=>self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
-    if(!gpu)return send(detect(frame,opts,revision,floor))
-    detectGPU(frame,opts,revision,floor).then(result=>send({...result,gpu:true}),()=>{
+    const fail=e=>{setTimeout(()=>{throw e},0)}
+    if(!gpu){
+     const result=detect(frame,opts,revision,floor)
+     return result.then?result.then(send).catch(fail):send(result)
+    }
+    detectGPU(frame,opts,revision,floor).then(result=>send({...result,gpu:true}),async()=>{
      // The worker still owns these pixels. Retry this frame on the CPU.
      detector=detectPhoto=null
-     send({...detect(frame,opts,revision,floor),gpu:false})
-    }).catch(e=>{setTimeout(()=>{throw e},0)})
+     send({...await detect(frame,opts,revision,floor),gpu:false})
+    }).catch(fail)
    }`
   const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
-  try{worker=new Worker(path)}finally{URL.revokeObjectURL(path)}
+  // Nested workers load the same script until cancelInference terminates it.
+  try{worker=new Worker(path);workerPath=path}catch(e){URL.revokeObjectURL(path);throw e}
   const id=epoch
   updateGPU()
   worker.onmessage=({data})=>{

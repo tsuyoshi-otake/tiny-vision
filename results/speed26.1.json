@@ -1,0 +1,613 @@
+{
+  "environment": {
+    "node": "v24.24.0",
+    "sharp": "0.35.6",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "availableParallelism": 4,
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "settings": {
+    "weights": 5000,
+    "repeats": 3,
+    "warmup": "station 320 once per mode",
+    "helpers": 2
+  },
+  "all": {
+    "images": 12,
+    "meanMs": {
+      "baseline": 2145.48,
+      "serial": 1881.15,
+      "parallel": 1705.92
+    },
+    "work": {
+      "baseline": {
+        "scans": 4300,
+        "cells": 26442781,
+        "products": 76415304192
+      },
+      "serial": {
+        "scans": 3565,
+        "cells": 22881754,
+        "products": 66915293184
+      },
+      "parallel": {
+        "scans": 3918,
+        "cells": 24468279,
+        "products": 71631446016
+      }
+    }
+  },
+  "byWidth": [
+    {
+      "width": 320,
+      "images": 4,
+      "meanMs": {
+        "baseline": 864.87,
+        "serial": 640.6,
+        "parallel": 709.53
+      },
+      "work": {
+        "baseline": {
+          "scans": 1097,
+          "cells": 2151200,
+          "products": 5609886720
+        },
+        "serial": {
+          "scans": 825,
+          "cells": 1688815,
+          "products": 4442803200
+        },
+        "parallel": {
+          "scans": 1003,
+          "cells": 2010322,
+          "products": 5308200960
+        }
+      }
+    },
+    {
+      "width": 640,
+      "images": 4,
+      "meanMs": {
+        "baseline": 2112.82,
+        "serial": 1827.27,
+        "parallel": 1535.99
+      },
+      "work": {
+        "baseline": {
+          "scans": 1497,
+          "cells": 8002582,
+          "products": 22782288384
+        },
+        "serial": {
+          "scans": 1281,
+          "cells": 6976130,
+          "products": 20097097728
+        },
+        "parallel": {
+          "scans": 1363,
+          "cells": 7387664,
+          "products": 21315876864
+        }
+      }
+    },
+    {
+      "width": 960,
+      "images": 4,
+      "meanMs": {
+        "baseline": 3458.75,
+        "serial": 3175.57,
+        "parallel": 2872.24
+      },
+      "work": {
+        "baseline": {
+          "scans": 1706,
+          "cells": 16288999,
+          "products": 48023129088
+        },
+        "serial": {
+          "scans": 1459,
+          "cells": 14216809,
+          "products": 42375392256
+        },
+        "parallel": {
+          "scans": 1552,
+          "cells": 15070293,
+          "products": 45007368192
+        }
+      }
+    }
+  ],
+  "videoParity": {
+    "name": "station",
+    "width": 320,
+    "detections": 0,
+    "work": {
+      "scans": 10,
+      "cells": 13947,
+      "products": 34182144
+    }
+  },
+  "rows": [
+    {
+      "name": "station",
+      "width": 320,
+      "height": 213,
+      "ms": {
+        "baseline": [
+          622,
+          569.31,
+          860.42
+        ],
+        "serial": [
+          571.95,
+          501.87,
+          1036.87
+        ],
+        "parallel": [
+          659.67,
+          562.4,
+          1006.75
+        ]
+      },
+      "detections": 16,
+      "work": {
+        "baseline": {
+          "scans": 269,
+          "cells": 530066,
+          "products": 1388554752
+        },
+        "serial": {
+          "scans": 247,
+          "cells": 500273,
+          "products": 1325541888
+        },
+        "parallel": {
+          "scans": 247,
+          "cells": 500273,
+          "products": 1325541888
+        }
+      }
+    },
+    {
+      "name": "qfront",
+      "width": 320,
+      "height": 213,
+      "ms": {
+        "baseline": [
+          660.9,
+          651.91,
+          1701.7
+        ],
+        "serial": [
+          453.4,
+          444.01,
+          1341.82
+        ],
+        "parallel": [
+          531.71,
+          499.36,
+          1204.42
+        ]
+      },
+      "detections": 16,
+      "work": {
+        "baseline": {
+          "scans": 285,
+          "cells": 573850,
+          "products": 1498947072
+        },
+        "serial": {
+          "scans": 198,
+          "cells": 417104,
+          "products": 1098690048
+        },
+        "parallel": {
+          "scans": 259,
+          "cells": 529955,
+          "products": 1403404800
+        }
+      }
+    },
+    {
+      "name": "crossing",
+      "width": 320,
+      "height": 180,
+      "ms": {
+        "baseline": [
+          603.56,
+          661.44,
+          1540.87
+        ],
+        "serial": [
+          362.3,
+          406.27,
+          1266.13
+        ],
+        "parallel": [
+          483.97,
+          524.2,
+          978.82
+        ]
+      },
+      "detections": 12,
+      "work": {
+        "baseline": {
+          "scans": 262,
+          "cells": 487536,
+          "products": 1255967232
+        },
+        "serial": {
+          "scans": 182,
+          "cells": 354334,
+          "products": 919881216
+        },
+        "parallel": {
+          "scans": 238,
+          "cells": 450139,
+          "products": 1175849472
+        }
+      }
+    },
+    {
+      "name": "rain",
+      "width": 320,
+      "height": 213,
+      "ms": {
+        "baseline": [
+          577.37,
+          652.09,
+          1276.87
+        ],
+        "serial": [
+          382.77,
+          455.93,
+          463.91
+        ],
+        "parallel": [
+          457.48,
+          523.69,
+          1081.84
+        ]
+      },
+      "detections": 10,
+      "work": {
+        "baseline": {
+          "scans": 281,
+          "cells": 559748,
+          "products": 1466417664
+        },
+        "serial": {
+          "scans": 198,
+          "cells": 417104,
+          "products": 1098690048
+        },
+        "parallel": {
+          "scans": 259,
+          "cells": 529955,
+          "products": 1403404800
+        }
+      }
+    },
+    {
+      "name": "station",
+      "width": 640,
+      "height": 427,
+      "ms": {
+        "baseline": [
+          1848.54,
+          1744.01,
+          2065.98
+        ],
+        "serial": [
+          1537.88,
+          1585.37,
+          1890.51
+        ],
+        "parallel": [
+          1070.76,
+          1251.58,
+          1521.43
+        ]
+      },
+      "detections": 22,
+      "work": {
+        "baseline": {
+          "scans": 380,
+          "cells": 2079121,
+          "products": 5930929152
+        },
+        "serial": {
+          "scans": 346,
+          "cells": 1919378,
+          "products": 5548641792
+        },
+        "parallel": {
+          "scans": 346,
+          "cells": 1919378,
+          "products": 5548641792
+        }
+      }
+    },
+    {
+      "name": "qfront",
+      "width": 640,
+      "height": 427,
+      "ms": {
+        "baseline": [
+          1770.25,
+          1727.62,
+          3608.31
+        ],
+        "serial": [
+          1565.84,
+          1498.82,
+          3285.31
+        ],
+        "parallel": [
+          1262.85,
+          1293.9,
+          2745.09
+        ]
+      },
+      "detections": 15,
+      "work": {
+        "baseline": {
+          "scans": 380,
+          "cells": 2079121,
+          "products": 5930929152
+        },
+        "serial": {
+          "scans": 346,
+          "cells": 1919378,
+          "products": 5548641792
+        },
+        "parallel": {
+          "scans": 346,
+          "cells": 1919378,
+          "products": 5548641792
+        }
+      }
+    },
+    {
+      "name": "crossing",
+      "width": 640,
+      "height": 360,
+      "ms": {
+        "baseline": [
+          1481.69,
+          1517.72,
+          2801.92
+        ],
+        "serial": [
+          1311.21,
+          1363.04,
+          2295.66
+        ],
+        "parallel": [
+          1065.47,
+          1153.91,
+          2339.48
+        ]
+      },
+      "detections": 10,
+      "work": {
+        "baseline": {
+          "scans": 357,
+          "cells": 1765219,
+          "products": 4989500928
+        },
+        "serial": {
+          "scans": 325,
+          "cells": 1629530,
+          "products": 4669951488
+        },
+        "parallel": {
+          "scans": 325,
+          "cells": 1629530,
+          "products": 4669951488
+        }
+      }
+    },
+    {
+      "name": "rain",
+      "width": 640,
+      "height": 427,
+      "ms": {
+        "baseline": [
+          1747.97,
+          1997.93,
+          3041.93
+        ],
+        "serial": [
+          1298.39,
+          1939.92,
+          2355.28
+        ],
+        "parallel": [
+          1269.03,
+          1258.06,
+          2200.34
+        ]
+      },
+      "detections": 10,
+      "work": {
+        "baseline": {
+          "scans": 380,
+          "cells": 2079121,
+          "products": 5930929152
+        },
+        "serial": {
+          "scans": 264,
+          "cells": 1507844,
+          "products": 4329862656
+        },
+        "parallel": {
+          "scans": 346,
+          "cells": 1919378,
+          "products": 5548641792
+        }
+      }
+    },
+    {
+      "name": "station",
+      "width": 960,
+      "height": 640,
+      "ms": {
+        "baseline": [
+          4022.32,
+          3877.93,
+          3819.21
+        ],
+        "serial": [
+          3446.63,
+          3652.36,
+          4968.75
+        ],
+        "parallel": [
+          2358.15,
+          4441.55,
+          3084.98
+        ]
+      },
+      "detections": 19,
+      "work": {
+        "baseline": {
+          "scans": 432,
+          "cells": 4191669,
+          "products": 12366632448
+        },
+        "serial": {
+          "scans": 393,
+          "cells": 3875196,
+          "products": 11581929984
+        },
+        "parallel": {
+          "scans": 393,
+          "cells": 3875196,
+          "products": 11581929984
+        }
+      }
+    },
+    {
+      "name": "qfront",
+      "width": 960,
+      "height": 640,
+      "ms": {
+        "baseline": [
+          3563.71,
+          3280.01,
+          3719.03
+        ],
+        "serial": [
+          3945.34,
+          3120.64,
+          3372.6
+        ],
+        "parallel": [
+          2243.07,
+          2343.9,
+          2010.31
+        ]
+      },
+      "detections": 13,
+      "work": {
+        "baseline": {
+          "scans": 432,
+          "cells": 4191669,
+          "products": 12366632448
+        },
+        "serial": {
+          "scans": 393,
+          "cells": 3875196,
+          "products": 11581929984
+        },
+        "parallel": {
+          "scans": 393,
+          "cells": 3875196,
+          "products": 11581929984
+        }
+      }
+    },
+    {
+      "name": "crossing",
+      "width": 960,
+      "height": 540,
+      "ms": {
+        "baseline": [
+          2969.5,
+          2969.41,
+          3119.58
+        ],
+        "serial": [
+          2760.54,
+          2744.21,
+          2856.2
+        ],
+        "parallel": [
+          2130.4,
+          2160.77,
+          4400.21
+        ]
+      },
+      "detections": 11,
+      "work": {
+        "baseline": {
+          "scans": 410,
+          "cells": 3713992,
+          "products": 10923231744
+        },
+        "serial": {
+          "scans": 373,
+          "cells": 3444705,
+          "products": 10261578240
+        },
+        "parallel": {
+          "scans": 373,
+          "cells": 3444705,
+          "products": 10261578240
+        }
+      }
+    },
+    {
+      "name": "rain",
+      "width": 960,
+      "height": 640,
+      "ms": {
+        "baseline": [
+          3398.07,
+          3336.95,
+          3429.32
+        ],
+        "serial": [
+          2325.18,
+          2462.62,
+          2451.75
+        ],
+        "parallel": [
+          2366.63,
+          3252.54,
+          3674.36
+        ]
+      },
+      "detections": 11,
+      "work": {
+        "baseline": {
+          "scans": 432,
+          "cells": 4191669,
+          "products": 12366632448
+        },
+        "serial": {
+          "scans": 300,
+          "cells": 3021712,
+          "products": 8949954048
+        },
+        "parallel": {
+          "scans": 393,
+          "cells": 3875196,
+          "products": 11581929984
+        }
+      }
+    }
+  ]
+}
