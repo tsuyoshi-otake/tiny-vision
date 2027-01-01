@@ -1,0 +1,14 @@
+{
+  "verify": true,
+  "floor": 50,
+  "overlap": 10,
+  "minimum": 3,
+  "maximum": 0,
+  "peers": 3,
+  "legacy": 100,
+  "limit": 10,
+  "protect": 160,
+  "aspect": 50,
+  "agreement": 50,
+  "support": 5
+}

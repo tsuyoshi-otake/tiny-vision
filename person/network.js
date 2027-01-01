@@ -106,22 +106,22 @@ class GridNet {
    l.bp=off;this.a.set(l.bias,off);off+=16
   }
  }
- run(grid){
-  return this.forward(grid.m,grid.U,grid.V,0)
+ run(grid,observe){
+  return this.forward(grid.m,grid.U,grid.V,0,null,null,observe)
  }
  // The two pyramid models have identical first and second convolutions.
  // Either companion can be missing.
  // SIMD and scalar accumulation can round differently, so never mix them.
  // Optional third head shares layer three with the first head as well.
- pair(grid,other,fine){
+ pair(grid,other,fine,observe){
   if(fine&&(fine===this||fine===other||other===this||
       !!fine.wasm!==!!this.wasm||(other&&!!this.wasm!==!!other.wasm)))
-   return [this.run(grid),other?.run(grid),fine.run(grid)]
+   return [this.run(grid),other?.run(grid,observe),fine.run(grid)]
   if(!other&&!fine)return [this.run(grid)]
-  if(other&&(other===this||!!this.wasm!==!!other.wasm))return [this.run(grid),other.run(grid)]
-  return this.forward(grid.m,grid.U,grid.V,0,other,fine)
+  if(other&&(other===this||!!this.wasm!==!!other.wasm))return [this.run(grid),other.run(grid,observe)]
+  return this.forward(grid.m,grid.U,grid.V,0,other,fine,null,observe)
  }
- forward(m,W,H,first,other,fine){
+ forward(m,W,H,first,other,fine,observe,observeB){
   this.allocate(W*H*16+128)
   const a=this.a
   let src=10000,dst=src+this.capacity,second,third
@@ -147,9 +147,10 @@ class GridNet {
    let b=src;src=dst;dst=b;W=u;H=v
    // Copy only the live Float32 activations into the other workspace
    // before this grid overwrites them. Each branch keeps its own head.
-   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
+   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2,null,null,observeB)
    if(layer===2&&fine)third=fine.forward(a.subarray(src,src+W*H*16),W,H,3)
   }
+  if(observe)observe(a.subarray(src,src+16*W*H),W,H)
   const out=this.project(a,src,W,H)
   if(fine)return [out,second,third]
   return other?[out,second]:out

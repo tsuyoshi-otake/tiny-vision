@@ -1,0 +1,81 @@
+{
+  "sha256": "04da1dc538d1b4c5b3b9187acae16ca047df3c17cfa24f1cf3b6213cd6fe21dd",
+  "combined": {
+    "images": 500,
+    "people": 1992,
+    "tp": 936,
+    "fp": 312,
+    "fn": 1056,
+    "f1": 0.5777777777777777,
+    "neededAtFixedFP": 174,
+    "candidates": 3679,
+    "all": {
+      "added": 426,
+      "upperF1": 0.7430441898527005
+    },
+    "overlapOnly": {
+      "added": 335,
+      "upperF1": 0.711048951048951
+    },
+    "gated": {
+      "added": 219,
+      "upperF1": 0.6678230702515178
+    },
+    "newOnly": {
+      "added": 35,
+      "upperF1": 0.5929770992366412
+    }
+  },
+  "val8": {
+    "images": 200,
+    "people": 794,
+    "tp": 386,
+    "fp": 124,
+    "fn": 408,
+    "f1": 0.5920245398773006,
+    "neededAtFixedFP": 56,
+    "candidates": 1369,
+    "all": {
+      "added": 169,
+      "upperF1": 0.7535641547861507
+    },
+    "overlapOnly": {
+      "added": 120,
+      "upperF1": 0.7106741573033708
+    },
+    "gated": {
+      "added": 77,
+      "upperF1": 0.6705286024619841
+    },
+    "newOnly": {
+      "added": 16,
+      "upperF1": 0.6090909090909091
+    }
+  },
+  "check8": {
+    "images": 300,
+    "people": 1198,
+    "tp": 550,
+    "fp": 188,
+    "fn": 648,
+    "f1": 0.5681818181818182,
+    "neededAtFixedFP": 118,
+    "candidates": 2310,
+    "all": {
+      "added": 257,
+      "upperF1": 0.7359781121751026
+    },
+    "overlapOnly": {
+      "added": 215,
+      "upperF1": 0.7112970711297071
+    },
+    "gated": {
+      "added": 142,
+      "upperF1": 0.6660250240615977
+    },
+    "newOnly": {
+      "added": 19,
+      "upperF1": 0.5820971867007673
+    }
+  }
+}

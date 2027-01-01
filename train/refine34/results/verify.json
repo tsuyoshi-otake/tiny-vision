@@ -1,0 +1,65 @@
+{
+  "sha256": [
+    "5ac0bb9b30bc2aa0d2c240b48e699c2c668e40c6534b815b4432f6f1da4d54fd",
+    "39a74dde1f4ec7071e608df5554b0f154b05197b87b767323ee2b382ee1c3e56"
+  ],
+  "parity": true,
+  "photos": [
+    {
+      "id": 127588,
+      "base": 2,
+      "counts": [
+        2,
+        2
+      ],
+      "checks": [
+        "unchanged"
+      ]
+    },
+    {
+      "id": 290656,
+      "base": 10,
+      "counts": [
+        11,
+        11
+      ],
+      "checks": [
+        "trusted"
+      ]
+    },
+    {
+      "id": 78813,
+      "base": 14,
+      "counts": [
+        15,
+        15
+      ],
+      "checks": [
+        "learned",
+        "difference"
+      ]
+    },
+    {
+      "id": 535617,
+      "base": 0,
+      "counts": [
+        0,
+        0
+      ],
+      "checks": [
+        "empty"
+      ]
+    },
+    {
+      "id": 411226,
+      "base": 2,
+      "counts": [
+        1,
+        1
+      ],
+      "checks": [
+        "veto"
+      ]
+    }
+  ]
+}

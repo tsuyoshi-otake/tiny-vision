@@ -1,0 +1,27 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "node": "v24.24.0",
+  "sharp": "0.35.6",
+  "images": 15,
+  "warmup": 1,
+  "parity": true,
+  "sha256": {
+    "standard": "3915b88ed87e28093f95022779e46cf244aca43ceb36b6e164ee1e8155554410",
+    "direct32": "4241741fd75aa4c6e6a581a37c6bc6c2e9167e52b7d1be40e969542308d5a63d"
+  },
+  "manifestSHA256": "3d47870b4bcdf8257e0539795e8c904d804e6e0a34ba3a303cebb06a674e5d17",
+  "packedBytes": 5000,
+  "milliseconds": {
+    "standard": {
+      "mean": 230.4404850666667,
+      "median": 242.61219100000017
+    },
+    "direct32": {
+      "mean": 332.02920300000005,
+      "median": 349.8856940000005
+    }
+  },
+  "medianRatioToStandard": {
+    "direct32": 1.44216039827941
+  }
+}

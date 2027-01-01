@@ -60,7 +60,9 @@ function layout(model){
  // A single rANS stream spans all fields. Record the physical read ranges
  // during decoding, so the table follows the exact binary being published.
  let count=0,total=0
- const expanded=expand25(model,(i,start,size)=>{
+ const mixed=model.length===5000
+ const stream=mixed?model.subarray(0,4805):model
+ const expanded=expand25(stream,(i,start,size)=>{
   assert.equal(i,count++)
   assert.equal(start,total)
   assert.ok(rows[i]&&size>0)
@@ -69,24 +71,40 @@ function layout(model){
   total+=size
  })
  assert.equal(count,rows.length)
+ if(mixed){
+  assert.equal(model.toString('ascii',4805,4809),'T27M')
+  assert.equal(require('node:zlib').crc32(model.subarray(0,4996)),model.readUInt32LE(4996))
+  function append(size,label,description,kind='weights'){
+   rows.push({label,description,kind,start:total,size})
+   totals[kind]+=size
+   total+=size
+  }
+  append(4,'併用版の形式識別子','T27M','header')
+  append(30,'Bの追加出力層','4ビット係数40個と倍率・バイアス10 B')
+  append(30,'写真の候補生成と採否の条件','出力の基準比と候補数、画像変換4種、検出結果の照合と追加の条件','settings')
+  append(127,'写真の候補の採点','8ビット係数115個、倍率8個、切片4 B')
+  append(4,'併用版の検査値','先頭4,996 BのCRC-32','header')
+ }
  assert.equal(total,model.length)
  assert.ok(total<=cap)
  return {rows,totals,total,expandedSize:expanded.length}
 }
 function describe(model){
  const {rows,totals,total,expandedSize}=layout(model)
- const groups=[['weights','重み・係数'],['settings','判定設定'],['header','圧縮ヘッダー'],['reserved','予約領域']]
+ const mixed=total===5000
+ const groups=[['weights','重み・係数'],['settings','判定設定'],['header',mixed?'ヘッダー・識別子・検査値':'圧縮ヘッダー'],['reserved','予約領域']]
  const summary=groups.map(([k,label])=>label+' '+fmt(totals[k])+' B').join(' ＋ ')
  const notes=[
-  '位置0〜3は初期状態、4〜7はCRC-32、8〜'+(total-1)+'は適応型rANSの符号列です。展開後の'+fmt(expandedSize)+' B全体をCRC-32で検査します。設定を変える場合は展開した値を変更して再圧縮します。',
+  '位置0〜3は初期状態、4〜7はCRC-32、8〜'+(mixed?4804:total-1)+'は適応型rANSの符号列です。展開後の'+fmt(expandedSize)+' B全体をCRC-32で検査します。設定を変える場合は展開した値を変更して再圧縮します。',
   '写真と一時停止中の映像で追加検出を有効にし、枠の再確認を「標準」にすると、基本枠との重なり（IoU）が0.36以上0.55未満の候補を調べます。再確認後も基本枠とIoUが0.90以上の枠が残り、隣の人と判断できた場合に、元の枠を残して枠を追加します。',
   '畳み込みの係数は左右反転で復元できる部分を省きます。表の3ビット換算は係数をそのまま並べた場合の容量です。展開後のデータでは畳み込みの係数に専用の圧縮形式を使っています。',
   '追加検出Aは小さな人物を含めて複数の縮尺で探します。Bは座位や画面端などの学習例を増やした検出器です。Aは基本の第1〜3層、Bは第1〜2層を共有します。保存する差分の基準は、Aでは基本の重み、BではAの重みです。',
   '復号済みの係数から次の値を予測し、差分を可逆圧縮します。再判定用の8ビット係数では、差分を符号込みで表し、上位4ビットの出現頻度を逐次更新します。下位4ビットと32ビット浮動小数点の倍率・バイアスは元の精度を保ちます。',
   '追跡に必要な追加の重みは0 Bです。JavaScript、WebAssembly、画像・動画、作業メモリは配布バイナリの外にあります。推論を速くするために起動時に作る数値表は実行環境ごとに10,280 Bを使います。'
  ]
+ if(mixed)notes.unshift('先頭4,805 Bが動画と従来の写真用のモデルです。末尾195 Bは写真の再判定に使います。反転設定4個の上位7ビットずつに、候補を追加するための条件も格納しています。')
  const range=r=>r.start+(r.size>1?'〜'+(r.start+r.size-1):'')
- const position='位置は配布ファイルの先頭を0とし、両端を含みます。圧縮後の容量は各項目の復号時に読み込むバイト数です。全項目をまとめて圧縮するため、個別の区間だけでは復元できません。'
+ const position='位置は配布ファイルの先頭を0とし、両端を含みます。圧縮後の容量は各項目の復号時に読み込むバイト数です。'+(mixed?'先頭4,805 Bは一括で復号します。':'全項目をまとめて圧縮するため、個別の区間だけでは復元できません。')
  const heading='重みと判定設定の内訳'
  const values=[...groups.map(([k,label])=>[label,totals[k]]),['空き',cap-total]]
  const html='<details id="model-size"><summary>'+heading+' <span>'+fmt(total)+' / 5,000 B</span></summary>'+
@@ -98,7 +116,7 @@ function describe(model){
   '</tbody><tfoot><tr><th scope="row">合計</th><td>'+fmt(total)+' B</td><td>上限5,000 B</td></tr></tfoot></table>'+
   notes.map(s=>'<p>'+s+'</p>').join('')+'<p>COCOやPenn-Fudanなどで学習した非商用の研究用モデルです。</p></details>'
  const md=['<!-- model-bytes -->','## '+heading,'',
-  '[重みファイル](release/vision-5k-v25.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
+  '[重みファイル](release/vision-5k-'+(mixed?'v26':'v25')+'.bin)の合計は **'+fmt(total)+' / 5,000 B** です。残りは **'+fmt(cap-total)+' B** です。','',
   summary+' ＝ **'+fmt(total)+' B**','',
   position,'',
   '| 位置 | 用途 | 圧縮後 | 保存する内容 |','|---:|---|---:|---|',
@@ -108,7 +126,7 @@ function describe(model){
 }
 module.exports={layout,describe}
 if(require.main===module){
- const {md}=describe(fs.readFileSync('release/vision-5k-v25.bin'))
+ const {md}=describe(fs.readFileSync('release/vision-5k-v26.bin'))
  const file='README.md',src=fs.readFileSync(file,'utf8')
  const re=/<!-- model-bytes -->[\s\S]*?<!-- \/model-bytes -->/
  assert.ok(re.test(src),'missing byte table markers')

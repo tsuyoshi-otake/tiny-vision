@@ -1,0 +1,153 @@
+{
+  "sha256": "39a74dde1f4ec7071e608df5554b0f154b05197b87b767323ee2b382ee1c3e56",
+  "beforeLearned": {
+    "images": 617,
+    "people": 1819,
+    "tp": 983,
+    "fp": 358,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 72,
+    "bgWithFP": 50,
+    "small": 563,
+    "smallTP": 170,
+    "wide": 351,
+    "wideTP": 65,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 160,
+    "largeWide": 181,
+    "largeWideTP": 55,
+    "largeOther": 1075,
+    "largeOtherTP": 758,
+    "fn": 836,
+    "precision": 0.7330350484712901,
+    "recall": 0.5404068169323805,
+    "f1": 0.6221518987341772,
+    "smallRecall": 0.3019538188277087,
+    "wideRecall": 0.18518518518518517,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4071246819338422,
+    "largeWideRecall": 0.30386740331491713,
+    "largeOtherRecall": 0.7051162790697675
+  },
+  "shared": 263,
+  "priorHits": 5,
+  "eligible": 234,
+  "aboveFloor": 1,
+  "sweep": [
+    {
+      "floor": 52,
+      "tp": 984,
+      "fp": 359,
+      "f1": 0.6223908918406073,
+      "addedTP": 1,
+      "addedFP": 1,
+      "addedBoth": 1,
+      "failedMatches": {
+        "duplicate": 0,
+        "near": 1,
+        "weak": 0,
+        "empty": 0
+      },
+      "ignored": 0
+    },
+    {
+      "floor": 40,
+      "tp": 985,
+      "fp": 374,
+      "f1": 0.6198867212083071,
+      "addedTP": 2,
+      "addedFP": 16,
+      "addedBoth": 2,
+      "failedMatches": {
+        "duplicate": 0,
+        "near": 6,
+        "weak": 7,
+        "empty": 3
+      },
+      "ignored": 0
+    },
+    {
+      "floor": 30,
+      "tp": 989,
+      "fp": 396,
+      "f1": 0.6173533083645443,
+      "addedTP": 6,
+      "addedFP": 38,
+      "addedBoth": 6,
+      "failedMatches": {
+        "duplicate": 0,
+        "near": 13,
+        "weak": 21,
+        "empty": 4
+      },
+      "ignored": 0
+    },
+    {
+      "floor": 20,
+      "tp": 1001,
+      "fp": 484,
+      "f1": 0.6059322033898306,
+      "addedTP": 18,
+      "addedFP": 126,
+      "addedBoth": 18,
+      "failedMatches": {
+        "duplicate": 0,
+        "near": 33,
+        "weak": 73,
+        "empty": 20
+      },
+      "ignored": 0
+    },
+    {
+      "floor": 10,
+      "tp": 1050,
+      "fp": 727,
+      "f1": 0.5839822024471635,
+      "addedTP": 67,
+      "addedFP": 369,
+      "addedBoth": 58,
+      "failedMatches": {
+        "duplicate": 0,
+        "near": 84,
+        "weak": 221,
+        "empty": 64
+      },
+      "ignored": 1
+    },
+    {
+      "floor": 5,
+      "tp": 1124,
+      "fp": 1220,
+      "f1": 0.5399951957722796,
+      "addedTP": 141,
+      "addedFP": 862,
+      "addedBoth": 119,
+      "failedMatches": {
+        "duplicate": 6,
+        "near": 129,
+        "weak": 560,
+        "empty": 167
+      },
+      "ignored": 4
+    },
+    {
+      "floor": 1,
+      "tp": 1246,
+      "fp": 4461,
+      "f1": 0.3311187882009035,
+      "addedTP": 263,
+      "addedFP": 4103,
+      "addedBoth": 217,
+      "failedMatches": {
+        "duplicate": 12,
+        "near": 400,
+        "weak": 2765,
+        "empty": 926
+      },
+      "ignored": 21
+    }
+  ]
+}

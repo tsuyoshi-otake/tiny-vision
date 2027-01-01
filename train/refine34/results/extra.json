@@ -1,0 +1,666 @@
+{
+  "settings": {
+    "split": "extra",
+    "models": {
+      "single": {
+        "sha256": "5ac0bb9b30bc2aa0d2c240b48e699c2c668e40c6534b815b4432f6f1da4d54fd",
+        "bytes": 5000
+      },
+      "refine": {
+        "sha256": "39a74dde1f4ec7071e608df5554b0f154b05197b87b767323ee2b382ee1c3e56",
+        "bytes": 5000
+      }
+    },
+    "manifestSHA256": "d3219b0af7a1ddfb5cde0e7498b625596dcd045ab778140d11f36983c7d8f896",
+    "release": "3915b88ed87e28093f95022779e46cf244aca43ceb36b6e164ee1e8155554410",
+    "iou": 0.5,
+    "jobs": 8,
+    "decoder": "sharp 0.35.6",
+    "node": "v24.24.0"
+  },
+  "single": {
+    "baseline": {
+      "images": 370,
+      "people": 924,
+      "tp": 443,
+      "fp": 271,
+      "ignored": 3,
+      "backgrounds": 100,
+      "bgFP": 50,
+      "bgWithFP": 38,
+      "small": 302,
+      "smallTP": 82,
+      "wide": 203,
+      "wideTP": 41,
+      "smallWide": 106,
+      "smallWideTP": 9,
+      "smallOther": 196,
+      "smallOtherTP": 73,
+      "largeWide": 97,
+      "largeWideTP": 32,
+      "largeOther": 525,
+      "largeOtherTP": 329,
+      "fn": 481,
+      "precision": 0.6204481792717087,
+      "recall": 0.47943722943722944,
+      "f1": 0.5409035409035409,
+      "smallRecall": 0.271523178807947,
+      "wideRecall": 0.2019704433497537,
+      "smallWideRecall": 0.08490566037735849,
+      "smallOtherRecall": 0.37244897959183676,
+      "largeWideRecall": 0.32989690721649484,
+      "largeOtherRecall": 0.6266666666666667
+    },
+    "candidate": {
+      "images": 370,
+      "people": 924,
+      "tp": 446,
+      "fp": 266,
+      "ignored": 3,
+      "backgrounds": 100,
+      "bgFP": 43,
+      "bgWithFP": 33,
+      "small": 302,
+      "smallTP": 84,
+      "wide": 203,
+      "wideTP": 44,
+      "smallWide": 106,
+      "smallWideTP": 11,
+      "smallOther": 196,
+      "smallOtherTP": 73,
+      "largeWide": 97,
+      "largeWideTP": 33,
+      "largeOther": 525,
+      "largeOtherTP": 329,
+      "fn": 478,
+      "precision": 0.6264044943820225,
+      "recall": 0.48268398268398266,
+      "f1": 0.5452322738386308,
+      "smallRecall": 0.2781456953642384,
+      "wideRecall": 0.21674876847290642,
+      "smallWideRecall": 0.10377358490566038,
+      "smallOtherRecall": 0.37244897959183676,
+      "largeWideRecall": 0.3402061855670103,
+      "largeOtherRecall": 0.6266666666666667
+    },
+    "deltaF1Points": 0.43287329350899517,
+    "seed": 2601,
+    "draws": 10000,
+    "paired95Points": [
+      0.05588717573641322,
+      0.8477449400948078
+    ],
+    "perPhoto": {
+      "f1Gains": 6,
+      "f1Losses": 4,
+      "f1Ties": 360,
+      "tpUp": 3,
+      "tpDown": 0,
+      "fpUp": 4,
+      "fpDown": 10
+    },
+    "control": {
+      "images": 370,
+      "people": 924,
+      "tp": 445,
+      "fp": 266,
+      "ignored": 3,
+      "backgrounds": 100,
+      "bgFP": 43,
+      "bgWithFP": 33,
+      "small": 302,
+      "smallTP": 84,
+      "wide": 203,
+      "wideTP": 44,
+      "smallWide": 106,
+      "smallWideTP": 11,
+      "smallOther": 196,
+      "smallOtherTP": 73,
+      "largeWide": 97,
+      "largeWideTP": 33,
+      "largeOther": 525,
+      "largeOtherTP": 328,
+      "fn": 479,
+      "precision": 0.6258790436005626,
+      "recall": 0.4816017316017316,
+      "f1": 0.5443425076452599,
+      "smallRecall": 0.2781456953642384,
+      "wideRecall": 0.21674876847290642,
+      "smallWideRecall": 0.10377358490566038,
+      "smallOtherRecall": 0.37244897959183676,
+      "largeWideRecall": 0.3402061855670103,
+      "largeOtherRecall": 0.6247619047619047
+    },
+    "controlVsBase": {
+      "deltaF1Points": 0.3438966741719063,
+      "paired95Points": [
+        -0.09375851034179039,
+        0.79155672823219
+      ]
+    },
+    "candidateVsControl": {
+      "deltaF1Points": 0.08897661933708889,
+      "paired95Points": [
+        0,
+        0.28715152318758985
+      ],
+      "boxChangedImages": 2,
+      "tpOrFpChangedImages": 1
+    },
+    "gtIdentity": {
+      "candidateVsRelease": {
+        "kept": 443,
+        "new": 3,
+        "lost": 0
+      },
+      "candidateVsControl": {
+        "kept": 445,
+        "new": 1,
+        "lost": 0
+      },
+      "controlVsRelease": {
+        "kept": 442,
+        "new": 3,
+        "lost": 1
+      }
+    },
+    "ablations": {
+      "prior": {
+        "baseline": {
+          "images": 370,
+          "people": 924,
+          "tp": 443,
+          "fp": 261,
+          "ignored": 3,
+          "backgrounds": 100,
+          "bgFP": 43,
+          "bgWithFP": 33,
+          "small": 302,
+          "smallTP": 82,
+          "wide": 203,
+          "wideTP": 41,
+          "smallWide": 106,
+          "smallWideTP": 9,
+          "smallOther": 196,
+          "smallOtherTP": 73,
+          "largeWide": 97,
+          "largeWideTP": 32,
+          "largeOther": 525,
+          "largeOtherTP": 329,
+          "fn": 481,
+          "precision": 0.6292613636363636,
+          "recall": 0.47943722943722944,
+          "f1": 0.5442260442260443,
+          "smallRecall": 0.271523178807947,
+          "wideRecall": 0.2019704433497537,
+          "smallWideRecall": 0.08490566037735849,
+          "smallOtherRecall": 0.37244897959183676,
+          "largeWideRecall": 0.32989690721649484,
+          "largeOtherRecall": 0.6266666666666667
+        },
+        "deltaF1Points": 0.10062296125865622,
+        "paired95Points": [
+          -0.22927689594356426,
+          0.46626919656203025
+        ],
+        "changedImages": 7
+      },
+      "beforeLearned": {
+        "baseline": {
+          "images": 370,
+          "people": 924,
+          "tp": 446,
+          "fp": 265,
+          "ignored": 3,
+          "backgrounds": 100,
+          "bgFP": 43,
+          "bgWithFP": 33,
+          "small": 302,
+          "smallTP": 84,
+          "wide": 203,
+          "wideTP": 44,
+          "smallWide": 106,
+          "smallWideTP": 11,
+          "smallOther": 196,
+          "smallOtherTP": 73,
+          "largeWide": 97,
+          "largeWideTP": 33,
+          "largeOther": 525,
+          "largeOtherTP": 329,
+          "fn": 478,
+          "precision": 0.6272855133614628,
+          "recall": 0.48268398268398266,
+          "f1": 0.545565749235474,
+          "smallRecall": 0.2781456953642384,
+          "wideRecall": 0.21674876847290642,
+          "smallWideRecall": 0.10377358490566038,
+          "smallOtherRecall": 0.37244897959183676,
+          "largeWideRecall": 0.3402061855670103,
+          "largeOtherRecall": 0.6266666666666667
+        },
+        "deltaF1Points": -0.03334753968431414,
+        "paired95Points": [
+          -0.11037327662514196,
+          0
+        ],
+        "changedImages": 1
+      },
+      "noProbe": {
+        "baseline": {
+          "images": 370,
+          "people": 924,
+          "tp": 450,
+          "fp": 277,
+          "ignored": 3,
+          "backgrounds": 100,
+          "bgFP": 48,
+          "bgWithFP": 36,
+          "small": 302,
+          "smallTP": 85,
+          "wide": 203,
+          "wideTP": 45,
+          "smallWide": 106,
+          "smallWideTP": 12,
+          "smallOther": 196,
+          "smallOtherTP": 73,
+          "largeWide": 97,
+          "largeWideTP": 33,
+          "largeOther": 525,
+          "largeOtherTP": 332,
+          "fn": 474,
+          "precision": 0.6189821182943603,
+          "recall": 0.487012987012987,
+          "f1": 0.5451241671714112,
+          "smallRecall": 0.2814569536423841,
+          "wideRecall": 0.22167487684729065,
+          "smallWideRecall": 0.11320754716981132,
+          "smallOtherRecall": 0.37244897959183676,
+          "largeWideRecall": 0.3402061855670103,
+          "largeOtherRecall": 0.6323809523809524
+        },
+        "deltaF1Points": 0.01081066672196096,
+        "paired95Points": [
+          -0.4344508741756181,
+          0.4058176954904513
+        ],
+        "changedImages": 17
+      }
+    },
+    "ranker": {
+      "boxes": 8,
+      "tp": 3,
+      "fp": 5,
+      "ignored": 0,
+      "byCoverage": {
+        "both": 3,
+        "onlyNew": 0,
+        "onlyLegacy": 0,
+        "neither": 0
+      }
+    },
+    "learned": {
+      "boxes": 1,
+      "tp": 0,
+      "fp": 1,
+      "ignored": 0,
+      "byCoverage": {
+        "both": 0,
+        "onlyNew": 0,
+        "onlyLegacy": 0,
+        "neither": 0
+      }
+    },
+    "coverage": {
+      "both": {
+        "missed": 168,
+        "matchedPrior": 0,
+        "matchedByRanker": 3,
+        "matchedFinal": 3
+      },
+      "onlyNew": {
+        "missed": 33,
+        "matchedPrior": 0,
+        "matchedByRanker": 0,
+        "matchedFinal": 0
+      },
+      "onlyLegacy": {
+        "missed": 28,
+        "matchedPrior": 0,
+        "matchedByRanker": 0,
+        "matchedFinal": 0
+      },
+      "neither": {
+        "missed": 252,
+        "matchedPrior": 0,
+        "matchedByRanker": 0,
+        "matchedFinal": 0
+      }
+    }
+  },
+  "refine": {
+    "baseline": {
+      "images": 370,
+      "people": 924,
+      "tp": 443,
+      "fp": 271,
+      "ignored": 3,
+      "backgrounds": 100,
+      "bgFP": 50,
+      "bgWithFP": 38,
+      "small": 302,
+      "smallTP": 82,
+      "wide": 203,
+      "wideTP": 41,
+      "smallWide": 106,
+      "smallWideTP": 9,
+      "smallOther": 196,
+      "smallOtherTP": 73,
+      "largeWide": 97,
+      "largeWideTP": 32,
+      "largeOther": 525,
+      "largeOtherTP": 329,
+      "fn": 481,
+      "precision": 0.6204481792717087,
+      "recall": 0.47943722943722944,
+      "f1": 0.5409035409035409,
+      "smallRecall": 0.271523178807947,
+      "wideRecall": 0.2019704433497537,
+      "smallWideRecall": 0.08490566037735849,
+      "smallOtherRecall": 0.37244897959183676,
+      "largeWideRecall": 0.32989690721649484,
+      "largeOtherRecall": 0.6266666666666667
+    },
+    "candidate": {
+      "images": 370,
+      "people": 924,
+      "tp": 446,
+      "fp": 264,
+      "ignored": 3,
+      "backgrounds": 100,
+      "bgFP": 43,
+      "bgWithFP": 33,
+      "small": 302,
+      "smallTP": 84,
+      "wide": 203,
+      "wideTP": 44,
+      "smallWide": 106,
+      "smallWideTP": 11,
+      "smallOther": 196,
+      "smallOtherTP": 73,
+      "largeWide": 97,
+      "largeWideTP": 33,
+      "largeOther": 525,
+      "largeOtherTP": 329,
+      "fn": 478,
+      "precision": 0.6281690140845071,
+      "recall": 0.48268398268398266,
+      "f1": 0.5458996328029376,
+      "smallRecall": 0.2781456953642384,
+      "wideRecall": 0.21674876847290642,
+      "smallWideRecall": 0.10377358490566038,
+      "smallOtherRecall": 0.37244897959183676,
+      "largeWideRecall": 0.3402061855670103,
+      "largeOtherRecall": 0.6266666666666667
+    },
+    "deltaF1Points": 0.49960918993967596,
+    "seed": 2601,
+    "draws": 10000,
+    "paired95Points": [
+      0.14053713122231803,
+      0.9018353444037008
+    ],
+    "perPhoto": {
+      "f1Gains": 7,
+      "f1Losses": 4,
+      "f1Ties": 359,
+      "tpUp": 3,
+      "tpDown": 0,
+      "fpUp": 4,
+      "fpDown": 11
+    },
+    "control": {
+      "images": 370,
+      "people": 924,
+      "tp": 446,
+      "fp": 266,
+      "ignored": 3,
+      "backgrounds": 100,
+      "bgFP": 43,
+      "bgWithFP": 33,
+      "small": 302,
+      "smallTP": 84,
+      "wide": 203,
+      "wideTP": 44,
+      "smallWide": 106,
+      "smallWideTP": 11,
+      "smallOther": 196,
+      "smallOtherTP": 73,
+      "largeWide": 97,
+      "largeWideTP": 33,
+      "largeOther": 525,
+      "largeOtherTP": 329,
+      "fn": 478,
+      "precision": 0.6264044943820225,
+      "recall": 0.48268398268398266,
+      "f1": 0.5452322738386308,
+      "smallRecall": 0.2781456953642384,
+      "wideRecall": 0.21674876847290642,
+      "smallWideRecall": 0.10377358490566038,
+      "smallOtherRecall": 0.37244897959183676,
+      "largeWideRecall": 0.3402061855670103,
+      "largeOtherRecall": 0.6266666666666667
+    },
+    "controlVsBase": {
+      "deltaF1Points": 0.43287329350899517,
+      "paired95Points": [
+        -0.01332679650243307,
+        0.8997013216962002
+      ]
+    },
+    "candidateVsControl": {
+      "deltaF1Points": 0.06673589643068079,
+      "paired95Points": [
+        -0.1876642329518674,
+        0.3312911809851937
+      ],
+      "boxChangedImages": 4,
+      "tpOrFpChangedImages": 4
+    },
+    "gtIdentity": {
+      "candidateVsRelease": {
+        "kept": 443,
+        "new": 3,
+        "lost": 0
+      },
+      "candidateVsControl": {
+        "kept": 445,
+        "new": 1,
+        "lost": 1
+      },
+      "controlVsRelease": {
+        "kept": 442,
+        "new": 4,
+        "lost": 1
+      }
+    },
+    "ablations": {
+      "prior": {
+        "baseline": {
+          "images": 370,
+          "people": 924,
+          "tp": 443,
+          "fp": 260,
+          "ignored": 3,
+          "backgrounds": 100,
+          "bgFP": 43,
+          "bgWithFP": 33,
+          "small": 302,
+          "smallTP": 82,
+          "wide": 203,
+          "wideTP": 41,
+          "smallWide": 106,
+          "smallWideTP": 9,
+          "smallOther": 196,
+          "smallOtherTP": 73,
+          "largeWide": 97,
+          "largeWideTP": 32,
+          "largeOther": 525,
+          "largeOtherTP": 329,
+          "fn": 481,
+          "precision": 0.6301564722617354,
+          "recall": 0.47943722943722944,
+          "f1": 0.544560540872772,
+          "smallRecall": 0.271523178807947,
+          "wideRecall": 0.2019704433497537,
+          "smallWideRecall": 0.08490566037735849,
+          "smallOtherRecall": 0.37244897959183676,
+          "largeWideRecall": 0.32989690721649484,
+          "largeOtherRecall": 0.6266666666666667
+        },
+        "deltaF1Points": 0.13390919301656812,
+        "paired95Points": [
+          -0.15960979041607093,
+          0.48098249799343185
+        ],
+        "changedImages": 7
+      },
+      "beforeLearned": {
+        "baseline": {
+          "images": 370,
+          "people": 924,
+          "tp": 446,
+          "fp": 264,
+          "ignored": 3,
+          "backgrounds": 100,
+          "bgFP": 43,
+          "bgWithFP": 33,
+          "small": 302,
+          "smallTP": 84,
+          "wide": 203,
+          "wideTP": 44,
+          "smallWide": 106,
+          "smallWideTP": 11,
+          "smallOther": 196,
+          "smallOtherTP": 73,
+          "largeWide": 97,
+          "largeWideTP": 33,
+          "largeOther": 525,
+          "largeOtherTP": 329,
+          "fn": 478,
+          "precision": 0.6281690140845071,
+          "recall": 0.48268398268398266,
+          "f1": 0.5458996328029376,
+          "smallRecall": 0.2781456953642384,
+          "wideRecall": 0.21674876847290642,
+          "smallWideRecall": 0.10377358490566038,
+          "smallOtherRecall": 0.37244897959183676,
+          "largeWideRecall": 0.3402061855670103,
+          "largeOtherRecall": 0.6266666666666667
+        },
+        "deltaF1Points": 0,
+        "paired95Points": [
+          0,
+          0
+        ],
+        "changedImages": 0
+      },
+      "noProbe": {
+        "baseline": {
+          "images": 370,
+          "people": 924,
+          "tp": 452,
+          "fp": 279,
+          "ignored": 3,
+          "backgrounds": 100,
+          "bgFP": 48,
+          "bgWithFP": 36,
+          "small": 302,
+          "smallTP": 85,
+          "wide": 203,
+          "wideTP": 45,
+          "smallWide": 106,
+          "smallWideTP": 12,
+          "smallOther": 196,
+          "smallOtherTP": 73,
+          "largeWide": 97,
+          "largeWideTP": 33,
+          "largeOther": 525,
+          "largeOtherTP": 334,
+          "fn": 472,
+          "precision": 0.6183310533515732,
+          "recall": 0.48917748917748916,
+          "f1": 0.5462235649546828,
+          "smallRecall": 0.2814569536423841,
+          "wideRecall": 0.22167487684729065,
+          "smallWideRecall": 0.11320754716981132,
+          "smallOtherRecall": 0.37244897959183676,
+          "largeWideRecall": 0.3402061855670103,
+          "largeOtherRecall": 0.6361904761904762
+        },
+        "deltaF1Points": -0.032393215174519874,
+        "paired95Points": [
+          -0.5963610192037616,
+          0.4507110389937563
+        ],
+        "changedImages": 19
+      }
+    },
+    "ranker": {
+      "boxes": 7,
+      "tp": 3,
+      "fp": 4,
+      "ignored": 0,
+      "byCoverage": {
+        "both": 3,
+        "onlyNew": 0,
+        "onlyLegacy": 0,
+        "neither": 0
+      }
+    },
+    "learned": {
+      "boxes": 0,
+      "tp": 0,
+      "fp": 0,
+      "ignored": 0,
+      "byCoverage": {
+        "both": 0,
+        "onlyNew": 0,
+        "onlyLegacy": 0,
+        "neither": 0
+      }
+    },
+    "coverage": {
+      "both": {
+        "missed": 168,
+        "matchedPrior": 0,
+        "matchedByRanker": 3,
+        "matchedFinal": 3
+      },
+      "onlyNew": {
+        "missed": 33,
+        "matchedPrior": 0,
+        "matchedByRanker": 0,
+        "matchedFinal": 0
+      },
+      "onlyLegacy": {
+        "missed": 28,
+        "matchedPrior": 0,
+        "matchedByRanker": 0,
+        "matchedFinal": 0
+      },
+      "neither": {
+        "missed": 252,
+        "matchedPrior": 0,
+        "matchedByRanker": 0,
+        "matchedFinal": 0
+      }
+    }
+  },
+  "refineVsSingle": {
+    "deltaF1Points": 0.06673589643068079,
+    "paired95Points": [
+      0,
+      0.1706462378244955
+    ]
+  }
+}

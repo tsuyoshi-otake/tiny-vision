@@ -199,13 +199,19 @@ class Kernels{
   return a
  }
  // Strongest cells of one level for each network, in the format of strongest().
- scan(r,{s,ox,oy,size:[U,V]},networks){
+ scan(r,{s,ox,oy,size:[U,V]},networks,observe){
   const {code}=this,mark=this.top
   if(!r.summed)code.integral(r.pixels,r.w,r.h,r.integral)
   r.summed=true
   const work=this.alloc(4*code.scan_size(r.w,U,V))
   const nets=networks.map(net=>net?this.networks.get(net):0)
   const counts=code.scan(r.pixels,r.integral,r.w,r.h,U,V,s,ox,oy,...nets,work,this.records)
+  // B runs last and its fifth layer is still in the second scratch plane.
+  // Consume it before freeing work. Never retain views of WASM memory.
+  if(observe){
+   const W=U-8,H=V-14
+   observe(this.floats(work+4*(16*U*V+16),16*W*H),W,H,s)
+  }
   this.top=mark
   return nets.map((net,i)=>net?this.floats(this.records+4*i*TOP*RECORD,(counts>>8*i&255)*RECORD).slice():null)
  }
@@ -327,22 +333,22 @@ class GridNet {
    l.bp=off;this.a.set(l.bias,off);off+=16
   }
  }
- run(grid){
-  return this.forward(grid.m,grid.U,grid.V,0)
+ run(grid,observe){
+  return this.forward(grid.m,grid.U,grid.V,0,null,null,observe)
  }
  // The two pyramid models have identical first and second convolutions.
  // Either companion can be missing.
  // SIMD and scalar accumulation can round differently, so never mix them.
  // Optional third head shares layer three with the first head as well.
- pair(grid,other,fine){
+ pair(grid,other,fine,observe){
   if(fine&&(fine===this||fine===other||other===this||
       !!fine.wasm!==!!this.wasm||(other&&!!this.wasm!==!!other.wasm)))
-   return [this.run(grid),other?.run(grid),fine.run(grid)]
+   return [this.run(grid),other?.run(grid,observe),fine.run(grid)]
   if(!other&&!fine)return [this.run(grid)]
-  if(other&&(other===this||!!this.wasm!==!!other.wasm))return [this.run(grid),other.run(grid)]
-  return this.forward(grid.m,grid.U,grid.V,0,other,fine)
+  if(other&&(other===this||!!this.wasm!==!!other.wasm))return [this.run(grid),other.run(grid,observe)]
+  return this.forward(grid.m,grid.U,grid.V,0,other,fine,null,observe)
  }
- forward(m,W,H,first,other,fine){
+ forward(m,W,H,first,other,fine,observe,observeB){
   this.allocate(W*H*16+128)
   const a=this.a
   let src=10000,dst=src+this.capacity,second,third
@@ -368,9 +374,10 @@ class GridNet {
    let b=src;src=dst;dst=b;W=u;H=v
    // Copy only the live Float32 activations into the other workspace
    // before this grid overwrites them. Each branch keeps its own head.
-   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2)
+   if(layer===1&&other)second=other.forward(a.subarray(src,src+W*H*16),W,H,2,null,null,observeB)
    if(layer===2&&fine)third=fine.forward(a.subarray(src,src+W*H*16),W,H,3)
   }
+  if(observe)observe(a.subarray(src,src+16*W*H),W,H)
   const out=this.project(a,src,W,H)
   if(fine)return [out,second,third]
   return other?[out,second]:out
@@ -1496,11 +1503,11 @@ function* sampleLevels(levels,{p,w,h,f},gpu=false){
 }
 // Strongest cells per network. The second network shares two layers with the
 // first. The third shares three and only runs on levels marked extra.
-function* scanLevels(levels,image,first,second,third){
+function* scanLevels(levels,image,first,second,third,observeB){
  const raster=rasterOf(image.p),others=level=>[second,level.extra?third:null]
- if(raster)for(const level of levels)yield [level,raster.kernels.scan(raster,level,[first,...others(level)])]
+ if(raster)for(const level of levels)yield [level,raster.kernels.scan(raster,level,[first,...others(level)],observeB)]
  else for(const {g,...level} of sampleLevels(levels,image))
-  yield [level,first.pair(g,...others(level)).map(z=>z&&strongest(z))]
+  yield [level,first.pair(g,...others(level),observeB&&((a,W,H)=>observeB(a,W,H,level.s))).map(z=>z&&strongest(z))]
 }
 function cpuView(net,view){
  const raw=[]
@@ -1898,9 +1905,9 @@ function* photoLevels(cfg,w,h,useFine){
 }
 
 // Keep the standalone scan signature used by training scripts.
-function scanPyramid(grids,p,w,h,cfg,fine){
+function scanPyramid(grids,p,w,h,cfg,fine,observeB){
  const raw=[[],[],[]],widths=[cfg[17],cfg[15],cfg[17]]
- for(const [{s,ox,oy,size},found] of scanLevels(photoLevels(cfg,w,h,!!fine),{p,w,h},...grids,fine))
+ for(const [{s,ox,oy,size},found] of scanLevels(photoLevels(cfg,w,h,!!fine),{p,w,h},...grids,fine,observeB))
   for(const [i,z] of found.entries())if(z)raw[i].push(...hypotheses(z,size[0],s,ox,oy,widths[i]/100))
  return raw
 }
@@ -2454,3 +2461,281 @@ class VideoGPU{
   }finally{this.busy=false}
  }
 }
+// Photo-only T27M. Keep the experimental implementation in train/tail27
+// independent for parity tests. No filesystem, dynamic code or training state.
+const photoMix=(()=>{
+const DIM=115
+function decode(b){
+ const data=new DataView(b.buffer,b.byteOffset,b.byteLength)
+ if(data.getUint32(4805)!==0x5432374d||checksum25(b.subarray(0,4996))!==data.getUint32(4996,true))
+  throw Error('Invalid T27M weights or checksum')
+ const head=readHead(b.subarray(4809,4839))
+ const [ratio,limit,cap]=b.subarray(4839,4842)
+ const table=Array.from(b.subarray(4842,4862))
+ // Each flip flag uses one bit. The remaining bits store the recovery rule.
+ const [peers,margin,overlap,nms]=[4,9,14,19].map(i=>{
+  const n=table[i]>>1
+  table[i]&=1
+  return n
+ })
+ const [threshold,suppress,vote,minimum,protect,align,mask]=b.subarray(4862,4869)
+ const weights=Array.from({length:DIM},(_,j)=>data.getInt8(4869+j)*2**((b[4984+Math.floor(j/15)]-128)/12))
+ const bias=data.getFloat32(4992,true)
+ const validPercent=x=>x>0&&x<=100
+ if(!peers||![overlap,nms,suppress,vote,align,threshold].every(validPercent)||
+    ![37,74].includes(ratio)||!limit||limit>60||!cap||cap>64||!minimum||
+    !(mask&1)||mask>=128||!Number.isFinite(bias))throw Error('Invalid T27M settings')
+ for(let i=0;i<table.length;i+=5)
+  if(!table[i]||!table[i+1]||table[i+2]>50||table[i+3]<24||table[i+3]>64)
+   throw Error('Invalid T27M transform')
+ return {head,ratio:ratio/100,limit,cap,table,threshold,vote,minimum,protect,align,mask,
+         weights,bias,nms:suppress,recovery:{peers,margin,overlap,nms}}
+}
+
+function readHead(bytes){
+ const head=new Float32Array(40),bias=new Float32Array(5)
+ for(let j=0;j<5;j++){
+  const scale=2**((bytes[20+j]-128)/16)
+  bias[j]=(bytes[25+j]<<24>>24)/(j?48:16)
+  for(let i=0;i<8;i++){
+   const k=8*j+i,x=(bytes[k>>1]>>((k&1)*4))&15
+   head[k]=(x>=8?x-16:x)*scale
+  }
+ }
+ return {head,bias}
+}
+function project({head,bias},a,W,H,s,ratio,limit){
+ const n=W*H,top=new Int32Array(limit),scores=new Float32Array(limit)
+ let count=0
+ for(let i=0,k=0;i<n;i++,k+=16){
+  let z=bias[0]
+  for(let t=0;t<8;t++)z+=head[t]*(a[k+t]+a[k+t+8])
+  z=Math.fround(z)
+  if(count===limit&&z<=scores[limit-1])continue
+  let j=Math.min(limit-1,count)
+  while(j>0&&scores[j-1]<z){scores[j]=scores[j-1];top[j]=top[j-1];j--}
+  scores[j]=z;top[j]=i
+  if(count<limit)count++
+ }
+ const out=[]
+ for(let i=0;i<count;i++){
+  const k=top[i]*16
+  const v=bias.slice(),f=new Float32Array(12)
+  for(let t=0;t<8;t++){
+   const sum=a[k+t]+a[k+t+8],dif=a[k+t]-a[k+t+8]
+   f[t]=sum*.5
+   if(t<4)f[8+t]=Math.abs(dif)*.5
+   for(let j=1;j<=4;j++)v[j]+=head[8*j+t]*(j===1?dif:sum)
+  }
+  const h=12*s*Math.exp(Math.max(-1.5,Math.min(1.5,v[4]))/4)
+  const w=h*ratio*Math.exp(Math.max(-2.5,Math.min(2.5,v[3]))/2.25)
+  const x=s*(top[i]%W+1.5+v[1]),y=s*(Math.floor(top[i]/W)+5.5+v[2]*1.5)
+  out.push({x:x-w/2,y:y-h/2,w,h,score:scores[i],s,f})
+ }
+ return out
+}
+// Keep raw cluster evidence available even if the v25.3 verifier rejected a
+// detection. Never let the new branch alter the original neighborhood.
+function summarize(net,p,w,h,raw,base,cap){
+ const peaks=scalePeaks(net.person,p,w,h,raw,net.config[12],net.config[13],cap)
+ return peaks.map(q=>{
+  const x=peakVector(p,w,h,q.b,q,peaks,base,true)
+  const z=scaleScore(x,net.rank[1])
+  return {...q.b,patch:q.b.score,score:z,peak:q.x[0],strength:q.x[1],mass:q.x[20],votes:q.x[21],q:q.q}
+ })
+}
+
+function coords(size,pad,n,flip){
+ const offset=new Int32Array(n+pad*2),next=new Int32Array(n+pad*2)
+ const frac=new Float64Array(n+pad*2)
+ const mirror=i=>{const j=((i%(2*size))+2*size)%(2*size);return j<size?j:2*size-1-j}
+ for(let k=0;k<offset.length;k++){
+  const x=((flip?n-1-(k-pad):k-pad)+.5)*size/n-.5,i=Math.floor(x)
+  offset[k]=mirror(i);next[k]=mirror(i+1);frac[k]=x-i
+ }
+ return [offset,next,frac]
+}
+function transform(p,w,h,sx,sy,border,flip){
+ const reduction=Math.max(1,Math.sqrt(w*h*(sx/100)*(sy/100)*(1+border/50)**2/1190000))
+ const u=Math.max(1,Math.round(w*sx/100/reduction)),v=Math.max(1,Math.round(h*sy/100/reduction))
+ const dx=Math.round(u*border/100),dy=Math.round(v*border/100),W=u+dx*2,H=v+dy*2
+ const [left,right,fx]=coords(w,dx,u,flip),[up,down,fy]=coords(h,dy,v,false)
+ const data=new Uint8Array(4*W*H)
+ for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){
+  const i=4*(up[y]*w+left[x]),j=4*(up[y]*w+right[x]),t=4*(down[y]-up[y])*w
+  const a=fx[x],b=fy[y]
+  for(let c=0;c<3;c++)data[k+c]=Math.round((1-b)*((1-a)*p[i+c]+a*p[j+c])+b*((1-a)*p[i+t+c]+a*p[j+t+c]))
+  data[k+3]=255
+ }
+ function restore(box){
+  const x=((flip?W-box.x-box.w:box.x)-dx)*w/u,y=(box.y-dy)*h/v
+  const X=Math.max(x,0),Y=Math.max(y,0)
+  return {x:X,y:Y,w:Math.min(w,x+box.w*w/u)-X,h:Math.min(h,y+box.h*h/v)-Y,score:box.score,label:'person'}
+ }
+ return {data,W,H,restore}
+}
+function more(model,p,w,h,table,scan){
+ const views=[]
+ for(let i=0;i<table.length;i+=5){
+  const [sx,sy,border,minHeight,flip]=table.slice(i,i+5),opt={minHeight,threshold:-10}
+  if(sx===100&&sy===100&&!border&&!flip)views.push(scan(minHeight))
+  else{
+   const {data,W,H,restore}=transform(p,w,h,sx,sy,border,flip)
+   const found=model.run(data,W,H,opt)
+   views.push(found.map(restore).filter(b=>b.w>0&&b.h>0))
+  }
+ }
+ return views
+}
+
+const clamp=(x,min,max)=>Math.max(min,Math.min(x,max))
+const logit=x=>1/(1+Math.exp(-x))
+const score=x=>clamp(x,-5,6)
+function vector(model,p,w,h,b,source,views,base,looks){
+ const cx=b.x+b.w/2,cy=b.y+b.h/2,ar=b.w/b.h,ratio=Math.log(ar)
+ const rel=b.h/h,middle=cy/h-.5
+ const edge=Math.min(b.x,w-b.x-b.w)/b.w,top=b.y/b.h,bottom=(h-b.y-b.h)/b.h
+ const sm=Math.log(b.h/75),wide=ratio-Math.log(.5)
+ const v=[score(b.score),logit(b.score),Math.min(0,b.score),Math.log(rel),rel,sm,
+  Math.abs(wide),wide,ar,Math.abs(middle),middle,Math.abs(cx/w-.5),
+  clamp(edge,-1,1),clamp(top,-1,1),clamp(bottom,-1,1),+(edge<.05),+(top<.05),+(bottom<.05),
+  Math.log1p(base.length),+(base.length===0),+(sm<0),+(ar>.5)]
+ const key=[b.x,b.y,b.w,b.h].join(',')
+ if(!looks.has(key)){
+  const head=headLikelihood(p,w,h,b,model.headWeights)
+  const patch=model.person.head.score(p,w,h,b,0)
+  looks.set(key,[head,patch])
+ }
+ const [head,patch]=looks.get(key)
+ v.push(score(head),logit(head),score(patch),logit(patch),score(head)*rel,score(head)*wide,
+  score(b.score)*wide,score(b.score)*rel,score(b.score)*+(sm<0))
+ let sum=0,strong=0,agreements=0,maximum=0,close=0,neighborhood=0,aligned=0
+ let own=0,group=0,above=0,largest=-10,same=0,siblings=0
+ for(const [i,items] of views.entries()){
+  let best=0,ref=null,other=0
+  for(const a of items){
+   const u=iou(b,a)
+   if(b!==a)other=Math.max(other,u)
+   if(u>best){ref=a;best=u}
+   if(u>.5&&i<5){
+    sum+=u*logit(a.score)
+    if(a.score>=.7){strong++;largest=Math.max(largest,a.score)}
+   }
+   if(i>=5||a.score<.7||u>.25)continue
+   const dx=(a.x+.5*a.w-cx)/b.h,dy=(a.y+.5*a.h-cy)/b.h,dh=Math.log(a.h/b.h)
+   const mass=Math.exp(-5*dh*dh-9*dy*dy)
+   const z=Math.exp(-dx*dx)*mass
+   close=Math.max(close,z);neighborhood+=z;aligned+=mass
+   above+=Math.exp(-4*dx*dx-4*dh*dh)*+(dy<0)
+   same+=Math.exp(-5*dh*dh)
+   siblings=Math.max(siblings,mass)
+   group++
+  }
+  const z=ref?score(ref.score):0
+  v.push(+(source===i),best,best*z,best*logit(z),+(best>.5&&ref.score>=.7),best*best,
+    best*(ref?Math.log(ref.w/b.w):0),best*(ref?Math.log(ref.h/b.h):0))
+  if(i!==source&&i<5){maximum=Math.max(maximum,best);agreements+=best}
+  if(i>=5){
+   const a=ref||{}
+   v.push(...[a.peak,a.strength,a.mass,a.votes,a.patch,a.q].map(x=>best*score(x||0)))
+  }
+  if(source===i)own=other
+ }
+ v.push(own,sum,Math.log1p(sum),strong,Math.log1p(strong),agreements,maximum,close,
+   Math.log1p(neighborhood),Math.log1p(aligned),Math.log1p(above),Math.log1p(same),siblings,
+   Math.log1p(group),score(largest),+(strong===0))
+ if(v.length!==DIM)throw Error('Invalid photo descriptor')
+ return Float32Array.from(v)
+}
+function generate(model,p,w,h,grid,other,index,mask=127){
+ const views=[grid.original,...other,grid.legacy,grid.wide[index]].map((v,i)=>mask&(1<<i)?v:[])
+ const base=grid.original.filter(b=>b.score>=.7),looks=new Map(),rows=[]
+ model.accelerate(p,w,h,()=>{
+  for(const [source,view] of views.entries())for(const b of view){
+   if(!(b.w>0&&b.h>0))continue
+   const x=vector(model,p,w,h,b,source,views,base,looks)
+   rows.push({b,source,x})
+  }
+ })
+ return rows
+}
+
+function rank(rows,c){
+ return rows.map(({b,source,x})=>{
+  let z=c.bias
+  for(let i=0;i<DIM;i++)z+=c.weights[i]*x[i]
+  return {b,source,z}
+ })
+}
+
+function consensus(ranked,c){
+ const views=Array.from({length:7},()=>[])
+ for(const r of ranked)views[r.source].push(r)
+ const primary=views[0].filter(r=>r.b.score>=.7)
+ const overlap=c.nms/100,alignment=c.align/100
+ const kept=[]
+ for(const {b} of primary){
+  // Do not veto small people just because they disappear after resampling.
+  if(b.h>=c.minimum&&b.score<c.protect/50){
+   const support=views.slice(2,6).filter(v=>v.some(t=>iou(t.b,b)>=c.vote/100))
+   if(support.length<2)continue
+  }
+  kept.push({...b,score:1+b.score})
+ }
+ const additions=[]
+ for(const r of views.slice(1,5).flat()){
+  const {b,source,z}=r,score=1/(1+Math.exp(-z))
+  if(b.score<.7||score<c.threshold/100||primary.some(a=>iou(a.b,b)>=overlap))continue
+  if(!kept.some(a=>Math.abs(a.h/b.h-1)<1.5*alignment&&Math.abs(a.y-b.y)<alignment*b.h))continue
+  const votes=views.filter((v,i)=>i!==source&&v.some(t=>t.b.score>=.7&&iou(t.b,b)>=c.vote/100))
+  if(votes.length>=2)additions.push({...b,score})
+ }
+ for(const b of additions.sort((a,b)=>b.score-a.score))
+  if(!kept.some(a=>iou(a,b)>=overlap))kept.push(b)
+ return kept
+}
+
+function add(control,base,legacy,cfg){
+ const out=control.slice()
+ if(base.length>=cfg.peers){
+  for(const b of legacy.slice().sort((x,y)=>y.score-x.score)){
+   if(b.score< -cfg.margin/100)break
+   if(base.some(a=>iou(a,b)>=cfg.overlap/100)||out.some(a=>iou(a,b)>=cfg.nms/100))continue
+   const {x,y,w,h}=b
+   out.push({x,y,w,h,score:-1/(1+Math.exp(b.score)),label:'person'})
+  }
+ }
+ return out
+}
+
+// Memoize the two original-raster pyramids only within one photo. The
+// optional fine network changes with the scene, so it is part of the key.
+function run(model,p,w,h){
+ const c=model.mix,pyramids=new Map()
+ let side=[],old=[]
+ function scan(minHeight){
+  return model.accelerate(p,w,h,()=>{
+   function pyramid(fine){
+    if(pyramids.has(fine))return pyramids.get(fine)
+    // A failed SIMD scan can restart in JS. Commit only a complete level set.
+    const raw=[]
+    const observe=minHeight===64?(a,W,H,s)=>{
+     raw.push(...project(c.head,a,W,H,s,c.ratio,c.limit))
+    }:null
+    const streams=scanPyramid(model.grids,p,w,h,model.config,fine?model.person.net:null,observe)
+    if(observe){side=raw;old=streams[1]}
+    pyramids.set(fine,streams)
+    return streams
+   }
+   return runViews(model.person,model.photoViews(p,w,h,-10,minHeight,true,true,false,pyramid))
+  })
+ }
+ const original=scan(64),base=original.filter(b=>b.score>=.7)
+ if(!base.length)return []
+ const [legacy,wide]=model.accelerate(p,w,h,()=>[old,side].map(raw=>summarize(model,p,w,h,raw,base,c.cap)))
+ const views=more(model,p,w,h,c.table,scan)
+ const rows=generate(model,p,w,h,{original,legacy,wide:[wide]},views,0,c.mask)
+ return add(consensus(rank(rows,c),c),base,legacy,c.recovery)
+}
+return {decode,run}
+})()

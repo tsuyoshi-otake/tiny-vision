@@ -37,5 +37,14 @@ for(const {label,start,size,description} of rows){
 }
 assert.ok(md.includes('[重みファイル](release/vision-5k-v25.bin)'))
 assert.ok(fs.readFileSync('release/tiny-vision-5k-v25.3.html','utf8').includes(html),'standalone byte table')
-assert.ok(fs.readFileSync('README.md','utf8').includes(md),'refresh the README with node model-bytes.cjs')
-console.log('Verified all 49 v25 byte ranges and the reconstructed model components.')
+const next=fs.readFileSync('release/vision-5k-v26.bin')
+assert.deepEqual(next.subarray(0,4805),model)
+const t=layout(next)
+assert.deepEqual(t.totals,{weights:4815,settings:168,header:16,reserved:1})
+assert.deepEqual(t.rows.slice(49).map(r=>[r.start,r.size]),
+ [[4805,4],[4809,30],[4839,30],[4869,127],[4996,4]])
+assert.equal(t.total,5000)
+const v26=describe(next)
+assert.ok(fs.readFileSync('release/tiny-vision-5k-v26.0.html','utf8').includes(v26.html))
+assert.ok(fs.readFileSync('README.md','utf8').includes(v26.md),'refresh the README with node model-bytes.cjs')
+console.log('Verified all 49 v25 and 54 v26 byte ranges and the reconstructed model components.')

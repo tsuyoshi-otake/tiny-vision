@@ -7,6 +7,7 @@ const fg='#bdff69'
 // Remember the photo / paused preference while playback uses the fast path.
 let revision=0,localDetect=null
 const floor=+$('threshold').min
+let preferMix=$('mix').checked
 let extended=$('extended').checked
 let sample=null,video=null,live=null,gen=0,clock=null,playing=false,raf=0,url=null,frame=null,info='',last=[]
 // Only one inference may be in flight. A generation change (seek, pause,
@@ -20,9 +21,22 @@ let gpuFailed=false,gpuEpoch=-1
 function useGPU(){
  return gpuAvailable&&$('gpu').checked&&!gpuFailed&&!workerFailed
 }
+function updateMix(){
+ const toggle=$('mix'),hint=$('mixHint')
+ const compatible=extended&&$('verify').value==='standard'&&+$('threshold').value===.7
+ toggle.disabled=!$('person').checked||playing||useGPU()||!compatible
+ toggle.checked=preferMix&&!toggle.disabled
+ hint.hidden=playing||!$('person').checked
+ const text=useGPU()?'写真の精度を優先するにはWebGPUをオフにしてください。':
+  !compatible?'追加検出をオン、枠の再確認を標準、しきい値を0.70にすると使えます。':
+  preferMix?'精度優先・CPUで4通りの追加検出を行います。数秒かかる場合があります。':
+   '速度優先・従来の方法で検出します。'
+ if(hint.textContent!==text)hint.textContent=text
+}
 function updateGPU(){
  const input=$('gpu'),status=$('gpuStatus')
  if(workerFailed||gpuFailed)input.checked=false
+ updateMix()
  input.disabled=!gpuAvailable||workerFailed||!$('person').checked
  const text=!$('person').checked?'検出オフ':
   !gpuAvailable?'未対応・CPUで検出':
@@ -137,7 +151,7 @@ function processFrame(data,opts){
 function infer(data,time){
  const mode=$('verify').value
  const verify=mode==='support'?'support':mode!=='off'
- const opts={fast:playing,crowds:true,extended:extended&&!playing,verify,threshold:+$('threshold').value,time}
+ const opts={fast:playing,mix:preferMix,crowds:true,extended:extended&&!playing,verify,threshold:+$('threshold').value,time}
  if(!workerFailed){
   try{processFrame(data,opts);return}catch{
    cancelInference()
@@ -556,6 +570,11 @@ $('extended').oninput=()=>{
  engine.reset()
  predict()
 }
+$('mix').oninput=()=>{
+ preferMix=$('mix').checked
+ engine.reset()
+ predict()
+}
 $('verify').oninput=()=>{
  engine.reset()
  predict()
@@ -587,7 +606,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&sample?.video)openMedia(sample,true,false,true)})
 $('bytes').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v25.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+ a.href=URL.createObjectURL(new Blob([model],{type:'application/octet-stream'}));a.download='vision-5k-v26.bin';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
 }
 $('byte-link').onclick=()=>{$('model-size').open=true}
 if(location.hash==='#model-size')$('model-size').open=true

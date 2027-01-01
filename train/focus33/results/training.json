@@ -1,0 +1,223 @@
+{
+  "patches": {
+    "images": 1117,
+    "stride": 2168,
+    "patches": 68633,
+    "positives": 43652,
+    "hard": 15980,
+    "background": 9001,
+    "sha256": "a1c5efbebc62bf9fb709030892584499d08628ee65e7a3069bfd6407d3a4482a"
+  },
+  "stable": [
+    {
+      "key": "stable",
+      "epoch": 1,
+      "cost": 1.7981336037483497,
+      "sha256": "08c36142e206212de9dd264a48fdc193b352f223fafca358ae27d656025c1161"
+    },
+    {
+      "key": "stable",
+      "epoch": 2,
+      "cost": 1.7865253544634674,
+      "sha256": "d7eb97bedad7e896487bcf294008bb0774b3fa842879518ab706b751d5f8ad53"
+    },
+    {
+      "key": "stable",
+      "epoch": 3,
+      "cost": 1.7823191046508091,
+      "sha256": "0870c21723897d3f7b95f35460cd61a4f13a44efccf360af83562c4103d6a7b4"
+    },
+    {
+      "key": "stable",
+      "epoch": 4,
+      "cost": 1.7788168156198936,
+      "sha256": "4cfc127049a22af1b90d824c1fd3e37b7de7ebe05ff7c9153024455e04bcc738"
+    },
+    {
+      "key": "stable",
+      "epoch": 5,
+      "cost": 1.7767959807404148,
+      "sha256": "6ff855c4688c2dea5c9c491bdce4bed7f682ce619f2006c59f1d03d613b06637"
+    },
+    {
+      "key": "stable",
+      "epoch": 6,
+      "cost": 1.7740953491129177,
+      "sha256": "d0c3f5c7d9bceb8524b37c3832798132309483cbbf39e17362a8d78094df877d"
+    },
+    {
+      "key": "stable",
+      "epoch": 7,
+      "cost": 1.773720754694807,
+      "sha256": "0022a1b56d97cf5be9e80ca81bf887ec82cd1442fcf890f941fb97943efc9a41"
+    },
+    {
+      "key": "stable",
+      "epoch": 8,
+      "cost": 1.7736421197675831,
+      "sha256": "d1c9509b69e16f709fa6017318a9171b92ea6481cd9b6243717d0544a10ea52e"
+    }
+  ],
+  "calibration": [
+    {
+      "view": 0,
+      "samples": 24259,
+      "positive": 1214,
+      "novel": 222,
+      "small": 488,
+      "classifiers": [
+        {
+          "key": "plain",
+          "pairs": 0,
+          "sha256": "155463b865426109e57819a2715f876bda1567be1c49a33342540c047459d893",
+          "trainLoss": 0.1282446571887211
+        },
+        {
+          "key": "contrast",
+          "pairs": 5744,
+          "sha256": "66dd7e0f4d613f5b6e72944aaa509351e522157c981065289502985f51d7f718",
+          "trainLoss": 0.12930112456386167
+        },
+        {
+          "key": "novel",
+          "pairs": 5744,
+          "sha256": "b88131b38694bae25391af401bb295447cef02ed696eaf3415f20fc7dc50b073",
+          "trainLoss": 0.1335478032935876
+        },
+        {
+          "key": "hard",
+          "pairs": 5744,
+          "sha256": "c0c940364d47bf6b31b1de5401c596e6fe5df11f5441b12d1cac04c45483db63",
+          "trainLoss": 0.13698291234111634
+        },
+        {
+          "key": "group",
+          "pairs": 5744,
+          "sha256": "c62ba5600204654b360b0b4db869c6da546ba06f589ba04375ef2b23f3c60599",
+          "trainLoss": 0.13516626029769216
+        }
+      ]
+    },
+    {
+      "view": 1,
+      "samples": 24259,
+      "positive": 1214,
+      "novel": 222,
+      "small": 488,
+      "classifiers": [
+        {
+          "key": "plain",
+          "pairs": 0,
+          "sha256": "2c766391f14983eb4f1b0945a4896da2d9756cfb3c771e0f6219a18e476966bb",
+          "trainLoss": 0.12795840873220002
+        },
+        {
+          "key": "contrast",
+          "pairs": 5744,
+          "sha256": "598de6002c262e73801877d75089f29d6df1905bbfbdf3bf3a213a2335464e62",
+          "trainLoss": 0.12937958936758204
+        },
+        {
+          "key": "novel",
+          "pairs": 5744,
+          "sha256": "a75fd34d5de62d321b30263de8d86a58cc3c8596cdae7f49f84d9b620cbb93fb",
+          "trainLoss": 0.1341044406327347
+        },
+        {
+          "key": "hard",
+          "pairs": 5744,
+          "sha256": "7e3706ddd2fdce7b6a1ac5547a229fc2fa9300f89a7d6fdca566b2f83defb787",
+          "trainLoss": 0.13684659172205435
+        },
+        {
+          "key": "group",
+          "pairs": 5744,
+          "sha256": "0933c04007aa25688985b1f013b17254f5b37b18701cc14eac95790efb996bc4",
+          "trainLoss": 0.13401151394767827
+        }
+      ]
+    },
+    {
+      "view": 2,
+      "samples": 24259,
+      "positive": 1214,
+      "novel": 222,
+      "small": 488,
+      "classifiers": [
+        {
+          "key": "plain",
+          "pairs": 0,
+          "sha256": "aada1080dc30d5b2ed1c970bdcb3c3252990323e61df2f3c553bcc08a695a0de",
+          "trainLoss": 0.12787896305211138
+        },
+        {
+          "key": "contrast",
+          "pairs": 5744,
+          "sha256": "aa5f370ccb47a105a21a1af2acb59d72f7ec0bc10f454842c9de7ceb9ee53707",
+          "trainLoss": 0.1292152059824361
+        },
+        {
+          "key": "novel",
+          "pairs": 5744,
+          "sha256": "4a33fab425c751effa94bb84f33253b144eb30fed2eafdcc6919acb0d5d8bfe6",
+          "trainLoss": 0.1346403285862542
+        },
+        {
+          "key": "hard",
+          "pairs": 5744,
+          "sha256": "582c8c5eaf719d65567ed16f8eda06819b54c71bbeaa21584a29f1baef56d5b2",
+          "trainLoss": 0.1362445855148569
+        },
+        {
+          "key": "group",
+          "pairs": 5744,
+          "sha256": "70814596a2a11ad15df1867ae7966481509d5a7f36bf7a2c3265a17745ee656c",
+          "trainLoss": 0.13385317092548427
+        }
+      ]
+    },
+    {
+      "view": 3,
+      "samples": 24259,
+      "positive": 1214,
+      "novel": 222,
+      "small": 488,
+      "classifiers": [
+        {
+          "key": "plain",
+          "pairs": 0,
+          "sha256": "b1407d6b2ae7e68c6903d875004ee7400239c02e1c1c30ad3853de34418bb48a",
+          "trainLoss": 0.12746245203442932
+        },
+        {
+          "key": "contrast",
+          "pairs": 5744,
+          "sha256": "f48d485995a0dd9283994cb45d9e3560a3bd6846c7d2a64c1d04d8ab02773b32",
+          "trainLoss": 0.12867213437915578
+        },
+        {
+          "key": "novel",
+          "pairs": 5744,
+          "sha256": "190bd2331f77f9929da16d143054738a6eb37343e28bd0a6eecb0eba492d571f",
+          "trainLoss": 0.13388892109385384
+        },
+        {
+          "key": "hard",
+          "pairs": 5744,
+          "sha256": "9917193a959b60630becf6f957e14b48dc5fb76eb15af4da7caba5c089652ea5",
+          "trainLoss": 0.1363920454289372
+        },
+        {
+          "key": "group",
+          "pairs": 5744,
+          "sha256": "dd72d2f3cd4b5920e166e8b67b1835f1d59121fd2b52151170146c7a67ff190f",
+          "trainLoss": 0.13398206870768004
+        }
+      ]
+    }
+  ],
+  "repeat": {
+    "stableEpochMatches": 8,
+    "rankByteMatches": 20
+  }
+}

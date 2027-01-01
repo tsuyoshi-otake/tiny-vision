@@ -32,9 +32,9 @@ function* photoLevels(cfg,w,h,useFine){
 }
 
 // Keep the standalone scan signature used by training scripts.
-function scanPyramid(grids,p,w,h,cfg,fine){
+function scanPyramid(grids,p,w,h,cfg,fine,observeB){
  const raw=[[],[],[]],widths=[cfg[17],cfg[15],cfg[17]]
- for(const [{s,ox,oy,size},found] of scanLevels(photoLevels(cfg,w,h,!!fine),{p,w,h},...grids,fine))
+ for(const [{s,ox,oy,size},found] of scanLevels(photoLevels(cfg,w,h,!!fine),{p,w,h},...grids,fine,observeB))
   for(const [i,z] of found.entries())if(z)raw[i].push(...hypotheses(z,size[0],s,ox,oy,widths[i]/100))
  return raw
 }

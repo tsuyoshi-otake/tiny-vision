@@ -1,0 +1,167 @@
+{
+  "settings": {
+    "split": "manifest",
+    "packedBytes": 5000,
+    "sha256": "b6a70205341cff99ca17984f41ca0d2bbcd0436e681a70baabd28754fe5e9dbf",
+    "baselineSHA256": "3915b88ed87e28093f95022779e46cf244aca43ceb36b6e164ee1e8155554410",
+    "manifestSHA256": "d3219b0af7a1ddfb5cde0e7498b625596dcd045ab778140d11f36983c7d8f896",
+    "rawImages": 0,
+    "decoder": "sharp 0.35.6",
+    "node": "v24.24.0",
+    "iou": 0.5,
+    "wideLimit": 0.6741839561444883,
+    "control": "fine-tuned primary before extra detections",
+    "referenceCountsMatch": null,
+    "baselineChangedImages": null
+  },
+  "timing": {
+    "jobs": 8,
+    "elapsedMs": 48947,
+    "meanPairMs": 908.8
+  },
+  "baseline": {
+    "images": 370,
+    "people": 924,
+    "tp": 443,
+    "fp": 271,
+    "ignored": 3,
+    "backgrounds": 100,
+    "bgFP": 50,
+    "bgWithFP": 38,
+    "small": 302,
+    "smallTP": 82,
+    "wide": 203,
+    "wideTP": 41,
+    "smallWide": 106,
+    "smallWideTP": 9,
+    "smallOther": 196,
+    "smallOtherTP": 73,
+    "largeWide": 97,
+    "largeWideTP": 32,
+    "largeOther": 525,
+    "largeOtherTP": 329,
+    "fn": 481,
+    "precision": 0.6204481792717087,
+    "recall": 0.47943722943722944,
+    "f1": 0.5409035409035409,
+    "smallRecall": 0.271523178807947,
+    "wideRecall": 0.2019704433497537,
+    "smallWideRecall": 0.08490566037735849,
+    "smallOtherRecall": 0.37244897959183676,
+    "largeWideRecall": 0.32989690721649484,
+    "largeOtherRecall": 0.6266666666666667
+  },
+  "candidate": {
+    "images": 370,
+    "people": 924,
+    "tp": 444,
+    "fp": 258,
+    "ignored": 3,
+    "backgrounds": 100,
+    "bgFP": 43,
+    "bgWithFP": 32,
+    "small": 302,
+    "smallTP": 82,
+    "wide": 203,
+    "wideTP": 42,
+    "smallWide": 106,
+    "smallWideTP": 9,
+    "smallOther": 196,
+    "smallOtherTP": 73,
+    "largeWide": 97,
+    "largeWideTP": 33,
+    "largeOther": 525,
+    "largeOtherTP": 329,
+    "fn": 480,
+    "precision": 0.6324786324786325,
+    "recall": 0.4805194805194805,
+    "f1": 0.5461254612546126,
+    "smallRecall": 0.271523178807947,
+    "wideRecall": 0.20689655172413793,
+    "smallWideRecall": 0.08490566037735849,
+    "smallOtherRecall": 0.37244897959183676,
+    "largeWideRecall": 0.3402061855670103,
+    "largeOtherRecall": 0.6266666666666667
+  },
+  "deltaF1Points": 0.5221920351071718,
+  "seed": 2601,
+  "draws": 10000,
+  "paired95Points": [
+    -0.14433044231576542,
+    1.221537190646349
+  ],
+  "perPhoto": {
+    "f1Gains": 14,
+    "f1Losses": 11,
+    "f1Ties": 345,
+    "tpUp": 6,
+    "tpDown": 5,
+    "fpUp": 6,
+    "fpDown": 19
+  },
+  "control": {
+    "images": 370,
+    "people": 924,
+    "tp": 442,
+    "fp": 271,
+    "ignored": 3,
+    "backgrounds": 100,
+    "bgFP": 50,
+    "bgWithFP": 38,
+    "small": 302,
+    "smallTP": 81,
+    "wide": 203,
+    "wideTP": 40,
+    "smallWide": 106,
+    "smallWideTP": 8,
+    "smallOther": 196,
+    "smallOtherTP": 73,
+    "largeWide": 97,
+    "largeWideTP": 32,
+    "largeOther": 525,
+    "largeOtherTP": 329,
+    "fn": 482,
+    "precision": 0.6199158485273493,
+    "recall": 0.47835497835497837,
+    "f1": 0.5400122174709835,
+    "smallRecall": 0.2682119205298013,
+    "wideRecall": 0.19704433497536947,
+    "smallWideRecall": 0.07547169811320754,
+    "smallOtherRecall": 0.37244897959183676,
+    "largeWideRecall": 0.32989690721649484,
+    "largeOtherRecall": 0.6266666666666667
+  },
+  "controlVsBase": {
+    "deltaF1Points": -0.08913234325573782,
+    "paired95Points": [
+      -0.31282995317364337,
+      0.07023279750552058
+    ]
+  },
+  "candidateVsControl": {
+    "deltaF1Points": 0.6113243783629096,
+    "paired95Points": [
+      -0.04385639809254549,
+      1.3031337263419096
+    ],
+    "boxChangedImages": 162,
+    "tpOrFpChangedImages": 31
+  },
+  "gtIdentity": {
+    "candidateVsRelease": {
+      "kept": 438,
+      "new": 6,
+      "lost": 5
+    },
+    "candidateVsControl": {
+      "kept": 438,
+      "new": 6,
+      "lost": 4
+    },
+    "controlVsRelease": {
+      "kept": 442,
+      "new": 0,
+      "lost": 1
+    }
+  }
+}

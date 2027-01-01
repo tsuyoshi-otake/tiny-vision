@@ -1,0 +1,169 @@
+{
+  "settings": {
+    "split": "manifest",
+    "packedBytes": 5000,
+    "sha256": "6f814bb4ce42bec9fd1aeaefe91d07e2515c490d56b353b18ff82b00617ac938",
+    "baselineSHA256": "3915b88ed87e28093f95022779e46cf244aca43ceb36b6e164ee1e8155554410",
+    "manifestSHA256": "d3219b0af7a1ddfb5cde0e7498b625596dcd045ab778140d11f36983c7d8f896",
+    "rawImages": 0,
+    "decoder": "sharp 0.35.6",
+    "node": "v24.24.0",
+    "iou": 0.5,
+    "wideLimit": 0.6741839561444883,
+    "ablate": false,
+    "control": "Old score gate without learned ranker",
+    "releasePrefixPreserved": true,
+    "referenceCountsMatch": null,
+    "baselineChangedImages": null
+  },
+  "timing": {
+    "jobs": 4,
+    "elapsedMs": 119469,
+    "meanCompareMs": 847.12
+  },
+  "baseline": {
+    "images": 370,
+    "people": 924,
+    "tp": 443,
+    "fp": 271,
+    "ignored": 3,
+    "backgrounds": 100,
+    "bgFP": 50,
+    "bgWithFP": 38,
+    "small": 302,
+    "smallTP": 82,
+    "wide": 203,
+    "wideTP": 41,
+    "smallWide": 106,
+    "smallWideTP": 9,
+    "smallOther": 196,
+    "smallOtherTP": 73,
+    "largeWide": 97,
+    "largeWideTP": 32,
+    "largeOther": 525,
+    "largeOtherTP": 329,
+    "fn": 481,
+    "precision": 0.6204481792717087,
+    "recall": 0.47943722943722944,
+    "f1": 0.5409035409035409,
+    "smallRecall": 0.271523178807947,
+    "wideRecall": 0.2019704433497537,
+    "smallWideRecall": 0.08490566037735849,
+    "smallOtherRecall": 0.37244897959183676,
+    "largeWideRecall": 0.32989690721649484,
+    "largeOtherRecall": 0.6266666666666667
+  },
+  "candidate": {
+    "images": 370,
+    "people": 924,
+    "tp": 448,
+    "fp": 275,
+    "ignored": 3,
+    "backgrounds": 100,
+    "bgFP": 50,
+    "bgWithFP": 38,
+    "small": 302,
+    "smallTP": 85,
+    "wide": 203,
+    "wideTP": 44,
+    "smallWide": 106,
+    "smallWideTP": 11,
+    "smallOther": 196,
+    "smallOtherTP": 74,
+    "largeWide": 97,
+    "largeWideTP": 33,
+    "largeOther": 525,
+    "largeOtherTP": 330,
+    "fn": 476,
+    "precision": 0.6196403872752421,
+    "recall": 0.48484848484848486,
+    "f1": 0.5440194292653309,
+    "smallRecall": 0.2814569536423841,
+    "wideRecall": 0.21674876847290642,
+    "smallWideRecall": 0.10377358490566038,
+    "smallOtherRecall": 0.37755102040816324,
+    "largeWideRecall": 0.3402061855670103,
+    "largeOtherRecall": 0.6285714285714286
+  },
+  "deltaF1Points": 0.3115888361789998,
+  "seed": 2601,
+  "draws": 10000,
+  "paired95Points": [
+    -0.028093515887372966,
+    0.7005861076497255
+  ],
+  "perPhoto": {
+    "f1Gains": 5,
+    "f1Losses": 3,
+    "f1Ties": 362,
+    "tpUp": 5,
+    "tpDown": 0,
+    "fpUp": 4,
+    "fpDown": 0
+  },
+  "control": {
+    "images": 370,
+    "people": 924,
+    "tp": 446,
+    "fp": 275,
+    "ignored": 3,
+    "backgrounds": 100,
+    "bgFP": 50,
+    "bgWithFP": 38,
+    "small": 302,
+    "smallTP": 84,
+    "wide": 203,
+    "wideTP": 44,
+    "smallWide": 106,
+    "smallWideTP": 11,
+    "smallOther": 196,
+    "smallOtherTP": 73,
+    "largeWide": 97,
+    "largeWideTP": 33,
+    "largeOther": 525,
+    "largeOtherTP": 329,
+    "fn": 478,
+    "precision": 0.6185852981969486,
+    "recall": 0.48268398268398266,
+    "f1": 0.5422492401215806,
+    "smallRecall": 0.2781456953642384,
+    "wideRecall": 0.21674876847290642,
+    "smallWideRecall": 0.10377358490566038,
+    "smallOtherRecall": 0.37244897959183676,
+    "largeWideRecall": 0.3402061855670103,
+    "largeOtherRecall": 0.6266666666666667
+  },
+  "controlVsBase": {
+    "deltaF1Points": 0.1345699218039731,
+    "paired95Points": [
+      -0.15701228442316362,
+      0.47962581258919057
+    ]
+  },
+  "candidateVsControl": {
+    "deltaF1Points": 0.1770189143750267,
+    "paired95Points": [
+      0,
+      0.4415697824783904
+    ],
+    "boxChangedImages": 2,
+    "tpOrFpChangedImages": 2
+  },
+  "gtIdentity": {
+    "candidateVsRelease": {
+      "kept": 443,
+      "new": 5,
+      "lost": 0
+    },
+    "candidateVsControl": {
+      "kept": 446,
+      "new": 2,
+      "lost": 0
+    },
+    "controlVsRelease": {
+      "kept": 443,
+      "new": 3,
+      "lost": 0
+    }
+  }
+}

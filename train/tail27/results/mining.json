@@ -1,0 +1,12 @@
+{
+  "images": 366,
+  "candidates": 6612,
+  "positives": 183,
+  "imagesWithPairs": 124,
+  "pairs": 544,
+  "sha256": {
+    "eligible": "81c648153d6374600bacce73f97b2b42f25cd9e4994baaed4c63ca89e95e169e",
+    "paired": "b8f00bf7b8a424b12322702e29701be7ef60b37531489cadb5bdf9c0699795cb",
+    "strong": "2cb20dcf58ec49704e4c586558b213085fd2d4f6bf211a3f4edde068028b3c5e"
+  }
+}

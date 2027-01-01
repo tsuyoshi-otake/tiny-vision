@@ -1,7 +1,7 @@
 const fs=require('fs'),f=p=>fs.readFileSync(p),s=p=>f(p).toString(),b=p=>f(p).toString('base64')
 // Rebuild kernels.wasm with node person/kernels/build.cjs after a Rust change.
 const kernels="const kernelCode='"+b('person/kernels/kernels.wasm')+"'\n"
-const detector=kernels+['grid','raster','simd','network','compress','compact25','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','peers22','overlap24','scale','video-gpu'].map(n=>s('person/'+n+'.js')).join('')
+const detector=kernels+['grid','raster','simd','network','compress','compact25','post','patchrank','vote','peer','fuse','coverage','context','score','detail','detect','head','peaks','vote17','filter20','peers22','overlap24','scale','video-gpu','mix26'].map(n=>s('person/'+n+'.js')).join('')
 fs.writeFileSync('person/detector.js',detector)
 const code=['person/detector.js','track/track.js','runtime.js'].map(s).join('\n')
 // Keep v8's learned parameters. Replace its seven fusion settings and pack
@@ -46,13 +46,20 @@ const expanded=Buffer.concat([
  v13,alternate,rank,heads,extra,vote,Buffer.from([2,4,44,65]),fine,peaks,filter,
  Buffer.from([75,100,30,40]),f('person/peers22.bin'),Buffer.from([2,35,2,3,20]),f('person/overlap24.bin')
 ])
-const model=require('./pack25.cjs')(expanded)
-if(model.length!==4805||model.length>5000||expanded.length!==5334||alternate.length!==1156||rank.length!==330||heads.length!==372||
+const prefix=require('./pack25.cjs')(expanded)
+if(prefix.length!==4805||expanded.length!==5334||alternate.length!==1156||rank.length!==330||heads.length!==372||
    base.length!==2254||v13.length!==3045||
    !base.equals(Buffer.concat([f('person/stage.bin'),f('person/post.bin')])))throw Error('model size or component mismatch')
+// Adopt the exact evaluation winner. Keep the historical v25.3 artifacts
+// intact: the reference detectors in train/ verify them by digest.
+const model=f('train/tail27/vision-mix.bin')
+const sha=require('node:crypto').createHash('sha256').update(model).digest('hex')
+if(model.length!==5000||!prefix.equals(model.subarray(0,4805))||
+   sha!==require('./train/tail27/results/mix-combined.json').settings.sha256)
+ throw Error('Expected the evaluated 5,000-byte T27M detector')
 fs.mkdirSync('release',{recursive:true})
-fs.writeFileSync('release/tiny-vision-5k-v25.3.js',code)
-fs.writeFileSync('release/vision-5k-v25.bin',model)
+fs.writeFileSync('release/tiny-vision-5k-v26.0.js',code)
+fs.writeFileSync('release/vision-5k-v26.bin',model)
 console.log(model.length,Buffer.byteLength(code))
 if(process.argv.includes('--core'))process.exit()
 const pages=process.argv.includes('--pages')
@@ -78,5 +85,5 @@ const page=s('demo/index.html')
  .replace('/*CSS*/',()=>s('demo/style.css'))
  .replace('/*ENGINE*/',()=>code)
  .replace('/*CODE*/',()=>'const bundle='+JSON.stringify(data)+';\n'+['motion','playback','still','app'].map(name=>s('demo/'+name+'.js')).join('\n'))
-fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v25.3.html',page)
+fs.writeFileSync(pages?'public/index.html':'release/tiny-vision-5k-v26.0.html',page)
 console.log('HTML',Buffer.byteLength(page))

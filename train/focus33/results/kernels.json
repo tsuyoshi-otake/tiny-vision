@@ -1,0 +1,139 @@
+{
+  "models": {
+    "vision-focus.bin": "04da1dc538d1b4c5b3b9187acae16ca047df3c17cfa24f1cf3b6213cd6fe21dd",
+    "vision-single.bin": "6b66525ff9dd5e6c68e24741d83387a2a4b3bdcffae43a2f649e2cb45514fa76"
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "added_filters": 4,
+      "full": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.9521039848261261,
+        "residual_ratio_mean": 0.9617067579542444
+      },
+      "old_inputs_only": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.9521039848261261,
+        "residual_ratio_mean": 0.9617067579542444
+      }
+    },
+    {
+      "stage": 2,
+      "added_filters": 4,
+      "full": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.9225054708168045,
+        "residual_ratio_mean": 0.9244082637728197
+      },
+      "old_inputs_only": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.9011679870770433,
+        "residual_ratio_mean": 0.9067108376121082
+      }
+    },
+    {
+      "stage": 3,
+      "added_filters": 4,
+      "full": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.9027452152391456,
+        "residual_ratio_mean": 0.9231885045147812
+      },
+      "old_inputs_only": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.8779757431984982,
+        "residual_ratio_mean": 0.9006811141025493
+      }
+    },
+    {
+      "stage": 4,
+      "added_filters": 4,
+      "full": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.8501802080808343,
+        "residual_ratio_mean": 0.900299539421289
+      },
+      "old_inputs_only": {
+        "base_rank": 16,
+        "added_rank": 4,
+        "augmented_rank": 20,
+        "residual_ratio_min": 0.8020984706330582,
+        "residual_ratio_mean": 0.8695647139425806
+      }
+    },
+    {
+      "stage": 5,
+      "added_filters": 8,
+      "full": {
+        "base_rank": 16,
+        "added_rank": 8,
+        "augmented_rank": 24,
+        "residual_ratio_min": 0.6764499891130188,
+        "residual_ratio_mean": 0.7823937150861286
+      },
+      "old_inputs_only": {
+        "base_rank": 16,
+        "added_rank": 8,
+        "augmented_rank": 24,
+        "residual_ratio_min": 0.6089265173190874,
+        "residual_ratio_mean": 0.7194538475373886
+      }
+    }
+  ],
+  "fit": {
+    "evenly_spaced_fit_rows": 512,
+    "total_fit_rows": 68633,
+    "ablations": [
+      {
+        "zeroed_stage": 1,
+        "changed_rows": 512,
+        "final_features_delta_rms": 0.07103510804442999,
+        "score_delta_rms": 0.05355918416385721,
+        "box_delta_rms": 0.004135761464582971
+      },
+      {
+        "zeroed_stage": 2,
+        "changed_rows": 512,
+        "final_features_delta_rms": 0.130969716927982,
+        "score_delta_rms": 0.10209413527399486,
+        "box_delta_rms": 0.008433748464610799
+      },
+      {
+        "zeroed_stage": 3,
+        "changed_rows": 512,
+        "final_features_delta_rms": 0.1459241624468715,
+        "score_delta_rms": 0.10776497903022808,
+        "box_delta_rms": 0.010000069179583184
+      },
+      {
+        "zeroed_stage": 4,
+        "changed_rows": 512,
+        "final_features_delta_rms": 0.2144991971784313,
+        "score_delta_rms": 0.1387929723504646,
+        "box_delta_rms": 0.01393703825798593
+      },
+      {
+        "zeroed_stage": 5,
+        "changed_rows": 512,
+        "final_features_delta_rms": 0.3402473621485846,
+        "score_delta_rms": 0.167679578317825,
+        "box_delta_rms": 0.021877154206759286
+      }
+    ]
+  }
+}
