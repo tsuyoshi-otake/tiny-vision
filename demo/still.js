@@ -1,6 +1,6 @@
 // One cache per backend, for the currently displayed photo or paused frame.
 // Do not retain pixels or send tracked objects back into this cache.
-function frameDetector(model,photo){
+function frameDetector(model,photo,parallel){
  let lastFrame,cache
  return function(frame,opts,revision,floor){
   const {data,width:w,height:h}=frame
@@ -27,8 +27,9 @@ function frameDetector(model,photo){
    current.set(key,{boxes,limit})
    return {boxes:select(boxes),reused:false}
   }
-  // Only a fresh WebGPU scan is asynchronous. Keep the CPU API synchronous.
+  // Only opt-in worker backends can return a promise for a fresh scan.
   if(photo)return photo(data,w,h,settings).then(save)
+  if(mixed&&parallel&&w*h>=128000)return parallel(data,w,h).then(save)
   return save(model.run(data,w,h,settings))
  }
 }

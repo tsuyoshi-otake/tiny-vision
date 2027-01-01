@@ -31,7 +31,7 @@ function zoomPeople(net,...args){return runViews(net,zoomPeopleSteps(net,...args
 function* zoomPeopleSteps(net,p,w,h,normal,base,cfg,scans){
  const [minimum,area,height,dup,separate,overlap,peerGain,supportGain,cost]=cfg.subarray(5)
  if(base.length<minimum||w*h>area*10000)return []
- const candidates=yield* zoomViewSteps(net,p,w,h,cfg)
+ const candidates=yield* sharedView(scans?.memo,'zoom',zoomViewSteps(net,p,w,h,cfg))
  if(scans)scans.zoom=candidates
  const ranked=peers(candidates.map((b,i)=>({...b,index:i})).concat(base),1,0)
  const add=[]
@@ -83,7 +83,7 @@ function borderPeople(net,...args){return runViews(net,borderPeopleSteps(net,...
 function* borderPeopleSteps(net,p,w,h,normal,wide,base,cfg,scans){
  const [minH,minW,visibleH,visibleW,dup,margin,support,gain,cut,isolated]=cfg.subarray(5)
  const add=[]
- const boxes=yield* borderViewSteps(net,p,w,h,cfg)
+ const boxes=yield* sharedView(scans?.memo,'border',borderViewSteps(net,p,w,h,cfg))
  if(scans)scans.border=boxes
  for(const full of boxes){
   const b=clipPerson(full,w,h)
@@ -122,9 +122,9 @@ function companions(normal,wide,views,base,w,h,cfg){
 }
 
 function contextPeople(net,...args){return runViews(net,contextPeopleSteps(net,...args))}
-function* contextPeopleSteps(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail){
+function* contextPeopleSteps(net,p,w,h,normal,wide,views,kept,cfg,onEmpty,onDetail,memo){
  const base=kept.filter(b=>b.score>=.7)
- const scans={zoom:[],border:[]}
+ const scans={zoom:[],border:[],memo}
  const extra=yield* zoomPeopleSteps(net,p,w,h,normal,base,cfg,scans)
  const border=extra.length
  extra.push(...yield* borderPeopleSteps(net,p,w,h,normal,wide,base,cfg.subarray(14),scans))

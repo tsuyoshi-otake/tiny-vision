@@ -67,7 +67,7 @@ function* recoverPeopleSteps(net,ctx,scans,weights,config,onEmpty,onDetail){
   if(onEmpty)detailSamples(ctx,scans,config,(b,X)=>onEmpty(b,detailScore(X,weights)+config[23]/100),true)
   return []
  }
- scans.detail=yield* detailViewSteps(net,p,w,h,config)
+ scans.detail=yield* sharedView(scans.memo,'detail',detailViewSteps(net,p,w,h,config))
  const candidates=[],found=[]
  detailSamples(ctx,scans,config,(b,X)=>{
   const z=detailScore(X,weights)+config[23]/100

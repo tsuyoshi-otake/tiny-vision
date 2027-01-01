@@ -98,7 +98,7 @@ class BodyDetector{
  detect(...args){
   return runViews(this,this.views(...args))
  }
- *views(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail){
+ *views(p,w,h,limit=.7,minH=64,fast=false,settings=null,onEmpty,onDetail,memo){
   const count=fast&&this.calibration?1:this.mix?.[0]||1
   const f=luminance(p,w,h),views=[]
   for(const phase of phases.slice(0,count)){
@@ -108,7 +108,7 @@ class BodyDetector{
   if(!this.mix)return views[0]
   if(!settings||minH>h)return this.combine(views,h,limit)
   const normal=this.combine(views,h,-Infinity)
-  const all=yield* coverageSteps(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail)
+  const all=yield* coverageSteps(this,p,w,h,normal,minH,fast,f,settings,views,onEmpty,onDetail,memo)
   return all.filter(b=>b.score>=limit)
  }
  combine(views,h,limit=.7){

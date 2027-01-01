@@ -94,7 +94,7 @@ test('scalar observations and a partial SIMD retry do not duplicate proposals',a
  const net=new Model(model)
  if(!net.kernels)return
  // Use a model from the same scope as the simulated error.
- const [Retry,Failure]=Function('module',read('release/tiny-vision-5k-v26.0.js')+';return [TinyVision,KernelMemoryError]')()
+ const [Retry,Failure]=Function('module',read('release/tiny-vision-5k-v26.1.js')+';return [TinyVision,KernelMemoryError]')()
  const retry=new Retry(model)
  const scan=retry.kernels.scan
  let observed=0

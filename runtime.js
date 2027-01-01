@@ -97,6 +97,18 @@ class TinyVision{
   }):[]
   return time===null?a:this.tracker.update(a,time)
  }
+ // Standard stills only. A scheduler may dispatch a view to a separate
+ // instance with identical weights. The synchronous run() API is unchanged.
+ async runPhoto(p,w,h,dispatch){
+  if(!this.mix||!this.kernels||!dispatch)return this.run(p,w,h)
+  if(p.length!==w*h*4||w<1||h<1)throw Error('Invalid input')
+  return photoMix.run(this,p,w,h,dispatch)
+ }
+ photoView(p,w,h,source){
+  if(!this.mix||!this.kernels||![3,4].includes(source)||p.length!==w*h*4||w<1||h<1)
+   throw Error('Invalid photo worker request')
+  return photoMix.transformed(this,p,w,h,source)
+ }
  // Attach the pixels to the SIMD engine during compute(). A huge photo can
  // exceed the memory that the browser grants, then plain JavaScript runs.
  accelerate(p,w,h,compute){
@@ -112,13 +124,13 @@ class TinyVision{
  // A photo (including a paused frame) has more views than a playing frame.
  // Only grid inference crosses the CPU/GPU boundary. All decisions about
  // which views to open, the thresholds and merging use this same code.
- *photoViews(p,w,h,threshold,minHeight,extended,verify,gpu=false,pyramid=null){
+ *photoViews(p,w,h,threshold,minHeight,extended,verify,gpu=false,pyramid=null,memo=null){
   if(!extended||minHeight>64||minHeight>h||w*h>this.config[3]*10000)
-   return yield* this.person.views(p,w,h,threshold,minHeight,false,extended?this.coverage:null)
+   return yield* this.person.views(p,w,h,threshold,minHeight,false,extended?this.coverage:null,null,null,memo)
   const empty=[],detail=[]
   const boxes=yield* this.person.views(p,w,h,-Infinity,minHeight,false,this.coverage,(b,z)=>{
    if(z>=-this.emptyMargin)empty.push({...b,score:.7+(z+this.emptyMargin)})
-  },verify?(b,z)=>detail.push({...b,score:z}):null)
+  },verify?(b,z)=>detail.push({...b,score:z}):null,memo)
   const streams=gpu?yield {alternate:true,useFine:needsFine(this,boxes)}:pyramid?.(needsFine(this,boxes))
   return scaleAdditions(this,p,w,h,boxes,verify,empty,detail,streams).filter(b=>b.score>=threshold)
  }
