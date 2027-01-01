@@ -1,0 +1,112 @@
+[
+  {
+    "name": "front0",
+    "cost": 2500000,
+    "ratio": 8,
+    "epochs": 14,
+    "bits": 6,
+    "devF1Percent": 31.858,
+    "cut": 235824,
+    "tp": 198,
+    "fp": 351
+  },
+  {
+    "name": "front1",
+    "cost": 2500000,
+    "ratio": 8,
+    "epochs": 14,
+    "bits": 8,
+    "devF1Percent": 31.858,
+    "cut": 237863,
+    "tp": 198,
+    "fp": 351
+  },
+  {
+    "name": "front2",
+    "cost": 900000,
+    "ratio": 16,
+    "epochs": 18,
+    "bits": 6,
+    "devF1Percent": 30.215,
+    "cut": 243338,
+    "tp": 176,
+    "fp": 295
+  },
+  {
+    "name": "front3",
+    "cost": 900000,
+    "ratio": 16,
+    "epochs": 18,
+    "bits": 8,
+    "devF1Percent": 30.142,
+    "cut": 247972,
+    "tp": 181,
+    "fp": 326
+  },
+  {
+    "name": "front4",
+    "cost": 5600000,
+    "ratio": 12,
+    "epochs": 16,
+    "bits": 6,
+    "devF1Percent": 30.769,
+    "cut": 257358,
+    "tp": 182,
+    "fp": 307
+  },
+  {
+    "name": "front5",
+    "cost": 5600000,
+    "ratio": 12,
+    "epochs": 16,
+    "bits": 8,
+    "devF1Percent": 30.102,
+    "cut": 263106,
+    "tp": 177,
+    "fp": 305
+  },
+  {
+    "name": "front6",
+    "cost": 12000000,
+    "ratio": 16,
+    "epochs": 14,
+    "bits": 6,
+    "devF1Percent": 28.081,
+    "cut": 281459,
+    "tp": 180,
+    "fp": 408
+  },
+  {
+    "name": "front7",
+    "cost": 12000000,
+    "ratio": 16,
+    "epochs": 14,
+    "bits": 8,
+    "devF1Percent": 27.695,
+    "cut": 287553,
+    "tp": 176,
+    "fp": 401
+  },
+  {
+    "name": "front8",
+    "cost": 2200000,
+    "ratio": 28,
+    "epochs": 18,
+    "bits": 6,
+    "devF1Percent": 28.4,
+    "cut": 263946,
+    "tp": 189,
+    "fp": 448
+  },
+  {
+    "name": "front9",
+    "cost": 2200000,
+    "ratio": 28,
+    "epochs": 18,
+    "bits": 8,
+    "devF1Percent": 28.118,
+    "cut": 274150,
+    "tp": 186,
+    "fp": 443
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "developmentImages": 180,
+  "people": 694,
+  "stageCounts": {
+    "first_gate": 23067,
+    "after_tree_gate": 3216,
+    "after_cutoff": 2107,
+    "predicted_shape": 2107
+  },
+  "routeIfEvaluatedForAll": [
+    660,
+    21137,
+    1069,
+    201
+  ],
+  "overlapUpperBounds": {
+    "first_gate": 454,
+    "after_tree_gate": 272,
+    "after_cutoff": 240,
+    "predicted_shape": 223
+  },
+  "exactReplay": true
+}

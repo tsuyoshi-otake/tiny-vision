@@ -1,0 +1,27 @@
+{
+  "seed": 20270102,
+  "draws": 10000,
+  "contrast": "round2 minus round1, F1 percentage points",
+  "unit": "paired image, resampled separately within fixed and fresh",
+  "fixed": {
+    "deltaPoints": 3.7363,
+    "percentile95Points": [
+      2.0641,
+      5.3893
+    ]
+  },
+  "fresh": {
+    "deltaPoints": -1.1726,
+    "percentile95Points": [
+      -3.6692,
+      1.3769
+    ]
+  },
+  "combined": {
+    "deltaPoints": 2.1586,
+    "percentile95Points": [
+      0.7666,
+      3.5698
+    ]
+  }
+}

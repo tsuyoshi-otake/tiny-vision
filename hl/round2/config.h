@@ -1,0 +1,13 @@
+#define FIRST (166)
+#define NEXT (255)
+#define GATE (205000)
+#define EARLY (8)
+#define REJECT (220000)
+#define NT (26)
+#define GAIN (3)
+#define BIAS (0)
+#define SMALL (10000)
+#define CUTOFF (692848)
+#define NMS (34)
+#define USED 3488
+#define FINE 215

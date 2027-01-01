@@ -1,0 +1,32 @@
+{
+  "people": 1992,
+  "stageCounts": {
+    "first_gate": 72973,
+    "after_tree_gate": 9754,
+    "after_cutoff": 6754,
+    "predicted_shape": 6754
+  },
+  "routeIfEvaluatedForAll": [
+    2581,
+    67057,
+    2703,
+    632
+  ],
+  "overlapUpperBounds": {
+    "first_gate": 1333,
+    "after_tree_gate": 728,
+    "after_cutoff": 652,
+    "predicted_shape": 624
+  },
+  "exactReplay": true,
+  "split": "fixed",
+  "images": 500,
+  "tp": 537,
+  "round1HitsLost": {
+    "first_gate": 2,
+    "after_tree_gate": 53,
+    "after_cutoff": 36,
+    "predicted_shape": 4,
+    "ranking_nms_or_matching": 38
+  }
+}

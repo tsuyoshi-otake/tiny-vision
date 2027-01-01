@@ -1,0 +1,671 @@
+{
+  "settings": {
+    "compare": {
+      "lanes": 4,
+      "iou": 0.5,
+      "script": "9171d7dec09ce09732b07a8eb10d78f0f56dd6654f1201e4f0114ba3c2e2ae59",
+      "pipe": "f3421f82257913d5cd025dc87730b882ce4b64499c9b2d712dda8f24a01e5abe",
+      "js": "3cb097d894dcad32710fa58665c4623449e5f7b23a2daaef4f6aa5304619ebeb",
+      "weights": "5ad092b354779437e79cf725d6ab9710379a028a910933ea8420e8c8d498fb27"
+    },
+    "fixed": {
+      "labels": "16cb2577d840f860434a45f3f38c0eda44d76b69036657cad50918785a990328",
+      "csv": {
+        "val8": "ab5fcff137cbe0c63b2d2ee264c9a466505f2506af7511a37c89128a674355eb",
+        "check8": "fb94dd348ae7310397cc9517282d7e4ae206dcafc1591e7d03434b17e024f601"
+      }
+    },
+    "fresh": {
+      "labels": "5926027de92029c8d40f75c02a3359fd1c5b3b1859432d8538892b6802a830d8",
+      "csv": {
+        "fresh": "0b18ec8f740053364a5d944d39b06b3ff7afe95171acd358fe20a601b9cb39d0"
+      }
+    },
+    "old": {
+      "executable": "52f253b07680080e77ebdb806641379442b3d726722478e6b2528515ef20baf5",
+      "bytes": 4816
+    },
+    "newhl": {
+      "executable": "4f28d947187eff842bcd2e21c43e41014d915ad242fdf094e4535d3892c81cd1",
+      "bytes": 4928
+    }
+  },
+  "paired": false,
+  "results": {
+    "val8": {
+      "images": 200,
+      "people": 794,
+      "v262": {
+        "tp": 390,
+        "fp": 124,
+        "fn": 404,
+        "ignored": 2,
+        "distant_fp": 55,
+        "exclusive": 138,
+        "precision": 0.7587548638132295,
+        "recall": 0.491183879093199,
+        "f1": 0.5963302752293578,
+        "novel_vs_old": 162,
+        "novel_vs_newhl": 182,
+        "totalMs": 221854.186371,
+        "meanMs": 1109.2709318549998,
+        "medianMs": 1086.1467885,
+        "p95Ms": 1701.996477
+      },
+      "old": {
+        "tp": 265,
+        "fp": 491,
+        "fn": 529,
+        "ignored": 0,
+        "distant_fp": 175,
+        "exclusive": 22,
+        "precision": 0.3505291005291005,
+        "recall": 0.3337531486146096,
+        "f1": 0.3419354838709677,
+        "novel_vs_v262": 37,
+        "novel_vs_newhl": 66,
+        "totalMs": 5221.608924,
+        "meanMs": 26.10804462,
+        "medianMs": 25.370489,
+        "p95Ms": 37.715187,
+        "speedup": 42.48770629897138
+      },
+      "newhl": {
+        "tp": 228,
+        "fp": 229,
+        "fn": 566,
+        "ignored": 1,
+        "distant_fp": 56,
+        "exclusive": 5,
+        "precision": 0.4989059080962801,
+        "recall": 0.2871536523929471,
+        "f1": 0.3645083932853717,
+        "novel_vs_v262": 20,
+        "novel_vs_old": 29,
+        "totalMs": 4295.789972,
+        "meanMs": 21.478949859999997,
+        "medianMs": 20.719738,
+        "p95Ms": 33.843567,
+        "speedup": 51.644560794882366
+      },
+      "overlap": {
+        "all_three": 184,
+        "any_detector": 432,
+        "missed_by_all": 362,
+        "both_v262_old": 228,
+        "both_v262_newhl": 208,
+        "both_old_newhl": 199
+      },
+      "groups": {
+        "small": {
+          "people": 258,
+          "v262": {
+            "tp": 59,
+            "recall": 0.22868217054263565
+          },
+          "old": {
+            "tp": 28,
+            "recall": 0.10852713178294573
+          },
+          "newhl": {
+            "tp": 25,
+            "recall": 0.09689922480620156
+          }
+        },
+        "near": {
+          "people": 140,
+          "v262": {
+            "tp": 114,
+            "recall": 0.8142857142857143
+          },
+          "old": {
+            "tp": 96,
+            "recall": 0.6857142857142857
+          },
+          "newhl": {
+            "tp": 94,
+            "recall": 0.6714285714285714
+          }
+        },
+        "seated": {
+          "people": 50,
+          "v262": {
+            "tp": 24,
+            "recall": 0.48
+          },
+          "old": {
+            "tp": 20,
+            "recall": 0.4
+          },
+          "newhl": {
+            "tp": 20,
+            "recall": 0.4
+          }
+        },
+        "upright": {
+          "people": 344,
+          "v262": {
+            "tp": 266,
+            "recall": 0.7732558139534884
+          },
+          "old": {
+            "tp": 193,
+            "recall": 0.561046511627907
+          },
+          "newhl": {
+            "tp": 162,
+            "recall": 0.47093023255813954
+          }
+        }
+      }
+    },
+    "check8": {
+      "images": 300,
+      "people": 1198,
+      "v262": {
+        "tp": 555,
+        "fp": 188,
+        "fn": 643,
+        "ignored": 7,
+        "distant_fp": 84,
+        "exclusive": 225,
+        "precision": 0.746971736204576,
+        "recall": 0.46327212020033387,
+        "f1": 0.5718701700154559,
+        "novel_vs_old": 274,
+        "novel_vs_newhl": 272,
+        "totalMs": 301128.133656,
+        "meanMs": 1003.7604455200001,
+        "medianMs": 993.46947,
+        "p95Ms": 1493.600129
+      },
+      "old": {
+        "tp": 319,
+        "fp": 757,
+        "fn": 879,
+        "ignored": 0,
+        "distant_fp": 356,
+        "exclusive": 20,
+        "precision": 0.29646840148698883,
+        "recall": 0.2662771285475793,
+        "f1": 0.2805628847845207,
+        "novel_vs_v262": 38,
+        "novel_vs_newhl": 67,
+        "totalMs": 8143.200073,
+        "meanMs": 27.144000243333334,
+        "medianMs": 25.7611995,
+        "p95Ms": 44.860979,
+        "speedup": 36.97909064698477
+      },
+      "newhl": {
+        "tp": 309,
+        "fp": 375,
+        "fn": 889,
+        "ignored": 1,
+        "distant_fp": 136,
+        "exclusive": 8,
+        "precision": 0.4517543859649123,
+        "recall": 0.2579298831385643,
+        "f1": 0.3283740701381509,
+        "novel_vs_v262": 26,
+        "novel_vs_old": 57,
+        "totalMs": 6911.807112,
+        "meanMs": 23.039357040000002,
+        "medianMs": 21.093444,
+        "p95Ms": 35.227603,
+        "speedup": 43.56720735640807
+      },
+      "overlap": {
+        "all_three": 234,
+        "any_detector": 601,
+        "missed_by_all": 597,
+        "both_v262_old": 281,
+        "both_v262_newhl": 283,
+        "both_old_newhl": 252
+      },
+      "groups": {
+        "small": {
+          "people": 481,
+          "v262": {
+            "tp": 137,
+            "recall": 0.28482328482328484
+          },
+          "old": {
+            "tp": 34,
+            "recall": 0.07068607068607069
+          },
+          "newhl": {
+            "tp": 46,
+            "recall": 0.09563409563409564
+          }
+        },
+        "near": {
+          "people": 160,
+          "v262": {
+            "tp": 128,
+            "recall": 0.8
+          },
+          "old": {
+            "tp": 119,
+            "recall": 0.74375
+          },
+          "newhl": {
+            "tp": 111,
+            "recall": 0.69375
+          }
+        },
+        "seated": {
+          "people": 73,
+          "v262": {
+            "tp": 36,
+            "recall": 0.4931506849315068
+          },
+          "old": {
+            "tp": 17,
+            "recall": 0.2328767123287671
+          },
+          "newhl": {
+            "tp": 18,
+            "recall": 0.2465753424657534
+          }
+        },
+        "upright": {
+          "people": 412,
+          "v262": {
+            "tp": 328,
+            "recall": 0.7961165048543689
+          },
+          "old": {
+            "tp": 229,
+            "recall": 0.5558252427184466
+          },
+          "newhl": {
+            "tp": 218,
+            "recall": 0.529126213592233
+          }
+        }
+      }
+    },
+    "fixed": {
+      "images": 500,
+      "people": 1992,
+      "v262": {
+        "tp": 945,
+        "fp": 312,
+        "fn": 1047,
+        "ignored": 9,
+        "distant_fp": 139,
+        "exclusive": 363,
+        "precision": 0.7517899761336515,
+        "recall": 0.4743975903614458,
+        "f1": 0.5817174515235457,
+        "novel_vs_old": 436,
+        "novel_vs_newhl": 454,
+        "totalMs": 522982.320027,
+        "meanMs": 1045.964640054,
+        "medianMs": 1036.0515925,
+        "p95Ms": 1594.803348
+      },
+      "old": {
+        "tp": 584,
+        "fp": 1248,
+        "fn": 1408,
+        "ignored": 0,
+        "distant_fp": 531,
+        "exclusive": 42,
+        "precision": 0.31877729257641924,
+        "recall": 0.2931726907630522,
+        "f1": 0.3054393305439331,
+        "novel_vs_v262": 75,
+        "novel_vs_newhl": 133,
+        "totalMs": 13364.808997,
+        "meanMs": 26.729617994,
+        "medianMs": 25.5126535,
+        "p95Ms": 41.310297,
+        "speedup": 39.13129773455003
+      },
+      "newhl": {
+        "tp": 537,
+        "fp": 604,
+        "fn": 1455,
+        "ignored": 2,
+        "distant_fp": 192,
+        "exclusive": 13,
+        "precision": 0.4706397896581946,
+        "recall": 0.26957831325301207,
+        "f1": 0.34280242578997766,
+        "novel_vs_v262": 46,
+        "novel_vs_old": 86,
+        "totalMs": 11207.597084,
+        "meanMs": 22.415194168000003,
+        "medianMs": 20.8760825,
+        "p95Ms": 34.47587,
+        "speedup": 46.66319783868846
+      },
+      "overlap": {
+        "all_three": 418,
+        "any_detector": 1033,
+        "missed_by_all": 959,
+        "both_v262_old": 509,
+        "both_v262_newhl": 491,
+        "both_old_newhl": 451
+      },
+      "groups": {
+        "small": {
+          "people": 739,
+          "v262": {
+            "tp": 196,
+            "recall": 0.2652232746955345
+          },
+          "old": {
+            "tp": 62,
+            "recall": 0.08389715832205684
+          },
+          "newhl": {
+            "tp": 71,
+            "recall": 0.09607577807848444
+          }
+        },
+        "near": {
+          "people": 300,
+          "v262": {
+            "tp": 242,
+            "recall": 0.8066666666666666
+          },
+          "old": {
+            "tp": 215,
+            "recall": 0.7166666666666667
+          },
+          "newhl": {
+            "tp": 205,
+            "recall": 0.6833333333333333
+          }
+        },
+        "seated": {
+          "people": 123,
+          "v262": {
+            "tp": 60,
+            "recall": 0.4878048780487805
+          },
+          "old": {
+            "tp": 37,
+            "recall": 0.3008130081300813
+          },
+          "newhl": {
+            "tp": 38,
+            "recall": 0.3089430894308943
+          }
+        },
+        "upright": {
+          "people": 756,
+          "v262": {
+            "tp": 594,
+            "recall": 0.7857142857142857
+          },
+          "old": {
+            "tp": 422,
+            "recall": 0.5582010582010583
+          },
+          "newhl": {
+            "tp": 380,
+            "recall": 0.5026455026455027
+          }
+        }
+      }
+    },
+    "fresh": {
+      "images": 200,
+      "people": 973,
+      "v262": {
+        "tp": 440,
+        "fp": 204,
+        "fn": 533,
+        "ignored": 3,
+        "distant_fp": 94,
+        "exclusive": 173,
+        "precision": 0.6832298136645962,
+        "recall": 0.4522096608427544,
+        "f1": 0.54421768707483,
+        "novel_vs_old": 196,
+        "novel_vs_newhl": 232,
+        "totalMs": 189586.179395,
+        "meanMs": 947.9308969750001,
+        "medianMs": 938.5092985,
+        "p95Ms": 1420.792925
+      },
+      "old": {
+        "tp": 297,
+        "fp": 532,
+        "fn": 676,
+        "ignored": 2,
+        "distant_fp": 193,
+        "exclusive": 29,
+        "precision": 0.35826296743063935,
+        "recall": 0.3052415210688592,
+        "f1": 0.32963374028856823,
+        "novel_vs_v262": 53,
+        "novel_vs_newhl": 88,
+        "totalMs": 5106.371116,
+        "meanMs": 25.531855580000002,
+        "medianMs": 24.91948,
+        "p95Ms": 37.538932,
+        "speedup": 37.127379716088775
+      },
+      "newhl": {
+        "tp": 237,
+        "fp": 281,
+        "fn": 736,
+        "ignored": 0,
+        "distant_fp": 88,
+        "exclusive": 5,
+        "precision": 0.4575289575289575,
+        "recall": 0.24357656731757452,
+        "f1": 0.317907444668008,
+        "novel_vs_v262": 29,
+        "novel_vs_old": 28,
+        "totalMs": 4667.634443,
+        "meanMs": 23.338172215,
+        "medianMs": 20.9949155,
+        "p95Ms": 36.932364,
+        "speedup": 40.61718665207819
+      },
+      "overlap": {
+        "all_three": 185,
+        "any_detector": 498,
+        "missed_by_all": 475,
+        "both_v262_old": 244,
+        "both_v262_newhl": 208,
+        "both_old_newhl": 209
+      },
+      "groups": {
+        "small": {
+          "people": 309,
+          "v262": {
+            "tp": 66,
+            "recall": 0.21359223300970873
+          },
+          "old": {
+            "tp": 16,
+            "recall": 0.05177993527508091
+          },
+          "newhl": {
+            "tp": 22,
+            "recall": 0.07119741100323625
+          }
+        },
+        "near": {
+          "people": 140,
+          "v262": {
+            "tp": 101,
+            "recall": 0.7214285714285714
+          },
+          "old": {
+            "tp": 94,
+            "recall": 0.6714285714285714
+          },
+          "newhl": {
+            "tp": 77,
+            "recall": 0.55
+          }
+        },
+        "seated": {
+          "people": 77,
+          "v262": {
+            "tp": 48,
+            "recall": 0.6233766233766234
+          },
+          "old": {
+            "tp": 39,
+            "recall": 0.5064935064935064
+          },
+          "newhl": {
+            "tp": 31,
+            "recall": 0.4025974025974026
+          }
+        },
+        "upright": {
+          "people": 405,
+          "v262": {
+            "tp": 301,
+            "recall": 0.7432098765432099
+          },
+          "old": {
+            "tp": 231,
+            "recall": 0.5703703703703704
+          },
+          "newhl": {
+            "tp": 181,
+            "recall": 0.4469135802469136
+          }
+        }
+      }
+    },
+    "combined": {
+      "images": 700,
+      "people": 2965,
+      "v262": {
+        "tp": 1385,
+        "fp": 516,
+        "fn": 1580,
+        "ignored": 12,
+        "distant_fp": 233,
+        "exclusive": 536,
+        "precision": 0.728563913729616,
+        "recall": 0.4671163575042159,
+        "f1": 0.5692560624743116,
+        "novel_vs_old": 632,
+        "novel_vs_newhl": 686,
+        "totalMs": 712568.499422,
+        "meanMs": 1017.9549991742857,
+        "medianMs": 1008.056626,
+        "p95Ms": 1568.770427
+      },
+      "old": {
+        "tp": 881,
+        "fp": 1780,
+        "fn": 2084,
+        "ignored": 2,
+        "distant_fp": 724,
+        "exclusive": 71,
+        "precision": 0.3310785419015408,
+        "recall": 0.29713322091062394,
+        "f1": 0.3131887664415215,
+        "novel_vs_v262": 128,
+        "novel_vs_newhl": 221,
+        "totalMs": 18471.180113,
+        "meanMs": 26.38740016142857,
+        "medianMs": 25.4408725,
+        "p95Ms": 40.221201,
+        "speedup": 38.577313147441785
+      },
+      "newhl": {
+        "tp": 774,
+        "fp": 885,
+        "fn": 2191,
+        "ignored": 2,
+        "distant_fp": 280,
+        "exclusive": 18,
+        "precision": 0.4665461121157324,
+        "recall": 0.26104553119730184,
+        "f1": 0.33477508650519033,
+        "novel_vs_v262": 75,
+        "novel_vs_old": 114,
+        "totalMs": 15875.231527,
+        "meanMs": 22.678902181428573,
+        "medianMs": 20.9047865,
+        "p95Ms": 35.756164,
+        "speedup": 44.88555006017331
+      },
+      "overlap": {
+        "all_three": 603,
+        "any_detector": 1531,
+        "missed_by_all": 1434,
+        "both_v262_old": 753,
+        "both_v262_newhl": 699,
+        "both_old_newhl": 660
+      },
+      "groups": {
+        "small": {
+          "people": 1048,
+          "v262": {
+            "tp": 262,
+            "recall": 0.25
+          },
+          "old": {
+            "tp": 78,
+            "recall": 0.07442748091603053
+          },
+          "newhl": {
+            "tp": 93,
+            "recall": 0.08874045801526717
+          }
+        },
+        "near": {
+          "people": 440,
+          "v262": {
+            "tp": 343,
+            "recall": 0.7795454545454545
+          },
+          "old": {
+            "tp": 309,
+            "recall": 0.7022727272727273
+          },
+          "newhl": {
+            "tp": 282,
+            "recall": 0.6409090909090909
+          }
+        },
+        "seated": {
+          "people": 200,
+          "v262": {
+            "tp": 108,
+            "recall": 0.54
+          },
+          "old": {
+            "tp": 76,
+            "recall": 0.38
+          },
+          "newhl": {
+            "tp": 69,
+            "recall": 0.345
+          }
+        },
+        "upright": {
+          "people": 1161,
+          "v262": {
+            "tp": 895,
+            "recall": 0.7708871662360034
+          },
+          "old": {
+            "tp": 653,
+            "recall": 0.5624461670973299
+          },
+          "newhl": {
+            "tp": 561,
+            "recall": 0.48320413436692505
+          }
+        }
+      }
+    }
+  }
+}
