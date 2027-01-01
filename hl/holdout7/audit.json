@@ -1,0 +1,40 @@
+{
+  "holdout": 200,
+  "groups": {
+    "people": {
+      "images": 150,
+      "people": 321,
+      "ignore": 148
+    },
+    "background": {
+      "images": 50,
+      "people": 0,
+      "ignore": 0
+    }
+  },
+  "candidate_counts": {
+    "background": 2257,
+    "people": 1293,
+    "excluded": 135
+  },
+  "historical_csv_count": 40,
+  "historical_distinct_values": {
+    "image_ids": 17940,
+    "photos": 17923,
+    "jpeg": 17936,
+    "rgb": 2198
+  },
+  "local_images_decoded": {
+    "previous_holdouts": [
+      200,
+      200,
+      200,
+      200,
+      115,
+      200
+    ],
+    "fixed": 500,
+    "training_and_development": 1800
+  },
+  "matches_to_holdout": 0
+}

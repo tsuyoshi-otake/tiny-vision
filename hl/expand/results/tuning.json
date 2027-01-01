@@ -1,0 +1,79 @@
+{
+  "previousCheckpoint": "hl/refine/retrain.sh output best.pt",
+  "seed": 20270108,
+  "candidatePatches": 55381,
+  "jitteredPatches": 13552,
+  "positive": 25542,
+  "negative": 40303,
+  "dev": 2899,
+  "devEligible": 2886,
+  "parameters": 53926,
+  "chosenEpoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.0221,
+      "cnnAP": 0.52707,
+      "combinedAP": 0.67114
+    },
+    {
+      "epoch": 2,
+      "loss": 0.9921,
+      "cnnAP": 0.51973,
+      "combinedAP": 0.67138
+    },
+    {
+      "epoch": 3,
+      "loss": 0.982,
+      "cnnAP": 0.54488,
+      "combinedAP": 0.67412
+    },
+    {
+      "epoch": 4,
+      "loss": 0.9708,
+      "cnnAP": 0.5341,
+      "combinedAP": 0.67374
+    },
+    {
+      "epoch": 5,
+      "loss": 0.952,
+      "cnnAP": 0.53784,
+      "combinedAP": 0.67247
+    },
+    {
+      "epoch": 6,
+      "loss": 0.9435,
+      "cnnAP": 0.54353,
+      "combinedAP": 0.67367
+    },
+    {
+      "epoch": 7,
+      "loss": 0.9331,
+      "cnnAP": 0.53889,
+      "combinedAP": 0.67347
+    },
+    {
+      "epoch": 8,
+      "loss": 0.9166,
+      "cnnAP": 0.53594,
+      "combinedAP": 0.67289
+    },
+    {
+      "epoch": 9,
+      "loss": 0.906,
+      "cnnAP": 0.53696,
+      "combinedAP": 0.67312
+    },
+    {
+      "epoch": 10,
+      "loss": 0.9155,
+      "cnnAP": 0.53775,
+      "combinedAP": 0.67359
+    }
+  ],
+  "exportComparison": {
+    "maxAbs": 0.0026222467,
+    "meanAbs": 0.00018203011
+  },
+  "cnnSHA256": "381fbd7152bd252fe42773cee29bcb4d47666d8e1b70d22b2375514dc41a4f3d"
+}

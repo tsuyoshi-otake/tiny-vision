@@ -1,0 +1,198 @@
+{
+  "images": 180,
+  "labelsSha256": "ecd0dadda9a6a22f314706c2ca32345c0b29b3569e0be600bc62a08177231076",
+  "executables": {
+    "../refine/shards": "8255e53cc08fb803ee1412433b36205533303ff3487926c8fd360c0fc08b8840",
+    "scout": "44777c31c06dcda5f2f0d2f88739da5f0134d27a2672f0bb04989d337a4554eb"
+  },
+  "split": "train2017 development, zero-based index % 10 == 0, no flips",
+  "criterion": "Maximum one-to-one IoU matching per frame; small GT (h < 75) matched independently; zero FP oracle",
+  "eligibility": "Native candidates h >= 23 and w >= 4, returned order preserved",
+  "nativeRawCounts": {
+    "prior": 4184,
+    "scout": 5105
+  },
+  "cache": {
+    "sha256": "48935662cbfa21f790eff92b1286c5c3306e083b1ccb48711dd017a92b164ecb",
+    "rows": 12035,
+    "schedule": {
+      "start": 8.25,
+      "step": 1.36,
+      "full": 13,
+      "limit": 28
+    },
+    "identicalScoutFrames": 180
+  },
+  "results": {
+    "prior20": {
+      "proposals": 2790,
+      "meanProposals": 15.5,
+      "all": {
+        "people": 694,
+        "0.5": {
+          "tp": 375,
+          "fn": 319,
+          "maxRecall": 0.5403458213256485,
+          "maxF1": 0.7015902712815716
+        },
+        "0.3": {
+          "tp": 518,
+          "fn": 176,
+          "maxRecall": 0.7463976945244957,
+          "maxF1": 0.8547854785478548
+        }
+      },
+      "small": {
+        "people": 205,
+        "0.5": {
+          "tp": 67,
+          "fn": 138,
+          "maxRecall": 0.32682926829268294,
+          "maxF1": 0.49264705882352944
+        },
+        "0.3": {
+          "tp": 100,
+          "fn": 105,
+          "maxRecall": 0.4878048780487805,
+          "maxF1": 0.6557377049180327
+        }
+      }
+    },
+    "scout20": {
+      "proposals": 3184,
+      "meanProposals": 17.68888888888889,
+      "all": {
+        "people": 694,
+        "0.5": {
+          "tp": 365,
+          "fn": 329,
+          "maxRecall": 0.5259365994236311,
+          "maxF1": 0.6893295561850803
+        },
+        "0.3": {
+          "tp": 518,
+          "fn": 176,
+          "maxRecall": 0.7463976945244957,
+          "maxF1": 0.8547854785478548
+        }
+      },
+      "small": {
+        "people": 205,
+        "0.5": {
+          "tp": 68,
+          "fn": 137,
+          "maxRecall": 0.33170731707317075,
+          "maxF1": 0.4981684981684982
+        },
+        "0.3": {
+          "tp": 101,
+          "fn": 104,
+          "maxRecall": 0.4926829268292683,
+          "maxF1": 0.6601307189542484
+        }
+      }
+    },
+    "scout28": {
+      "proposals": 3998,
+      "meanProposals": 22.211111111111112,
+      "all": {
+        "people": 694,
+        "0.5": {
+          "tp": 380,
+          "fn": 314,
+          "maxRecall": 0.547550432276657,
+          "maxF1": 0.707635009310987
+        },
+        "0.3": {
+          "tp": 529,
+          "fn": 165,
+          "maxRecall": 0.7622478386167147,
+          "maxF1": 0.8650858544562551
+        }
+      },
+      "small": {
+        "people": 205,
+        "0.5": {
+          "tp": 75,
+          "fn": 130,
+          "maxRecall": 0.36585365853658536,
+          "maxF1": 0.5357142857142857
+        },
+        "0.3": {
+          "tp": 110,
+          "fn": 95,
+          "maxRecall": 0.5365853658536586,
+          "maxF1": 0.6984126984126984
+        }
+      }
+    },
+    "scoutAll": {
+      "proposals": 5105,
+      "meanProposals": 28.36111111111111,
+      "all": {
+        "people": 694,
+        "0.5": {
+          "tp": 394,
+          "fn": 300,
+          "maxRecall": 0.5677233429394812,
+          "maxF1": 0.7242647058823529
+        },
+        "0.3": {
+          "tp": 547,
+          "fn": 147,
+          "maxRecall": 0.7881844380403458,
+          "maxF1": 0.8815471394037067
+        }
+      },
+      "small": {
+        "people": 205,
+        "0.5": {
+          "tp": 81,
+          "fn": 124,
+          "maxRecall": 0.3951219512195122,
+          "maxF1": 0.5664335664335665
+        },
+        "0.3": {
+          "tp": 120,
+          "fn": 85,
+          "maxRecall": 0.5853658536585366,
+          "maxF1": 0.7384615384615385
+        }
+      }
+    },
+    "cnnAssisted": {
+      "proposals": 12035,
+      "meanProposals": 66.86111111111111,
+      "all": {
+        "people": 694,
+        "0.5": {
+          "tp": 485,
+          "fn": 209,
+          "maxRecall": 0.6988472622478387,
+          "maxF1": 0.8227311280746396
+        },
+        "0.3": {
+          "tp": 589,
+          "fn": 105,
+          "maxRecall": 0.8487031700288185,
+          "maxF1": 0.9181605611847233
+        }
+      },
+      "small": {
+        "people": 205,
+        "0.5": {
+          "tp": 88,
+          "fn": 117,
+          "maxRecall": 0.4292682926829268,
+          "maxF1": 0.6006825938566553
+        },
+        "0.3": {
+          "tp": 126,
+          "fn": 79,
+          "maxRecall": 0.6146341463414634,
+          "maxF1": 0.7613293051359517
+        }
+      }
+    }
+  }
+}

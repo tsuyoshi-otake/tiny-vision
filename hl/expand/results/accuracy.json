@@ -1,0 +1,1415 @@
+{
+  "seed": 20270107,
+  "bootstrapDraws": 10000,
+  "strata": {
+    "val8": 200,
+    "check8": 300,
+    "people": 150,
+    "background": 50
+  },
+  "bootstrap": "Paired image percentile intervals, expanded minus comparator. F1 differences in percentage points, TP and FP differences in counts.",
+  "fpBins": {
+    "distant_fp": "IoU < 0.1",
+    "partial_fp": "0.1 <= IoU < 0.5",
+    "duplicate_fp": "IoU >= 0.5 with an already matched GT"
+  },
+  "ledgerSHA256": {
+    "fixed": "6fbf1f700f3693fa065fef6dee73a9204452d5522425988e6ff32fcb467a52a3",
+    "fresh": "31ade3b7f0ff0c02fbaeb9fb8e32a44fd6fb25df478d1965628e4e0a44b530d8",
+    "spot": "2f359e4da5c739ed2be4141fd427a6ff6f5e7f42f036fdc2fb9d486b0ee615ea"
+  },
+  "results": {
+    "fixed": {
+      "images": 500,
+      "people": 1992,
+      "v262": {
+        "tp": 945,
+        "fp": 312,
+        "fn": 1047,
+        "ignored": 9,
+        "distant_fp": 139,
+        "partial_fp": 171,
+        "duplicate_fp": 2,
+        "fpPerImage": 0.624,
+        "imagesWithFP": 171,
+        "precision": 0.7517899761336515,
+        "recall": 0.4743975903614458,
+        "f1": 0.5817174515235457
+      },
+      "previous": {
+        "tp": 904,
+        "fp": 345,
+        "fn": 1088,
+        "ignored": 9,
+        "distant_fp": 138,
+        "partial_fp": 205,
+        "duplicate_fp": 2,
+        "fpPerImage": 0.69,
+        "imagesWithFP": 206,
+        "precision": 0.7237790232185749,
+        "recall": 0.4538152610441767,
+        "f1": 0.5578525146559704
+      },
+      "expanded": {
+        "tp": 1027,
+        "fp": 571,
+        "fn": 965,
+        "ignored": 17,
+        "distant_fp": 199,
+        "partial_fp": 349,
+        "duplicate_fp": 23,
+        "fpPerImage": 1.142,
+        "imagesWithFP": 276,
+        "precision": 0.6426783479349186,
+        "recall": 0.5155622489959839,
+        "f1": 0.5721448467966573
+      },
+      "vsPrevious": {
+        "deltaPoints": 1.4292332140686925,
+        "pairedImageBootstrap95": [
+          0.0146,
+          2.8271
+        ],
+        "deltaTp": 123,
+        "deltaTp95": [
+          94.0,
+          153.0
+        ],
+        "deltaFp": 226,
+        "deltaFp95": [
+          185.0,
+          269.0
+        ],
+        "gained": 168,
+        "lost": 45
+      },
+      "vsV262": {
+        "deltaPoints": -0.9572604726888367,
+        "pairedImageBootstrap95": [
+          -2.7709,
+          0.7735
+        ],
+        "deltaTp": 82,
+        "deltaTp95": [
+          45.0,
+          119.0
+        ],
+        "deltaFp": 259,
+        "deltaFp95": [
+          213.0,
+          309.0
+        ],
+        "gained": 179,
+        "lost": 97
+      },
+      "groups": {
+        "small": {
+          "people": 739,
+          "v262": 196,
+          "previous": 177,
+          "expanded": 218
+        },
+        "near": {
+          "people": 300,
+          "v262": 242,
+          "previous": 250,
+          "expanded": 264
+        },
+        "seated": {
+          "people": 123,
+          "v262": 60,
+          "previous": 68,
+          "expanded": 71
+        },
+        "upright": {
+          "people": 756,
+          "v262": 594,
+          "previous": 549,
+          "expanded": 589
+        }
+      },
+      "timing": {
+        "images": 500,
+        "livePhotos": 0,
+        "archivedPhotos": 500,
+        "v262": {
+          "totalMs": 215375.112977,
+          "meanMs": 430.75022595400003,
+          "medianMs": 418.686959,
+          "p95Ms": 676.324847
+        },
+        "previous": {
+          "totalMs": 12850.736869,
+          "meanMs": 25.701473738,
+          "medianMs": 25.1370595,
+          "p95Ms": 40.060953
+        },
+        "expanded": {
+          "totalMs": 14342.780733,
+          "meanMs": 28.685561466,
+          "medianMs": 26.609754,
+          "p95Ms": 41.677683
+        },
+        "previousVsV262": 16.75974811191973,
+        "expandedVsV262": 15.016273133246958,
+        "expandedVsPrevious": 0.8959724831763557,
+        "fasterThanV262": 500,
+        "fasterThanPrevious": 172
+      },
+      "stats": {
+        "previous": {
+          "candidates": {
+            "samples": 500,
+            "total": 27786,
+            "mean": 55.572
+          },
+          "cells": {
+            "samples": 500,
+            "total": 798900,
+            "mean": 1597.8
+          },
+          "checked": {
+            "samples": 500,
+            "total": 7989,
+            "mean": 15.978
+          },
+          "hlNs": {
+            "samples": 500,
+            "total": 3643539942,
+            "mean": 7287079.884
+          },
+          "inputCells": {
+            "samples": 500,
+            "total": 7893132,
+            "mean": 15786.264
+          },
+          "localScans": {
+            "samples": 500,
+            "total": 31956,
+            "mean": 63.912
+          },
+          "proposed": {
+            "samples": 500,
+            "total": 12914,
+            "mean": 25.828
+          },
+          "scans": {
+            "samples": 500,
+            "total": 31956,
+            "mean": 63.912
+          },
+          "verified": {
+            "samples": 500,
+            "total": 3180,
+            "mean": 6.36
+          },
+          "verifierNs": {
+            "samples": 500,
+            "total": 893001512,
+            "mean": 1786003.024
+          }
+        },
+        "expanded": {
+          "candidates": {
+            "samples": 500,
+            "total": 33699,
+            "mean": 67.398
+          },
+          "cells": {
+            "samples": 500,
+            "total": 4084863,
+            "mean": 8169.726
+          },
+          "checked": {
+            "samples": 500,
+            "total": 11476,
+            "mean": 22.952
+          },
+          "describeNs": {
+            "samples": 500,
+            "total": 5439062320,
+            "mean": 10878124.64
+          },
+          "frontNs": {
+            "samples": 500,
+            "total": 4767871328,
+            "mean": 9535742.656
+          },
+          "hlNs": {
+            "samples": 500,
+            "total": 4233298766,
+            "mean": 8466597.532
+          },
+          "inputCells": {
+            "samples": 500,
+            "total": 14279565,
+            "mean": 28559.13
+          },
+          "localNs": {
+            "samples": 500,
+            "total": 2215678197,
+            "mean": 4431356.394
+          },
+          "localScans": {
+            "samples": 500,
+            "total": 35214,
+            "mean": 70.428
+          },
+          "proposed": {
+            "samples": 500,
+            "total": 15594,
+            "mean": 31.188
+          },
+          "rankNs": {
+            "samples": 500,
+            "total": 788349944,
+            "mean": 1576699.888
+          },
+          "scans": {
+            "samples": 500,
+            "total": 38296,
+            "mean": 76.592
+          },
+          "scored": {
+            "samples": 500,
+            "total": 32803,
+            "mean": 65.606
+          },
+          "verified": {
+            "samples": 500,
+            "total": 3006,
+            "mean": 6.012
+          },
+          "verifyNs": {
+            "samples": 500,
+            "total": 1097420755,
+            "mean": 2194841.51
+          },
+          "wideScans": {
+            "samples": 500,
+            "total": 3082,
+            "mean": 6.164
+          }
+        }
+      }
+    },
+    "fresh": {
+      "images": 200,
+      "people": 321,
+      "v262": {
+        "tp": 65,
+        "fp": 117,
+        "fn": 256,
+        "ignored": 0,
+        "distant_fp": 71,
+        "partial_fp": 46,
+        "duplicate_fp": 0,
+        "fpPerImage": 0.585,
+        "imagesWithFP": 74,
+        "precision": 0.35714285714285715,
+        "recall": 0.20249221183800623,
+        "f1": 0.2584493041749503
+      },
+      "previous": {
+        "tp": 100,
+        "fp": 127,
+        "fn": 221,
+        "ignored": 4,
+        "distant_fp": 75,
+        "partial_fp": 52,
+        "duplicate_fp": 0,
+        "fpPerImage": 0.635,
+        "imagesWithFP": 93,
+        "precision": 0.44052863436123346,
+        "recall": 0.3115264797507788,
+        "f1": 0.36496350364963503
+      },
+      "expanded": {
+        "tp": 135,
+        "fp": 210,
+        "fn": 186,
+        "ignored": 5,
+        "distant_fp": 116,
+        "partial_fp": 88,
+        "duplicate_fp": 6,
+        "fpPerImage": 1.05,
+        "imagesWithFP": 122,
+        "precision": 0.391304347826087,
+        "recall": 0.4205607476635514,
+        "f1": 0.40540540540540543
+      },
+      "vsPrevious": {
+        "deltaPoints": 4.0441901755770395,
+        "pairedImageBootstrap95": [
+          0.3171,
+          7.5857
+        ],
+        "deltaTp": 35,
+        "deltaTp95": [
+          22.0,
+          48.0
+        ],
+        "deltaFp": 83,
+        "deltaFp95": [
+          60.0,
+          107.0
+        ],
+        "gained": 41,
+        "lost": 6
+      },
+      "vsV262": {
+        "deltaPoints": 14.69561012304551,
+        "pairedImageBootstrap95": [
+          9.9681,
+          19.5517
+        ],
+        "deltaTp": 70,
+        "deltaTp95": [
+          54.0,
+          87.0
+        ],
+        "deltaFp": 93,
+        "deltaFp95": [
+          65.0,
+          122.0
+        ],
+        "gained": 76,
+        "lost": 6
+      },
+      "groups": {
+        "small": {
+          "people": 117,
+          "v262": 16,
+          "previous": 27,
+          "expanded": 36
+        },
+        "near": {
+          "people": 69,
+          "v262": 27,
+          "previous": 41,
+          "expanded": 53
+        },
+        "seated": {
+          "people": 17,
+          "v262": 4,
+          "previous": 5,
+          "expanded": 6
+        },
+        "upright": {
+          "people": 0,
+          "v262": 0,
+          "previous": 0,
+          "expanded": 0
+        }
+      },
+      "timing": {
+        "images": 200,
+        "livePhotos": 200,
+        "archivedPhotos": 0,
+        "v262": {
+          "totalMs": 56966.652741,
+          "meanMs": 284.833263705,
+          "medianMs": 276.768182,
+          "p95Ms": 600.025505
+        },
+        "previous": {
+          "totalMs": 4743.143363,
+          "meanMs": 23.715716815,
+          "medianMs": 22.6350585,
+          "p95Ms": 42.141544
+        },
+        "expanded": {
+          "totalMs": 6265.047048,
+          "meanMs": 31.32523524,
+          "medianMs": 27.4713935,
+          "p95Ms": 52.353158
+        },
+        "previousVsV262": 12.010316446553503,
+        "expandedVsV262": 9.092773335067857,
+        "expandedVsPrevious": 0.7570802464307368,
+        "fasterThanV262": 199,
+        "fasterThanPrevious": 46
+      },
+      "stats": {
+        "previous": {
+          "candidates": {
+            "samples": 200,
+            "total": 9309,
+            "mean": 46.545
+          },
+          "cells": {
+            "samples": 200,
+            "total": 247000,
+            "mean": 1235.0
+          },
+          "checked": {
+            "samples": 200,
+            "total": 2470,
+            "mean": 12.35
+          },
+          "hlNs": {
+            "samples": 200,
+            "total": 1454571416,
+            "mean": 7272857.08
+          },
+          "inputCells": {
+            "samples": 200,
+            "total": 2440360,
+            "mean": 12201.8
+          },
+          "localScans": {
+            "samples": 200,
+            "total": 9880,
+            "mean": 49.4
+          },
+          "proposed": {
+            "samples": 200,
+            "total": 3632,
+            "mean": 18.16
+          },
+          "scans": {
+            "samples": 200,
+            "total": 9880,
+            "mean": 49.4
+          },
+          "verified": {
+            "samples": 200,
+            "total": 860,
+            "mean": 4.3
+          },
+          "verifierNs": {
+            "samples": 200,
+            "total": 369880263,
+            "mean": 1849401.315
+          }
+        },
+        "expanded": {
+          "candidates": {
+            "samples": 200,
+            "total": 12813,
+            "mean": 64.065
+          },
+          "cells": {
+            "samples": 200,
+            "total": 1552655,
+            "mean": 7763.275
+          },
+          "checked": {
+            "samples": 200,
+            "total": 3901,
+            "mean": 19.505
+          },
+          "describeNs": {
+            "samples": 200,
+            "total": 2603403421,
+            "mean": 13017017.105
+          },
+          "frontNs": {
+            "samples": 200,
+            "total": 2140659017,
+            "mean": 10703295.085
+          },
+          "hlNs": {
+            "samples": 200,
+            "total": 1966105762,
+            "mean": 9830528.81
+          },
+          "inputCells": {
+            "samples": 200,
+            "total": 5195243,
+            "mean": 25976.215
+          },
+          "localNs": {
+            "samples": 200,
+            "total": 830433358,
+            "mean": 4152166.79
+          },
+          "localScans": {
+            "samples": 200,
+            "total": 12198,
+            "mean": 60.99
+          },
+          "proposed": {
+            "samples": 200,
+            "total": 5318,
+            "mean": 26.59
+          },
+          "rankNs": {
+            "samples": 200,
+            "total": 286481172,
+            "mean": 1432405.86
+          },
+          "scans": {
+            "samples": 200,
+            "total": 13415,
+            "mean": 67.075
+          },
+          "scored": {
+            "samples": 200,
+            "total": 12206,
+            "mean": 61.03
+          },
+          "verified": {
+            "samples": 200,
+            "total": 791,
+            "mean": 3.955
+          },
+          "verifyNs": {
+            "samples": 200,
+            "total": 383771752,
+            "mean": 1918858.76
+          },
+          "wideScans": {
+            "samples": 200,
+            "total": 1217,
+            "mean": 6.085
+          }
+        }
+      }
+    },
+    "people": {
+      "images": 150,
+      "people": 321,
+      "v262": {
+        "tp": 65,
+        "fp": 87,
+        "fn": 256,
+        "ignored": 0,
+        "distant_fp": 41,
+        "partial_fp": 46,
+        "duplicate_fp": 0,
+        "fpPerImage": 0.58,
+        "imagesWithFP": 57,
+        "precision": 0.4276315789473684,
+        "recall": 0.20249221183800623,
+        "f1": 0.2748414376321353
+      },
+      "previous": {
+        "tp": 100,
+        "fp": 101,
+        "fn": 221,
+        "ignored": 4,
+        "distant_fp": 49,
+        "partial_fp": 52,
+        "duplicate_fp": 0,
+        "fpPerImage": 0.6733333333333333,
+        "imagesWithFP": 73,
+        "precision": 0.4975124378109453,
+        "recall": 0.3115264797507788,
+        "f1": 0.3831417624521073
+      },
+      "expanded": {
+        "tp": 135,
+        "fp": 166,
+        "fn": 186,
+        "ignored": 5,
+        "distant_fp": 72,
+        "partial_fp": 88,
+        "duplicate_fp": 6,
+        "fpPerImage": 1.1066666666666667,
+        "imagesWithFP": 93,
+        "precision": 0.4485049833887043,
+        "recall": 0.4205607476635514,
+        "f1": 0.4340836012861736
+      },
+      "vsPrevious": {
+        "deltaPoints": 5.094183883406633,
+        "pairedImageBootstrap95": [
+          1.2813,
+          8.7788
+        ],
+        "deltaTp": 35,
+        "deltaTp95": [
+          22.0,
+          48.0
+        ],
+        "deltaFp": 65,
+        "deltaFp95": [
+          44.0,
+          87.0
+        ],
+        "gained": 41,
+        "lost": 6
+      },
+      "vsV262": {
+        "deltaPoints": 15.924216365403831,
+        "pairedImageBootstrap95": [
+          11.023,
+          21.0159
+        ],
+        "deltaTp": 70,
+        "deltaTp95": [
+          54.0,
+          87.0
+        ],
+        "deltaFp": 79,
+        "deltaFp95": [
+          53.0,
+          105.0
+        ],
+        "gained": 76,
+        "lost": 6
+      },
+      "groups": {
+        "small": {
+          "people": 117,
+          "v262": 16,
+          "previous": 27,
+          "expanded": 36
+        },
+        "near": {
+          "people": 69,
+          "v262": 27,
+          "previous": 41,
+          "expanded": 53
+        },
+        "seated": {
+          "people": 17,
+          "v262": 4,
+          "previous": 5,
+          "expanded": 6
+        },
+        "upright": {
+          "people": 0,
+          "v262": 0,
+          "previous": 0,
+          "expanded": 0
+        }
+      },
+      "timing": {
+        "images": 150,
+        "livePhotos": 150,
+        "archivedPhotos": 0,
+        "v262": {
+          "totalMs": 44440.89502,
+          "meanMs": 296.2726334666667,
+          "medianMs": 295.8951235,
+          "p95Ms": 593.393652
+        },
+        "previous": {
+          "totalMs": 3565.471723,
+          "meanMs": 23.76981148666667,
+          "medianMs": 22.7142195,
+          "p95Ms": 44.236487
+        },
+        "expanded": {
+          "totalMs": 4661.936863,
+          "meanMs": 31.079579086666666,
+          "medianMs": 27.1328605,
+          "p95Ms": 52.147714
+        },
+        "previousVsV262": 12.46423993025172,
+        "expandedVsV262": 9.53271061491851,
+        "expandedVsPrevious": 0.7648048070530037,
+        "fasterThanV262": 149,
+        "fasterThanPrevious": 38
+      },
+      "stats": {
+        "previous": {
+          "candidates": {
+            "samples": 150,
+            "total": 7138,
+            "mean": 47.586666666666666
+          },
+          "cells": {
+            "samples": 150,
+            "total": 191300,
+            "mean": 1275.3333333333333
+          },
+          "checked": {
+            "samples": 150,
+            "total": 1913,
+            "mean": 12.753333333333334
+          },
+          "hlNs": {
+            "samples": 150,
+            "total": 1044305361,
+            "mean": 6962035.74
+          },
+          "inputCells": {
+            "samples": 150,
+            "total": 1890044,
+            "mean": 12600.293333333333
+          },
+          "localScans": {
+            "samples": 150,
+            "total": 7652,
+            "mean": 51.013333333333335
+          },
+          "proposed": {
+            "samples": 150,
+            "total": 2853,
+            "mean": 19.02
+          },
+          "scans": {
+            "samples": 150,
+            "total": 7652,
+            "mean": 51.013333333333335
+          },
+          "verified": {
+            "samples": 150,
+            "total": 699,
+            "mean": 4.66
+          },
+          "verifierNs": {
+            "samples": 150,
+            "total": 283881382,
+            "mean": 1892542.5466666666
+          }
+        },
+        "expanded": {
+          "candidates": {
+            "samples": 150,
+            "total": 9668,
+            "mean": 64.45333333333333
+          },
+          "cells": {
+            "samples": 150,
+            "total": 1143843,
+            "mean": 7625.62
+          },
+          "checked": {
+            "samples": 150,
+            "total": 2992,
+            "mean": 19.946666666666665
+          },
+          "describeNs": {
+            "samples": 150,
+            "total": 1942074924,
+            "mean": 12947166.16
+          },
+          "frontNs": {
+            "samples": 150,
+            "total": 1547135945,
+            "mean": 10314239.633333333
+          },
+          "hlNs": {
+            "samples": 150,
+            "total": 1421592415,
+            "mean": 9477282.766666668
+          },
+          "inputCells": {
+            "samples": 150,
+            "total": 3914449,
+            "mean": 26096.326666666668
+          },
+          "localNs": {
+            "samples": 150,
+            "total": 645371382,
+            "mean": 4302475.88
+          },
+          "localScans": {
+            "samples": 150,
+            "total": 9346,
+            "mean": 62.306666666666665
+          },
+          "proposed": {
+            "samples": 150,
+            "total": 4144,
+            "mean": 27.626666666666665
+          },
+          "rankNs": {
+            "samples": 150,
+            "total": 215168903,
+            "mean": 1434459.3533333333
+          },
+          "scans": {
+            "samples": 150,
+            "total": 10245,
+            "mean": 68.3
+          },
+          "scored": {
+            "samples": 150,
+            "total": 9261,
+            "mean": 61.74
+          },
+          "verified": {
+            "samples": 150,
+            "total": 648,
+            "mean": 4.32
+          },
+          "verifyNs": {
+            "samples": 150,
+            "total": 297131292,
+            "mean": 1980875.28
+          },
+          "wideScans": {
+            "samples": 150,
+            "total": 899,
+            "mean": 5.993333333333333
+          }
+        }
+      }
+    },
+    "background": {
+      "images": 50,
+      "people": 0,
+      "v262": {
+        "tp": 0,
+        "fp": 30,
+        "fn": 0,
+        "ignored": 0,
+        "distant_fp": 30,
+        "partial_fp": 0,
+        "duplicate_fp": 0,
+        "fpPerImage": 0.6,
+        "imagesWithFP": 17,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "previous": {
+        "tp": 0,
+        "fp": 26,
+        "fn": 0,
+        "ignored": 0,
+        "distant_fp": 26,
+        "partial_fp": 0,
+        "duplicate_fp": 0,
+        "fpPerImage": 0.52,
+        "imagesWithFP": 20,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "expanded": {
+        "tp": 0,
+        "fp": 44,
+        "fn": 0,
+        "ignored": 0,
+        "distant_fp": 44,
+        "partial_fp": 0,
+        "duplicate_fp": 0,
+        "fpPerImage": 0.88,
+        "imagesWithFP": 29,
+        "precision": 0.0,
+        "recall": null,
+        "f1": null
+      },
+      "vsPrevious": {
+        "deltaPoints": null,
+        "pairedImageBootstrap95": null,
+        "deltaTp": 0,
+        "deltaTp95": [
+          0.0,
+          0.0
+        ],
+        "deltaFp": 18,
+        "deltaFp95": [
+          9.0,
+          28.0
+        ],
+        "gained": 0,
+        "lost": 0
+      },
+      "vsV262": {
+        "deltaPoints": null,
+        "pairedImageBootstrap95": null,
+        "deltaTp": 0,
+        "deltaTp95": [
+          0.0,
+          0.0
+        ],
+        "deltaFp": 14,
+        "deltaFp95": [
+          2.0,
+          26.0
+        ],
+        "gained": 0,
+        "lost": 0
+      },
+      "groups": {
+        "small": {
+          "people": 0,
+          "v262": 0,
+          "previous": 0,
+          "expanded": 0
+        },
+        "near": {
+          "people": 0,
+          "v262": 0,
+          "previous": 0,
+          "expanded": 0
+        },
+        "seated": {
+          "people": 0,
+          "v262": 0,
+          "previous": 0,
+          "expanded": 0
+        },
+        "upright": {
+          "people": 0,
+          "v262": 0,
+          "previous": 0,
+          "expanded": 0
+        }
+      },
+      "timing": {
+        "images": 50,
+        "livePhotos": 50,
+        "archivedPhotos": 0,
+        "v262": {
+          "totalMs": 12525.757721,
+          "meanMs": 250.51515442,
+          "medianMs": 127.456213,
+          "p95Ms": 781.659019
+        },
+        "previous": {
+          "totalMs": 1177.67164,
+          "meanMs": 23.5534328,
+          "medianMs": 21.7728945,
+          "p95Ms": 38.738921
+        },
+        "expanded": {
+          "totalMs": 1603.110185,
+          "meanMs": 32.0622037,
+          "medianMs": 28.376724,
+          "p95Ms": 52.554093
+        },
+        "previousVsV262": 10.636035797720321,
+        "expandedVsV262": 7.813410355820302,
+        "expandedVsPrevious": 0.734616778696344,
+        "fasterThanV262": 50,
+        "fasterThanPrevious": 8
+      },
+      "stats": {
+        "previous": {
+          "candidates": {
+            "samples": 50,
+            "total": 2171,
+            "mean": 43.42
+          },
+          "cells": {
+            "samples": 50,
+            "total": 55700,
+            "mean": 1114.0
+          },
+          "checked": {
+            "samples": 50,
+            "total": 557,
+            "mean": 11.14
+          },
+          "hlNs": {
+            "samples": 50,
+            "total": 410266055,
+            "mean": 8205321.1
+          },
+          "inputCells": {
+            "samples": 50,
+            "total": 550316,
+            "mean": 11006.32
+          },
+          "localScans": {
+            "samples": 50,
+            "total": 2228,
+            "mean": 44.56
+          },
+          "proposed": {
+            "samples": 50,
+            "total": 779,
+            "mean": 15.58
+          },
+          "scans": {
+            "samples": 50,
+            "total": 2228,
+            "mean": 44.56
+          },
+          "verified": {
+            "samples": 50,
+            "total": 161,
+            "mean": 3.22
+          },
+          "verifierNs": {
+            "samples": 50,
+            "total": 85998881,
+            "mean": 1719977.62
+          }
+        },
+        "expanded": {
+          "candidates": {
+            "samples": 50,
+            "total": 3145,
+            "mean": 62.9
+          },
+          "cells": {
+            "samples": 50,
+            "total": 408812,
+            "mean": 8176.24
+          },
+          "checked": {
+            "samples": 50,
+            "total": 909,
+            "mean": 18.18
+          },
+          "describeNs": {
+            "samples": 50,
+            "total": 661328497,
+            "mean": 13226569.94
+          },
+          "frontNs": {
+            "samples": 50,
+            "total": 593523072,
+            "mean": 11870461.44
+          },
+          "hlNs": {
+            "samples": 50,
+            "total": 544513347,
+            "mean": 10890266.94
+          },
+          "inputCells": {
+            "samples": 50,
+            "total": 1280794,
+            "mean": 25615.88
+          },
+          "localNs": {
+            "samples": 50,
+            "total": 185061976,
+            "mean": 3701239.52
+          },
+          "localScans": {
+            "samples": 50,
+            "total": 2852,
+            "mean": 57.04
+          },
+          "proposed": {
+            "samples": 50,
+            "total": 1174,
+            "mean": 23.48
+          },
+          "rankNs": {
+            "samples": 50,
+            "total": 71312269,
+            "mean": 1426245.38
+          },
+          "scans": {
+            "samples": 50,
+            "total": 3170,
+            "mean": 63.4
+          },
+          "scored": {
+            "samples": 50,
+            "total": 2945,
+            "mean": 58.9
+          },
+          "verified": {
+            "samples": 50,
+            "total": 143,
+            "mean": 2.86
+          },
+          "verifyNs": {
+            "samples": 50,
+            "total": 86640460,
+            "mean": 1732809.2
+          },
+          "wideScans": {
+            "samples": 50,
+            "total": 318,
+            "mean": 6.36
+          }
+        }
+      }
+    },
+    "combined": {
+      "images": 700,
+      "people": 2313,
+      "v262": {
+        "tp": 1010,
+        "fp": 429,
+        "fn": 1303,
+        "ignored": 9,
+        "distant_fp": 210,
+        "partial_fp": 217,
+        "duplicate_fp": 2,
+        "fpPerImage": 0.6128571428571429,
+        "imagesWithFP": 245,
+        "precision": 0.7018763029881863,
+        "recall": 0.4366623432771293,
+        "f1": 0.5383795309168443
+      },
+      "previous": {
+        "tp": 1004,
+        "fp": 472,
+        "fn": 1309,
+        "ignored": 13,
+        "distant_fp": 213,
+        "partial_fp": 257,
+        "duplicate_fp": 2,
+        "fpPerImage": 0.6742857142857143,
+        "imagesWithFP": 299,
+        "precision": 0.6802168021680217,
+        "recall": 0.4340683095546909,
+        "f1": 0.529955133280549
+      },
+      "expanded": {
+        "tp": 1162,
+        "fp": 781,
+        "fn": 1151,
+        "ignored": 22,
+        "distant_fp": 315,
+        "partial_fp": 437,
+        "duplicate_fp": 29,
+        "fpPerImage": 1.1157142857142857,
+        "imagesWithFP": 398,
+        "precision": 0.5980442614513639,
+        "recall": 0.5023778642455685,
+        "f1": 0.5460526315789473
+      },
+      "vsPrevious": {
+        "deltaPoints": 1.609749829839835,
+        "pairedImageBootstrap95": [
+          0.2952,
+          2.9169
+        ],
+        "deltaTp": 158,
+        "deltaTp95": [
+          126.0,
+          190.0
+        ],
+        "deltaFp": 309,
+        "deltaFp95": [
+          262.0,
+          358.0
+        ],
+        "gained": 209,
+        "lost": 51
+      },
+      "vsV262": {
+        "deltaPoints": 0.7673100662103027,
+        "pairedImageBootstrap95": [
+          -0.9225,
+          2.4081
+        ],
+        "deltaTp": 152,
+        "deltaTp95": [
+          112.0,
+          192.0
+        ],
+        "deltaFp": 352,
+        "deltaFp95": [
+          298.0,
+          410.0
+        ],
+        "gained": 255,
+        "lost": 103
+      },
+      "groups": {
+        "small": {
+          "people": 856,
+          "v262": 212,
+          "previous": 204,
+          "expanded": 254
+        },
+        "near": {
+          "people": 369,
+          "v262": 269,
+          "previous": 291,
+          "expanded": 317
+        },
+        "seated": {
+          "people": 140,
+          "v262": 64,
+          "previous": 73,
+          "expanded": 77
+        },
+        "upright": {
+          "people": 756,
+          "v262": 594,
+          "previous": 549,
+          "expanded": 589
+        }
+      },
+      "timing": {
+        "images": 700,
+        "livePhotos": 200,
+        "archivedPhotos": 500,
+        "v262": {
+          "totalMs": 272341.765718,
+          "meanMs": 389.0596653114286,
+          "medianMs": 396.614015,
+          "p95Ms": 665.973313
+        },
+        "previous": {
+          "totalMs": 17593.880232,
+          "meanMs": 25.134114617142856,
+          "medianMs": 24.3952345,
+          "p95Ms": 40.55846
+        },
+        "expanded": {
+          "totalMs": 20607.827781,
+          "meanMs": 29.439753972857144,
+          "medianMs": 26.683522,
+          "p95Ms": 45.470017
+        },
+        "previousVsV262": 15.479346348093296,
+        "expandedVsV262": 13.21545233258857,
+        "expandedVsPrevious": 0.8537474409710082,
+        "fasterThanV262": 699,
+        "fasterThanPrevious": 218
+      },
+      "stats": {
+        "previous": {
+          "candidates": {
+            "samples": 700,
+            "total": 37095,
+            "mean": 52.99285714285714
+          },
+          "cells": {
+            "samples": 700,
+            "total": 1045900,
+            "mean": 1494.142857142857
+          },
+          "checked": {
+            "samples": 700,
+            "total": 10459,
+            "mean": 14.941428571428572
+          },
+          "hlNs": {
+            "samples": 700,
+            "total": 5098111358,
+            "mean": 7283016.225714286
+          },
+          "inputCells": {
+            "samples": 700,
+            "total": 10333492,
+            "mean": 14762.131428571429
+          },
+          "localScans": {
+            "samples": 700,
+            "total": 41836,
+            "mean": 59.76571428571429
+          },
+          "proposed": {
+            "samples": 700,
+            "total": 16546,
+            "mean": 23.63714285714286
+          },
+          "scans": {
+            "samples": 700,
+            "total": 41836,
+            "mean": 59.76571428571429
+          },
+          "verified": {
+            "samples": 700,
+            "total": 4040,
+            "mean": 5.771428571428571
+          },
+          "verifierNs": {
+            "samples": 700,
+            "total": 1262881775,
+            "mean": 1804116.8214285714
+          }
+        },
+        "expanded": {
+          "candidates": {
+            "samples": 700,
+            "total": 46512,
+            "mean": 66.44571428571429
+          },
+          "cells": {
+            "samples": 700,
+            "total": 5637518,
+            "mean": 8053.597142857143
+          },
+          "checked": {
+            "samples": 700,
+            "total": 15377,
+            "mean": 21.967142857142857
+          },
+          "describeNs": {
+            "samples": 700,
+            "total": 8042465741,
+            "mean": 11489236.772857143
+          },
+          "frontNs": {
+            "samples": 700,
+            "total": 6908530345,
+            "mean": 9869329.064285714
+          },
+          "hlNs": {
+            "samples": 700,
+            "total": 6199404528,
+            "mean": 8856292.182857143
+          },
+          "inputCells": {
+            "samples": 700,
+            "total": 19474808,
+            "mean": 27821.154285714285
+          },
+          "localNs": {
+            "samples": 700,
+            "total": 3046111555,
+            "mean": 4351587.935714286
+          },
+          "localScans": {
+            "samples": 700,
+            "total": 47412,
+            "mean": 67.73142857142857
+          },
+          "proposed": {
+            "samples": 700,
+            "total": 20912,
+            "mean": 29.874285714285715
+          },
+          "rankNs": {
+            "samples": 700,
+            "total": 1074831116,
+            "mean": 1535473.0228571428
+          },
+          "scans": {
+            "samples": 700,
+            "total": 51711,
+            "mean": 73.87285714285714
+          },
+          "scored": {
+            "samples": 700,
+            "total": 45009,
+            "mean": 64.29857142857144
+          },
+          "verified": {
+            "samples": 700,
+            "total": 3797,
+            "mean": 5.424285714285714
+          },
+          "verifyNs": {
+            "samples": 700,
+            "total": 1481192507,
+            "mean": 2115989.2957142857
+          },
+          "wideScans": {
+            "samples": 700,
+            "total": 4299,
+            "mean": 6.1414285714285715
+          }
+        }
+      }
+    }
+  },
+  "spotTiming": {
+    "images": 50,
+    "livePhotos": 50,
+    "archivedPhotos": 0,
+    "v262": {
+      "totalMs": 19728.489832,
+      "meanMs": 394.56979664,
+      "medianMs": 387.2257655,
+      "p95Ms": 582.271323
+    },
+    "previous": {
+      "totalMs": 1522.678284,
+      "meanMs": 30.45356568,
+      "medianMs": 30.690868,
+      "p95Ms": 46.158293
+    },
+    "expanded": {
+      "totalMs": 1602.40435,
+      "meanMs": 32.048087,
+      "medianMs": 29.8281955,
+      "p95Ms": 48.670253
+    },
+    "previousVsV262": 12.956440003973944,
+    "expandedVsV262": 12.311804964833001,
+    "expandedVsPrevious": 0.9502459750561711,
+    "fasterThanV262": 50,
+    "fasterThanPrevious": 22
+  }
+}
