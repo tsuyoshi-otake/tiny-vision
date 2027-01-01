@@ -2,7 +2,7 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>tiny-vision 5K v26.2 | 5,000 B</title>
+<title>tiny-vision 5K v26.4 HL | 5,000 B</title>
 <style>*{box-sizing:border-box} :root{--ink:#182928;--muted:#576766;--line:#d5dcd8;--green:#006c56;--lime:#c0ff6f;--mono:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);font:14px/1.55 "Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic",sans-serif;background:#f5f7f4}
@@ -144,7 +144,7 @@ body.expanded{overflow:hidden}
 </style></head>
 <body>
 <header><div class="wrap bar">
-<div class="brand">tiny-vision <b class="version">5K v26.2</b></div>
+<div class="brand">tiny-vision <b class="version">5K v26.4 HL</b></div>
 <div class="model-actions">
 <span class="local">研究用・端末内で実行</span>
 <a id="byte-link" href="#model-size">容量の内訳</a>
@@ -170,7 +170,7 @@ body.expanded{overflow:hidden}
 <label id="gpuRow">WebGPUで検出 <span id="gpuStatus" role="status">確認中…</span><input id="gpu" type="checkbox" aria-label="WebGPUで検出" aria-describedby="gpuStatus"></label>
 <div class="coverage">
 <label>写真の精度を優先<input id="mix" type="checkbox" checked aria-describedby="mixHint"></label>
-<p id="mixHint" role="status">CPUで同じ写真を4通りの条件で追加検出します。処理に数秒かかる場合があります。</p>
+<p id="mixHint" role="status">CPUで同じ写真を最大4通りの条件で追加検出します。処理に数秒かかる場合があります。</p>
 <label>見逃しを減らす追加検出<input id="extended" type="checkbox" checked aria-describedby="coverageInfo"></label>
 <div id="coverageInfo">
 <p id="coverageHint">写真と一時停止中の映像で、座った人や並んだ人、体の一部が隠れた人を探し直します。</p>
@@ -337,6 +337,17 @@ function dropView(p){
 }
 
 const TOP=60,RECORD=18
+// Optional CPU accelerator. In a browser this branch is never entered.
+function nativeConvolution(){
+ if(typeof module==='undefined'||!module.exports||typeof require!=='function'||
+    typeof process==='undefined'||process.platform!=='linux'||process.arch!=='x64'||
+    process.env.TINY_VISION_WASM_ONLY==='1')return null
+ try{
+  const fn=require('./conv.node')
+  if(typeof fn==='function')return fn
+ }catch{}
+ return null
+}
 class Kernels{
  static open(networks){
   try{
@@ -346,6 +357,7 @@ class Kernels{
  }
  constructor(code,networks){
   this.code=code
+  this.native=nativeConvolution()
   this.epoch=0
   this.top=code.__heap_base.value
   this.records=this.alloc(4*3*TOP*RECORD)
@@ -424,7 +436,11 @@ class Kernels{
   r.summed=true
   const work=this.alloc(4*code.scan_size(r.w,U,V))
   const nets=networks.map(net=>net?this.networks.get(net):0)
-  const counts=code.scan(r.pixels,r.integral,r.w,r.h,U,V,s,ox,oy,...nets,work,this.records)
+  let counts
+  if(this.native&&U<=16384&&V<=16384&&U*V<=16000000){
+   code.describe_level(r.pixels,r.integral,r.w,r.h,U,V,s,ox,oy,work,work+16*(16*U*V+16))
+   counts=this.native(code.memory.buffer,U,V,...nets,work,this.records)
+  }else counts=code.scan(r.pixels,r.integral,r.w,r.h,U,V,s,ox,oy,...nets,work,this.records)
   // B runs last and its fifth layer is still in the second scratch plane.
   // Consume it before freeing work. Never retain views of WASM memory.
   if(observe){
@@ -1752,9 +1768,31 @@ function cpuView(net,view){
   raw.push(...hypotheses(z,size[0],s,ox,oy))
  return raw
 }
+// Every scan returns up to 60 records sorted by score with stable
+// raster ties. Merge just enough to find the prefix length per level.
+// Decode in level order so the downstream stable sort has identical ties.
+function rankedView(net,view){
+ const levels=Array.from(scanLevels(viewLevels(view),view,net.net))
+ const n=levels.length,offset=new Int32Array(n),top=new Float32Array(n)
+ for(let i=0;i<n;i++)top[i]=levels[i][1][0][0]??-Infinity
+ for(let k=0;k<350;k++){
+  let at=-1,value=-Infinity
+  for(let i=0;i<n;i++)if(top[i]>value){at=i;value=top[i]}
+  if(at<0)break
+  const z=levels[at][1][0],j=offset[at]+=RECORD
+  top[at]=j<z.length?z[j]:-Infinity
+ }
+ const raw=[]
+ for(let i=0;i<n;i++)if(offset[i]){
+  const [{size,s,ox,oy},[z]]=levels[i]
+  raw.push(...hypotheses(z.subarray(0,offset[i]),size[0],s,ox,oy))
+ }
+ return raw
+}
+
 function runViews(net,steps){
  let item=steps.next()
- while(!item.done)item=steps.next(cpuView(net,item.value))
+ while(!item.done)item=steps.next(rankedView(net,item.value))
  return item.value
 }
 class BodyDetector{
@@ -1812,7 +1850,7 @@ class BodyDetector{
   }).filter(b=>b.score>=limit).sort((a,b)=>b.score-a.score)
  }
  single(p,w,h,limit,minH,phase,f){
-  const raw=this.raw(p,w,h,minH,1.18,true,phase,f)
+  const raw=rankedView(this,{p,w,h,minH,phase,f})
   return voteRank(this,raw,p,w,h,limit)
  }
 }
@@ -1900,7 +1938,20 @@ function headLikelihood(p,w,h,b,params){
  return best
 }
 // Collect a supplemental proposal for each distinct peak in a full-height scan.
+const peaksByStream=new WeakMap()
 function scalePeaks(detector,p,w,h,raw,minW=5,minH=24,cap=15,local=0){
+ let cache=peaksByStream.get(raw)
+ if(!cache||cache.detector!==detector||cache.p!==p||cache.w!==w||cache.h!==h){
+  cache={detector,p,w,h,lists:new Map()}
+  peaksByStream.set(raw,cache)
+ }
+ const key=[minW,minH,cap,local].join(',')
+ if(cache.lists.has(key))return cache.lists.get(key)
+ const result=computePeaks(detector,p,w,h,raw,minW,minH,cap,local)
+ cache.lists.set(key,result)
+ return result
+}
+function computePeaks(detector,p,w,h,raw,minW,minH,cap,local){
  const out=[]
  for(const d of cluster(raw,w,h,cap,local)){
   // Clipping and the size test do not depend on patch appearance.
@@ -2740,6 +2791,146 @@ class VideoGPU{
 // Photo-only T27M. Keep the experimental implementation in train/tail27
 // independent for parity tests. No filesystem, dynamic code or training state.
 const photoMix=(()=>{
+// One split selected by learn.cjs. 32-bit wraparound generates the same
+// 128 sample locations during training and deployment. No detector gate
+// depends on the estimate, only which view to attempt first.
+function photoOrder(p,w,h){
+ let sum=0
+ if(w<2||h<2)return [1,4,2,3]
+ for(let i=1;i<=128;i++){
+  const u=Math.imul(i,0x9e3779b1)>>>0
+  const j=4*((u>>>16)%(h-1)*w+(u&65535)%(w-1))
+  sum+=Math.abs(p[j]+2*p[j+1]+p[j+2]-p[j+4]-2*p[j+5]-p[j+6])
+ }
+ return (sum>>>7)<=26?[1,4,2,3]:[1,2,4,3]
+}
+
+// Only the optional third head changes. Never mix backends, scene
+// buffers or independently trained pyramids. Reuse the A/B streams.
+function completePyramid(model,p,w,h,prior,fine){
+ const extra=[],cfg=model.config,net=model.person.net
+ if(fine){
+  const levels=photoLevels(cfg,w,h,true)
+  function* few(){for(const l of levels){if(!l.extra)return;yield l}}
+  for(const [{s,size},[z]] of scanLevels(few(),{p,w,h},net))
+   extra.push(...hypotheses(z,size[0],s,0,0,cfg[17]/100))
+ }
+ return [prior[0],prior[1],extra]
+}
+
+// A possible extra person needs a retained neighbour, no overlap at 0.30
+// with any primary, and two votes at 0.50 from distinct other streams.
+// With one missing stream there must be two known witnesses, with two
+// missing streams at least one. A known candidate counts as its own witness.
+function needsLast(views,base,c,i){return needsViews(views,base,c,[i])}
+function needsPair(views,base,c,i,j){return i===j||needsViews(views,base,c,[i,j])}
+
+function needsViews(views,base,c,missing){
+ if(c.mask!==127||c.vote!==50||c.nms!==30||c.minimum!==100||
+    c.protect!==100||c.align!==30||views.length!==7)return true
+ for(let i=0;i<7;i++)if(!Array.isArray(views[i]))return true
+ for(const i of missing)if(!Number.isInteger(i)||i<1||i>4||views[i].length)return true
+ const kept=[],unknown=missing.length-Number(missing.includes(1))
+ for(const b of base){
+  if(!(b.w>0&&b.h>0&&Number.isFinite(b.w*b.h)))return true
+  if(b.h>=c.minimum&&b.score<c.protect/50){
+   let votes=0
+   for(let i=2;i<=5;i++)
+    if(views[i].some(a=>a.w>0&&a.h>0&&iou(a,b)>=.5))votes++
+   if(votes<2){
+    if(votes+unknown>=2)return true
+    continue
+   }
+  }
+  kept.push(b)
+ }
+ if(!kept.length)return false
+ const area=q=>q.w*q.h
+ const intersection=(p,q)=>Math.max(0,Math.min(p.x+p.w,q.x+q.w)-Math.max(p.x,q.x))*
+                            Math.max(0,Math.min(p.y+p.h,q.y+q.h)-Math.max(p.y,q.y))
+ const voters=[]
+ for(let i=1;i<7;i++)witness:for(const q of views[i]){
+  if(q.score<.7||q.w<=0||q.h<=0)continue
+  // For candidate area A and witness area Q, overlap is at least
+  // (A+Q)/3. Hence intersection(p,q) <= 2Q/3 + 3P/13 - 4A/39.
+  const Q=area(q)
+  if(!(Q>0&&Number.isFinite(Q)))return true
+  let max=2*Q
+  for(const p of base){
+   const P=area(p),offset=1e-7*(1+P+Q)
+   // Every candidate contains a rectangle inside q of area I=(A+Q)/3.
+   // Its x-overlap with p is bounded below by min(p.w, width-dx),
+   // clipped to zero, where dx is the larger horizontal overhang of q.
+   // The same holds in y. At fixed I the product of these positive
+   // bounds is minimized by a full-width or full-height strip of q.
+   // Indeed, with strip width z the unclipped product is
+   // I+dx*dy-z*dy-I*dx/z (concave). Any part capped by p.w or p.h
+   // is monotone towards an endpoint. The two strip bounds, less
+   // 3(P+A)/13, are concave in A if we omit the zero floor. Test both
+   // ends of [Q/2,2Q]. Only strict positives with a margin can prune.
+   const dx=Math.max(0,p.x-q.x,q.x+q.w-p.x-p.w)
+   const dy=Math.max(0,p.y-q.y,q.y+q.h-p.y-p.h)
+   const x=Math.min(p.w,q.w-dx),y=Math.min(p.h,q.h-dy)
+   if(x>0&&y>0&&x*y>(P+2*Q)*3/13+offset&&
+      Math.min(x*Math.min(p.h,.5*q.h-dy),y*Math.min(p.w,.5*q.w-dx))>
+       (P+.5*Q)*3/13+offset)continue witness
+   max=Math.min(max,(2*Q/3+3*P/13-intersection(p,q)+1e-7*(1+Q+P))*39/4)
+  }
+  if(max<Q*.5)continue
+  const v={q,i,max}
+  if(missing.length===2){
+   if(possible([v],Q*.5,max))return true
+  }else for(const r of voters)if(r.i!==i){
+   const R=area(r.q),low=Math.max(Q*.5,R*.5,Q+R-3*intersection(q,r.q))
+   if(possible([v,r],low,Math.min(max,r.max)))return true
+  }
+  voters.push(v)
+ }
+ return false
+
+ function possible(pair,minArea,maxArea){
+  const eps=1e-7*(1+minArea+maxArea)
+  if(minArea>maxArea+eps)return false
+  let w0=0,w1=Infinity,h0=0,h1=Infinity
+  for(const {q} of pair){
+   w0=Math.max(w0,q.w/2);w1=Math.min(w1,q.w*2)
+   h0=Math.max(h0,q.h/2);h1=Math.min(h1,q.h*2)
+  }
+  // Projecting a vote onto either axis gives IoU >= 1/2 there too.
+  // Also p.h/H lies between .55 and 1.45 for some retained primary p.
+  return kept.some(p=>check(p,w0,w1,Math.max(h0,p.h/1.45),Math.min(h1,p.h/.55),8))
+  function check(p,u,U,v,V,depth){
+   const e=1e-7*(1+U+V)
+   if(u>U+e||v>V+e||u*v>maxArea+eps||U*V<minArea-eps)return false
+   // Split the width/height ranges, retaining every ambiguous interval.
+   // Neighbour alignment forces top <= p.y+.3H, bottom >= p.y+.7H.
+   let l=Infinity,r=-Infinity,t=p.y+.3*V,b=p.y+.7*v
+   for(const {q} of pair){
+    // A vote requires intersection >= I and projected overlap of at
+    // least one third of the sum of the two lengths on either axis.
+    const I=(Math.max(u*v,minArea)+area(q))/3
+    if(I>Math.min(U,q.w)*Math.min(V,q.h)+eps)return false
+    const x=Math.max(I/Math.min(V,q.h),(u+q.w)/3)
+    const y=Math.max(I/Math.min(U,q.w),(v+q.h)/3)
+    l=Math.min(l,q.x+q.w-x);r=Math.max(r,q.x+x)
+    t=Math.min(t,q.y+q.h-y);b=Math.max(b,q.y+y)
+   }
+   if(r-l>U+e||b-t>V+e)return false
+   // The right and bottom edges are at least r,b. The left and top
+   // edges are at most l,t. Lower-bound the overlap with each primary.
+   for(const a of base){
+    const x=Math.min(u,a.w,r-a.x,a.x+a.w-l)
+    const y=Math.min(v,a.h,b-a.y,a.y+a.h-t)
+    if(x>0&&y>0&&x*y>(Math.min(maxArea,U*V)+area(a))*3/13+eps)return false
+   }
+   if(!depth)return true
+   const w=(u+U)/2,h=(v+V)/2
+   if(U*v>V*u)return check(p,u,w,v,V,depth-1)||check(p,w,U,v,V,depth-1)
+   return check(p,u,U,v,h,depth-1)||check(p,u,U,h,V,depth-1)
+  }
+ }
+}
+
 const DIM=115
 function decode(b){
  const data=new DataView(b.buffer,b.byteOffset,b.byteLength)
@@ -3055,13 +3246,15 @@ async function prepare(model,p,w,h,minH,assist,start,observe){
   const certain=start&&base.some(b=>protectedBase(model,w,h,b))
   if(certain)start()
   // Coverage can add people but cannot remove these strong primaries.
-  // Thus the zoom, detail and fine-network gates are already settled.
-  if(!assist||!base.length||base.length<cfg[28]||!needsFine(model,base))return true
+  // Eligibility is still decided by the original coverage and fine gates.
+  if(!assist||!base.length)return true
+  if(start&&!certain&&(base.length<cfg[28]||!needsFine(model,base)))return true
   const table=model.mix.table
   if(certain&&net.mix?.[0]===2&&table[0]===100&&table[1]===100&&!table[2]&&!table[4])second=table[3]
   task=(async()=>{try{return await assist(p,w,h,second)}catch{return null}})()
   const streams=scanPyramid(model.grids,p,w,h,model.config,net.net,observe)
   memo.pyramids.set(true,streams)
+  memo.pyramids.set(false,[streams[0],streams[1],[]])
   if(!assist.wide)memo[key]=wideView(net,p,w,h,minH,false,cfg)
   if(second){
    first=net.single(p,w,h,-1.7,second,phases[0],null)
@@ -3090,7 +3283,8 @@ function run(model,p,w,h,dispatch,schedule){
  let side=[],old=[]
  const jobs=new Map()
  function start(){
-  for(const i of [4,3,2]){
+  const first=schedule?.third?photoOrder(p,w,h)[1]:4
+  for(const i of first===2?[2,3,4]:[4,3,2]){
    if(i===2&&!schedule?.third)break
    const [sx,sy,border,,flip]=c.table.slice((i-1)*5,i*5)
    if(sx===100&&sy===100&&!border&&!flip)continue
@@ -3117,6 +3311,11 @@ function run(model,p,w,h,dispatch,schedule){
    const memo=cache.get(simd),{pyramids}=memo
    function pyramid(fine){
     if(pyramids.has(fine))return pyramids.get(fine)
+    if(simd&&minHeight!==64&&pyramids.has(!fine)){
+     const streams=completePyramid(model,p,w,h,pyramids.get(!fine),fine)
+     pyramids.set(fine,streams)
+     return streams
+    }
     const raw=[]
     const observe=minHeight===64?(a,W,H,s)=>{
      raw.push(...project(c.head,a,W,H,s,c.ratio,c.limit))
@@ -3142,10 +3341,16 @@ function run(model,p,w,h,dispatch,schedule){
    views[i]=sx===100&&sy===100&&!border&&!flip?scan(minHeight):transformed(model,p,w,h,i)
   }
   if(dispatch&&!jobs.size)start()
-  for(const i of [4,2,1])if(!jobs.has(i))evaluate(i)
+  if(jobs.size)for(const i of [4,2,1])if(!jobs.has(i))evaluate(i)
   views.push(...model.accelerate(p,w,h,()=>[old,side].map(raw=>summarize(model,p,w,h,raw,base,c.cap))))
   if(!jobs.size){
-   if(needsThird(views,base,c))evaluate(3)
+   const [i,j,a,b]=photoOrder(p,w,h)
+   evaluate(i)
+   evaluate(j)
+   if(needsPair(views,base,c,a,b)){
+    evaluate(a)
+    if(needsLast(views,base,c,b))evaluate(b)
+   }
    return finish()
   }
   return Promise.all(jobs.values()).then(results=>{
@@ -3655,7 +3860,7 @@ function updateMix(){
  hint.hidden=playing||!$('person').checked
  const text=useGPU()?'写真の精度を優先するにはWebGPUをオフにしてください。':
   !compatible?'追加検出をオン、枠の再確認を標準、しきい値を0.70にすると使えます。':
-  preferMix?'精度優先・CPUで4通りの追加検出を行います。数秒かかる場合があります。':
+  preferMix?'精度優先・CPUで最大4通りの追加検出を行います。数秒かかる場合があります。':
    '速度優先・従来の方法で検出します。'
  if(hint.textContent!==text)hint.textContent=text
 }
