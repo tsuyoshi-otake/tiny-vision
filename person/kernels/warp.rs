@@ -152,3 +152,55 @@ pub unsafe extern "C" fn warp_detail(p: *const u8, w: usize, h: usize, o: *mut u
         }
     }
 }
+
+/// Bilinear photo transform with reflected borders, optionally mirrored.
+#[no_mangle]
+pub unsafe extern "C" fn warp_mix(p: *const u8, w: usize, h: usize, o: *mut u8,
+                                width: usize, height: usize, dx: usize, dy: usize, flip: i32) {
+    // Preserve the operation order of coords() for the exact fallback.
+    fn sample(k: usize, size: usize, pad: usize, n: usize, flip: bool) -> (usize, usize, f64) {
+        let u = k as f64 - pad as f64;
+        let u = if flip { (n - 1) as f64 - u } else { u };
+        let x = (u + 0.5) * size as f64 / n as f64 - 0.5;
+        let floor = x.floor();
+        let mirror = |i: i32| {
+            let j = i.rem_euclid(2 * size as i32) as usize;
+            if j < size { j } else { 2 * size - 1 - j }
+        };
+        (mirror(floor as i32), mirror(floor as i32 + 1), x - floor)
+    }
+    const N: usize = 512;
+    let mut cols = [(0usize, 0usize, 0f64); N];
+    let round = rounding();
+    for start in (0..width).step_by(N) {
+        let count = N.min(width - start);
+        for x in 0..count {
+            let (a, b, t) = sample(start + x, w, dx, width - 2 * dx, flip != 0);
+            cols[x] = (4 * a, 4 * b, t);
+        }
+        for y in 0..height {
+            let (up, down, b) = sample(y, h, dy, height - 2 * dy, false);
+            let (top, bottom) = (p.add(4 * w * up), p.add(4 * w * down));
+            let out = o.add(4 * (y * width + start));
+            let fy = f32x4_splat(b as f32);
+            for x in 0..count {
+                let (l, r, a) = cols[x];
+                let fx = f32x4_splat(a as f32);
+                let t = mix(color(top.add(l)), color(top.add(r)), fx);
+                let u = mix(color(bottom.add(l)), color(bottom.add(r)), fx);
+                let d = out.add(4 * x);
+                let ok = put(d, mix(t, u, fy), &round);
+                *d.add(3) = 255;
+                if ok { continue }
+                for c in 0..3 {
+                    let row = |q: *const u8| (1. - a) * *q.add(l + c) as f64 + a * *q.add(r + c) as f64;
+                    let z = (1. - b) * row(top) + b * row(bottom);
+                    // Math.round rounds ties up. Adding 0.5 before truncation
+                    // can turn the predecessor of 0.5 into an exact 1.0.
+                    let n = z.floor();
+                    *d.add(c) = n as u8 + (z - n >= 0.5) as u8;
+                }
+            }
+        }
+    }
+}

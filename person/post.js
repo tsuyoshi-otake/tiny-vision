@@ -1,11 +1,14 @@
 // Group grid predictions. Every element has x,y,w,h (top-left boxes), score, s and 12-D f.
-function cluster(raw,W,H,cap=15,local=0){
- let z=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
+function cluster(raw,W,H,cap=15,local=0,sorted=false){
+ // Keep the caller's list intact while compacting survivors in place.
+ const z=sorted?raw.slice():raw.slice().sort((a,b)=>b.score-a.score)
+ if(z.length>350)z.length=350
  const out=[]
  while(z.length&&out.length<cap){
-  const b=z[0]
+  const b=z[0],bx=b.x+b.w,by=b.y+b.h
   let x=0,y=0,w=0,h=0,t=0
   for(let e of z){
+   if(e.x>=bx||e.x+e.w<=b.x||e.y>=by||e.y+e.h<=b.y)continue
    const u=iou(e,b)
    if(u>.45){
     const k=Math.exp(4*(e.score-b.score))*u**3
@@ -16,11 +19,13 @@ function cluster(raw,W,H,cap=15,local=0){
   if(local){x=b.x+b.w*.5;y=b.y+b.h*.5;w=b.w;h=b.h}
   else{x/=t;y/=t;w/=t;h/=t}
   const d={x:x-.5*w,y:y-.5*h,w,h,cx:x,cy:y,label:'person'}
-  const scale=new Map(),rem=[]
+  const scale=new Map()
+  let count=0
   const q=new Float64Array(12),qq=new Float64Array(12)
   let g=0,dx=0,dy=0,dh=0,dr=0,dl=0,ds=0,as=0,sx=0,sy=0,tw=0,spread=0,peak=0,left=0,right=0,up=0,down=0
+  const x1=d.x+d.w,y1=d.y+d.h
   for(let e of z){
-   const u=iou(e,d)
+   const u=e.x>=x1||e.x+e.w<=d.x||e.y>=y1||e.y+e.h<=d.y?0:iou(e,d)
    if(u>=.4){
     const a=e.score-b.score,v=Math.exp(a)*u**3
     if(v>(scale.get(e.s)||0))scale.set(e.s,v)
@@ -33,9 +38,10 @@ function cluster(raw,W,H,cap=15,local=0){
     left+=k*(rx<-.04);right+=k*(rx>.04);up+=k*(ry<-.025);down+=k*(ry>.025)
     if(e.f)for(let j=0;j<12;j++){q[j]+=e.f[j]*k;qq[j]+=e.f[j]*e.f[j]*k}
    }
-   if(u<(local||.35)&&e!==b)rem.push(e)
+   if(u<(local||.35)&&e!==b)z[count++]=e
   }
-  if(!(g>0)||!scale.size||!(tw>0)){z=rem;continue}
+  z.length=count
+  if(!(g>0)||!scale.size||!(tw>0))continue
   let support=0,sharp=0
   for(let v of scale.values()){support+=v;sharp+=v*v}
   const S=Math.log(Math.max(.001,support)),T=Math.log(t)
@@ -54,7 +60,7 @@ function cluster(raw,W,H,cap=15,local=0){
    Math.abs(left-right)/g*3,Math.abs(up-down)/g*3,Math.log(t/g)*2]
   for(let j=0;j<12;j++)d.xf.push(q[j]/g*3)
   for(let j=0;j<12;j++)d.xf.push(Math.sqrt(Math.max(0,qq[j]/g-(q[j]/g)**2))*6)
-  out.push(d);z=rem
+  out.push(d)
  }
  for(let d of out){
   let mass=0,head=0,feet=0,any=0,same=0,center=0,upper=0,lower=0

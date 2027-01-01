@@ -82,7 +82,7 @@ const p=pixels(147,120)
 assert.deepEqual(plain.run(p,147,120),previous.run(p,147,120))
 
 // Instantiate the actual blob worker source with an injected GPU failure.
-const app=read('demo/app.js'),logic=app.slice(app.indexOf('  const logic='),app.indexOf('  const path=URL.createObjectURL'))
+const app=read('demo/app.js'),logic=app.slice(app.indexOf('  const logic='),app.indexOf('  const script=new Blob'))
 const worker=Function('model','frameDetector',logic+';return logic')(bytes,Function(read('demo/still.js')+';return frameDetector')())
 async function check(){
  const create=Function('module','globalThis','navigator',src+';return VideoGPU')

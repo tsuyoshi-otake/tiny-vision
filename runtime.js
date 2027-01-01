@@ -99,15 +99,43 @@ class TinyVision{
  }
  // Standard stills only. A scheduler may dispatch a view to a separate
  // instance with identical weights. The synchronous run() API is unchanged.
- async runPhoto(p,w,h,dispatch){
+ async runPhoto(p,w,h,dispatch,schedule){
   if(!this.mix||!this.kernels||!dispatch)return this.run(p,w,h)
   if(p.length!==w*h*4||w<1||h<1)throw Error('Invalid input')
-  return photoMix.run(this,p,w,h,dispatch)
+  return photoMix.run(this,p,w,h,dispatch,schedule)
  }
- photoView(p,w,h,source){
-  if(!this.mix||!this.kernels||![3,4].includes(source)||p.length!==w*h*4||w<1||h<1)
+ photoView(p,w,h,source,assist){
+  if(!this.mix||!this.kernels||![2,3,4].includes(source)||p.length!==w*h*4||w<1||h<1)
    throw Error('Invalid photo worker request')
-  return photoMix.transformed(this,p,w,h,source)
+  return photoMix.transformed(this,p,w,h,source,assist)
+ }
+ photoSupport(p,w,h,secondHeight,part){
+  if(!this.mix||!this.kernels||p.length!==w*h*4||w<1||h<1||
+     (secondHeight!==0&&secondHeight!==this.mix.table[3]))throw Error('Invalid support request')
+  return photoMix.support(this,p,w,h,secondHeight,part)
+ }
+ // A job is either the coordinator, a transformed image (2..4), or
+ // independent coverage scans for one of those images. send() must use
+ // a separate model per concurrent job, with identical weights.
+ photoJob(frame,send,threads=4,view=0,secondHeight=0){
+  const {data,width,height}=frame
+  if(view===-1||view===-2||view===-3)return this.photoSupport(data,width,height,secondHeight,view)
+  if(!view&&(!send||threads<4||!this.mix||!this.kernels))return this.run(data,width,height)
+  // Four lanes run the original plus three transforms. With more
+  // capacity, split the largest transform first, then the original.
+  const split=threads>=({4:5,0:6,3:7})[view]
+  const assist=split?async(data,width,height,secondHeight)=>{
+   const frame={data,width,height}
+   if(!assist.wide)return send({view:-1,frame,secondHeight})
+   // The largest view has two helpers: wide + detail, border + zoom.
+   // Drain both before reuse. Missing fields are computed locally.
+   const part=async view=>{try{return await send({view,frame})}catch{return null}}
+   const [wide,edge]=await Promise.all([part(-2),part(-3)])
+   return {...wide,...edge}
+  }:null
+  if(assist)assist.wide=threads>=8&&view===4&&this.mix.table[18]===64
+  if(view)return this.photoView(data,width,height,view,assist)
+  return this.runPhoto(data,width,height,i=>send({view:i,frame}),{third:true,assist})
  }
  // Attach the pixels to the SIMD engine during compute(). A huge photo can
  // exceed the memory that the browser grants, then plain JavaScript runs.

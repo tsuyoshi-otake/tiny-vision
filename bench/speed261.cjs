@@ -11,7 +11,7 @@ if(!isMainThread){
  const net=new Model(bytes)
  assert(net.kernels)
  parentPort.postMessage(net.photoView(...args,view))
-}else main().catch(e=>{console.error(e);process.exitCode=1})
+}else if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})
 
 // One new worker per transformed view. Include startup, structured copies
 // of pixels and weights, detector construction, reply and worker exit.
@@ -27,6 +27,8 @@ function helper(bytes,args,view){
   })
  })
 }
+
+module.exports={helper}
 
 async function main(){
  const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),sharp=require('sharp')

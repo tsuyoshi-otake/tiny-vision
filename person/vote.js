@@ -3,7 +3,7 @@
 function voteRank(net,raw,p,W,H,limit=.7,fast=false) {
  const head=net.head,sorted=raw.slice().sort((a,b)=>b.score-a.score).slice(0,350)
  const scored=[]
- for(let d of cluster(sorted,W,H)){
+ for(let d of cluster(sorted,W,H,15,0,true)){
    let q=0
    for(const shift of fast?[0]:[0,.03,-.03]){
      const b={...d,y:d.y+d.h*shift,cy:d.cy+d.h*shift,xf:d.xf.slice()}

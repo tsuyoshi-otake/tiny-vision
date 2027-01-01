@@ -90,26 +90,51 @@ function processFrame(data,opts){
   const logic=`
    const tv=new TinyVision(new Uint8Array(${JSON.stringify([...model])}))
    const createDetector=(${frameDetector.toString()})
-   // Only independent transforms run off-thread. Keep the original pixels
-   // in this worker for the shared scans, consensus and any failed transform.
+   // A photo uses at most four workers on modest devices and eight
+   // where memory and concurrency allow. Video never enters this pool.
    const canFork=tv.mix&&tv.kernels&&typeof Worker==='function'&&
     navigator.hardwareConcurrency>=4&&(!navigator.deviceMemory||navigator.deviceMemory>=4)
+   const threads=canFork?Math.min(navigator.hardwareConcurrency,navigator.deviceMemory>=8?8:4):1
+   // A file:// document and its worker have different opaque origins.
+   // Pass the script once. Each parent creates its own URL for children.
+   let sourceBlob,localURL
+   const helpers=new Map()
    const detect=createDetector(tv,null,canFork?parallel:null)
    function parallel(data,width,height){
-    return tv.runPhoto(data,width,height,view=>new Promise((resolve,reject)=>{
-     const helper=new Worker(self.location.href)
-     const timeout=setTimeout(()=>finish(),30000)
-     function finish(boxes){
-      clearTimeout(timeout)
-      helper.terminate()
-      if(Array.isArray(boxes))resolve(boxes)
-      else reject(Error('Unavailable photo worker'))
+    return tv.photoJob({data,width,height},sendJob,threads)
+   }
+   function sendJob(job){
+    return new Promise((resolve,reject)=>{
+     const key=job.view
+     let helper=helpers.get(key)
+     if(!helper){
+      if(sourceBlob&&!localURL)localURL=URL.createObjectURL(sourceBlob)
+      helper=new Worker(localURL||self.location.href)
+      helper.script=sourceBlob
+      helpers.set(key,helper)
      }
-     helper.onmessage=e=>finish(e.data)
-     helper.onmessageerror=()=>finish()
-     helper.onerror=e=>{e.preventDefault();finish()}
-     try{helper.postMessage({view,frame:{data,width,height}})}catch{finish()}
-    }))
+     clearTimeout(helper.idle)
+     const timeout=setTimeout(fail,30000)
+     function retire(){
+      helpers.delete(key)
+      helper.terminate()
+      if(!helpers.size&&localURL){URL.revokeObjectURL(localURL);localURL=null}
+     }
+     function fail(){
+      clearTimeout(timeout)
+      retire()
+      reject(Error('Unavailable photo worker'))
+     }
+     helper.onmessage=e=>{
+      clearTimeout(timeout)
+      helper.onmessage=helper.onmessageerror=helper.onerror=null
+      helper.idle=setTimeout(retire,15000)
+      resolve(e.data)
+     }
+     helper.onmessageerror=fail
+     helper.onerror=e=>{e.preventDefault();fail()}
+     try{helper.postMessage({...job,script:helper.script});helper.script=null}catch{fail()}
+    })
    }
    let ctx,detector,detectPhoto
    async function detectGPU(frame,opts,revision,floor){
@@ -123,9 +148,14 @@ function processFrame(data,opts){
     return {boxes,reused:false}
    }
    self.onmessageerror=()=>self.postMessage({useCanvas:true})
-   self.onmessage=({data:{frame,opts,revision,floor,gpu,view}})=>{
+   self.onmessage=({data:{frame,opts,revision,floor,gpu,view,secondHeight,script}})=>{
+    if(script)sourceBlob=script
     const {width,height,source}=frame
-    if(view!==undefined)return self.postMessage(tv.photoView(frame.data,width,height,view))
+    const fail=e=>{setTimeout(()=>{throw e},0)}
+    if(view!==undefined){
+     return Promise.resolve(tv.photoJob(frame,sendJob,threads,view,secondHeight))
+      .then(boxes=>self.postMessage(boxes)).catch(fail)
+    }
     if(source)try{
      if(!ctx||ctx.canvas.width!==width||ctx.canvas.height!==height)
       ctx=new OffscreenCanvas(width,height).getContext('2d',{willReadFrequently:true})
@@ -137,7 +167,6 @@ function processFrame(data,opts){
     }finally{source.close()}
     const t=performance.now()
     const send=result=>self.postMessage({...result,time:opts.time,ms:performance.now()-t,width,height})
-    const fail=e=>{setTimeout(()=>{throw e},0)}
     if(!gpu){
      const result=detect(frame,opts,revision,floor)
      return result.then?result.then(send).catch(fail):send(result)
@@ -148,9 +177,9 @@ function processFrame(data,opts){
      send({...await detect(frame,opts,revision,floor),gpu:false})
     }).catch(fail)
    }`
-  const path=URL.createObjectURL(new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'}))
-  // Nested workers load the same script until cancelInference terminates it.
-  try{worker=new Worker(path);workerPath=path}catch(e){URL.revokeObjectURL(path);throw e}
+  const script=new Blob([$('engineCode').textContent,'\n',logic],{type:'text/javascript'})
+  const path=URL.createObjectURL(script)
+  try{worker=new Worker(path);worker.script=script;workerPath=path}catch(e){URL.revokeObjectURL(path);throw e}
   const id=epoch
   updateGPU()
   worker.onmessage=({data})=>{
@@ -176,7 +205,8 @@ function processFrame(data,opts){
  busy=true
  // Playing frames are single-use. The paused frame remains available to
  // the controls, so keep its pixel buffer in the main thread.
- worker.postMessage({frame:data,opts,revision,floor,gpu:useGPU()},playing?[data.source||data.data.buffer]:[])
+ worker.postMessage({frame:data,opts,revision,floor,gpu:useGPU(),script:worker.script},playing?[data.source||data.data.buffer]:[])
+ worker.script=null
 }
 function infer(data,time){
  const mode=$('verify').value
@@ -311,7 +341,10 @@ function endPlayback(){
  if(videoCallback)video?.cancelVideoFrameCallback?.(videoCallback)
  if(playing){last=[];render(last)}
  videoCallback=0;playing=false;clock=null;lastStamp=null;plane=null
- cancelInference();overlay.reset()
+ // Completed stills can reuse their workers. Revisions separate photos.
+ if(busy||reading||video)cancelInference()
+ else clearTimeout(debounce)
+ overlay.reset()
 }
 function clearTracks(){
  engine.reset();overlay.reset();last=[];render(last)
