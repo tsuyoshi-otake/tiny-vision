@@ -1,0 +1,17 @@
+{
+  "images": 180,
+  "people": 694,
+  "criterion": "IoU >= 0.5, maximum matching before final score cut and suppression, zero FP assumed",
+  "withoutEarlyExit": {
+    "tp": 412,
+    "fn": 282,
+    "maxRecall": 0.5936599423631124,
+    "maxF1": 0.7450271247739603
+  },
+  "withEarlyExit": {
+    "tp": 381,
+    "fn": 313,
+    "maxRecall": 0.5489913544668588,
+    "maxF1": 0.7088372093023256
+  }
+}

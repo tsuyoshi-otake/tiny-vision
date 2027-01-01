@@ -1,0 +1,147 @@
+{
+  "seed": 20270107,
+  "photos": 1800,
+  "train": 1620,
+  "development": 180,
+  "framesWithMirrors": 3420,
+  "collectionSHA256": "c91999b2e1e37100b1a957fdf16e81e231fe8b3268e0913a53b1b40a2e3f5b7e",
+  "candidatePatches": 44705,
+  "jitteredPositivePatches": 13552,
+  "totalPatches": 58257,
+  "devPatches": 2324,
+  "devForAP": 2321,
+  "trainingPositive": 21818,
+  "trainingNegative": 34006,
+  "positiveDelta": 28153,
+  "negativeDelta": 105995,
+  "chosenEpoch": 13,
+  "modelParameters": 53926,
+  "foldedParameters": 53750,
+  "fp16Comparison": {
+    "patches": 2324,
+    "maxAbsoluteDifference": 0.004638672,
+    "meanAbsoluteDifference": 0.0002902996
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.1448,
+      "patchAP": 0.29066,
+      "combinedPatchAP": 0.72085
+    },
+    {
+      "epoch": 2,
+      "loss": 1.0351,
+      "patchAP": 0.31039,
+      "combinedPatchAP": 0.72699
+    },
+    {
+      "epoch": 3,
+      "loss": 0.9967,
+      "patchAP": 0.41805,
+      "combinedPatchAP": 0.72833
+    },
+    {
+      "epoch": 4,
+      "loss": 0.9571,
+      "patchAP": 0.42193,
+      "combinedPatchAP": 0.73219
+    },
+    {
+      "epoch": 5,
+      "loss": 0.9187,
+      "patchAP": 0.40077,
+      "combinedPatchAP": 0.72972
+    },
+    {
+      "epoch": 6,
+      "loss": 0.8927,
+      "patchAP": 0.51078,
+      "combinedPatchAP": 0.73527
+    },
+    {
+      "epoch": 7,
+      "loss": 0.869,
+      "patchAP": 0.52585,
+      "combinedPatchAP": 0.73441
+    },
+    {
+      "epoch": 8,
+      "loss": 0.8541,
+      "patchAP": 0.47125,
+      "combinedPatchAP": 0.74211
+    },
+    {
+      "epoch": 9,
+      "loss": 0.8151,
+      "patchAP": 0.50009,
+      "combinedPatchAP": 0.73776
+    },
+    {
+      "epoch": 10,
+      "loss": 0.8042,
+      "patchAP": 0.49604,
+      "combinedPatchAP": 0.737
+    },
+    {
+      "epoch": 11,
+      "loss": 0.777,
+      "patchAP": 0.52166,
+      "combinedPatchAP": 0.74017
+    },
+    {
+      "epoch": 12,
+      "loss": 0.7605,
+      "patchAP": 0.52856,
+      "combinedPatchAP": 0.74253
+    },
+    {
+      "epoch": 13,
+      "loss": 0.7404,
+      "patchAP": 0.52761,
+      "combinedPatchAP": 0.74567
+    },
+    {
+      "epoch": 14,
+      "loss": 0.7089,
+      "patchAP": 0.54321,
+      "combinedPatchAP": 0.74451
+    },
+    {
+      "epoch": 15,
+      "loss": 0.6966,
+      "patchAP": 0.52341,
+      "combinedPatchAP": 0.74299
+    },
+    {
+      "epoch": 16,
+      "loss": 0.694,
+      "patchAP": 0.51179,
+      "combinedPatchAP": 0.74133
+    },
+    {
+      "epoch": 17,
+      "loss": 0.6735,
+      "patchAP": 0.52251,
+      "combinedPatchAP": 0.74112
+    },
+    {
+      "epoch": 18,
+      "loss": 0.6645,
+      "patchAP": 0.52197,
+      "combinedPatchAP": 0.74155
+    },
+    {
+      "epoch": 19,
+      "loss": 0.6509,
+      "patchAP": 0.51959,
+      "combinedPatchAP": 0.74049
+    },
+    {
+      "epoch": 20,
+      "loss": 0.6516,
+      "patchAP": 0.52443,
+      "combinedPatchAP": 0.74119
+    }
+  ]
+}
