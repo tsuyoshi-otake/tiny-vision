@@ -1,0 +1,530 @@
+[
+  {
+    "aux": 0,
+    "mode": "pooled",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 1092,
+        "examples": 63552,
+        "primary": 2142,
+        "positive": 4396,
+        "shared": 2482,
+        "pairs": 17880,
+        "sha256": "2a5e1ea20b73a1e675bf597d1fa997f53af75ff37d49d00cf7dc9d9e7484ab80"
+      },
+      {
+        "fold": 1,
+        "photos": 1093,
+        "examples": 63583,
+        "primary": 2137,
+        "positive": 4422,
+        "shared": 2499,
+        "pairs": 18034,
+        "sha256": "939148480470659d790c94c32f8a116d483055a21af869b86ee1f25e2fce70d5"
+      },
+      {
+        "fold": 2,
+        "photos": 1093,
+        "examples": 63517,
+        "primary": 2177,
+        "positive": 4442,
+        "shared": 2512,
+        "pairs": 18082,
+        "sha256": "264ffbf3c6c7506d4d7059afc61c44b2e3bf83eb1ec9cd931a9b0c1f6fc476ef"
+      },
+      {
+        "fold": 3,
+        "photos": 1093,
+        "examples": 63677,
+        "primary": 2121,
+        "positive": 4430,
+        "shared": 2492,
+        "pairs": 18064,
+        "sha256": "0f1e757d0c2b1d8e21d5e80776e2dea0aa86798e202c77417af4a978eccd65c6"
+      },
+      {
+        "fold": 4,
+        "photos": 1093,
+        "examples": 63695,
+        "primary": 2095,
+        "positive": 4378,
+        "shared": 2475,
+        "pairs": 17856,
+        "sha256": "d549ca7c0c569bddc1e0ece3d1c16b1cedd869805b5e1f7722afb022d3fa7ce7"
+      },
+      {
+        "fold": "full",
+        "photos": 1366,
+        "examples": 79506,
+        "primary": 2668,
+        "positive": 5517,
+        "shared": 3115,
+        "pairs": 22479,
+        "sha256": "76810d1c2a689205fb6ee5a26d8e96f19f8e38f178239d87b8dd072d6bf55146"
+      }
+    ]
+  },
+  {
+    "aux": 0,
+    "mode": "matched",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 644,
+        "examples": 37148,
+        "primary": 1375,
+        "positive": 2016,
+        "shared": 891,
+        "pairs": 0,
+        "sha256": "61f5bb66df791fd7a34c8d5ec0d82f9904167ff4dc97f21d38c7f5a424ac1844"
+      },
+      {
+        "fold": 1,
+        "photos": 645,
+        "examples": 37166,
+        "primary": 1377,
+        "positive": 2004,
+        "shared": 868,
+        "pairs": 0,
+        "sha256": "a7a0faa6b50e03ce0f6c18128f24aed96d6f0a332e2d4bf8ebbe41983bfe5789"
+      },
+      {
+        "fold": 2,
+        "photos": 645,
+        "examples": 37084,
+        "primary": 1381,
+        "positive": 2009,
+        "shared": 864,
+        "pairs": 0,
+        "sha256": "02cc64c213a3184f80c53260009a3dbded3ed2a0ed83587bbfc0feb0dcdafcae"
+      },
+      {
+        "fold": 3,
+        "photos": 645,
+        "examples": 37243,
+        "primary": 1358,
+        "positive": 2068,
+        "shared": 907,
+        "pairs": 0,
+        "sha256": "8a3667b5f211739897c522f886c0d63deb7ad12f4477fe0251aad41d9b21683f"
+      },
+      {
+        "fold": 4,
+        "photos": 645,
+        "examples": 37299,
+        "primary": 1325,
+        "positive": 1927,
+        "shared": 834,
+        "pairs": 0,
+        "sha256": "8927fd8533f01a11e464d8eaf4eae7d174229f4ca93446fc92777efa7b65f660"
+      },
+      {
+        "fold": "full",
+        "photos": 806,
+        "examples": 46485,
+        "primary": 1704,
+        "positive": 2506,
+        "shared": 1091,
+        "pairs": 0,
+        "sha256": "c77f1c1bb1d101be85ad47cbfa20fa0b177bbeb567af1f7c99ba8caea65a9300"
+      }
+    ]
+  },
+  {
+    "aux": 0,
+    "mode": "shared",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 644,
+        "examples": 37148,
+        "primary": 1375,
+        "positive": 2016,
+        "shared": 891,
+        "pairs": 6804,
+        "sha256": "3f3a9aa2e20585ef12b894254025b49bdd1e63c02f6608da0c300e5b9badd44b"
+      },
+      {
+        "fold": 1,
+        "photos": 645,
+        "examples": 37166,
+        "primary": 1377,
+        "positive": 2004,
+        "shared": 868,
+        "pairs": 6707,
+        "sha256": "b73b10f8d2db4070056f76e4397ec65097ec9fb0d73933240b2f392b0e513fd6"
+      },
+      {
+        "fold": 2,
+        "photos": 645,
+        "examples": 37084,
+        "primary": 1381,
+        "positive": 2009,
+        "shared": 864,
+        "pairs": 6649,
+        "sha256": "461beff7bbd9cc6af9c242c6e4c7ac63d40eded00f24785e9314dca2a7754538"
+      },
+      {
+        "fold": 3,
+        "photos": 645,
+        "examples": 37243,
+        "primary": 1358,
+        "positive": 2068,
+        "shared": 907,
+        "pairs": 7011,
+        "sha256": "15aece857ee92f7871d8d50d1a478f683d1832e47e3aad9585d446d6253956c8"
+      },
+      {
+        "fold": 4,
+        "photos": 645,
+        "examples": 37299,
+        "primary": 1325,
+        "positive": 1927,
+        "shared": 834,
+        "pairs": 6389,
+        "sha256": "57d33a5636fabd6d1004640850a4ac959d216a5fcc5d3dc6229316e91100ce19"
+      },
+      {
+        "fold": "full",
+        "photos": 806,
+        "examples": 46485,
+        "primary": 1704,
+        "positive": 2506,
+        "shared": 1091,
+        "pairs": 8390,
+        "sha256": "f0716508d437646458dd1ba4c99fa379d145d307529738ae4f3cbad8c76839e9"
+      }
+    ]
+  },
+  {
+    "aux": 0,
+    "mode": "noProbe",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 644,
+        "examples": 37148,
+        "primary": 1375,
+        "positive": 2016,
+        "shared": 891,
+        "pairs": 6804,
+        "sha256": "c3fb5151c1712d150e9c6b07b7bc45d8d3505a8b2afdd8efa2add9deb8337cd7"
+      },
+      {
+        "fold": 1,
+        "photos": 645,
+        "examples": 37166,
+        "primary": 1377,
+        "positive": 2004,
+        "shared": 868,
+        "pairs": 6707,
+        "sha256": "f1ac16da96f8a74bcc0ff4f43b3c048a6cae5843413643de7d8f9abc225354ff"
+      },
+      {
+        "fold": 2,
+        "photos": 645,
+        "examples": 37084,
+        "primary": 1381,
+        "positive": 2009,
+        "shared": 864,
+        "pairs": 6649,
+        "sha256": "cb835252bae90446b6a8300e365962112d48d285c9a2c88d00fa97ca9c1c074b"
+      },
+      {
+        "fold": 3,
+        "photos": 645,
+        "examples": 37243,
+        "primary": 1358,
+        "positive": 2068,
+        "shared": 907,
+        "pairs": 7011,
+        "sha256": "9a318dbd33c474bc84ab8d35e97a2a0de2c2e12d987502fb6bb382c9ea09ebce"
+      },
+      {
+        "fold": 4,
+        "photos": 645,
+        "examples": 37299,
+        "primary": 1325,
+        "positive": 1927,
+        "shared": 834,
+        "pairs": 6389,
+        "sha256": "46dc1b49d076e3fcec3c25b481f273c4ee76562dcf183d66977b2022f58965a7"
+      },
+      {
+        "fold": "full",
+        "photos": 806,
+        "examples": 46485,
+        "primary": 1704,
+        "positive": 2506,
+        "shared": 1091,
+        "pairs": 8390,
+        "sha256": "aa4cd5a6401ada26e4c35fd620161fec846e38f5e1fe96f48493dd04622cbd98"
+      }
+    ]
+  },
+  {
+    "aux": 1,
+    "mode": "pooled",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 1092,
+        "examples": 70319,
+        "primary": 2142,
+        "positive": 5222,
+        "shared": 3068,
+        "pairs": 22116,
+        "sha256": "5eb76c7ab8213dcd22b839c8784e37e532b33e821f486bf89918099531261ce5"
+      },
+      {
+        "fold": 1,
+        "photos": 1093,
+        "examples": 70389,
+        "primary": 2137,
+        "positive": 5229,
+        "shared": 3065,
+        "pairs": 22153,
+        "sha256": "639b8c4558c048428bfe3e3cb45246dd607d53d23dbfc12925ebe71b18675094"
+      },
+      {
+        "fold": 2,
+        "photos": 1093,
+        "examples": 70321,
+        "primary": 2177,
+        "positive": 5278,
+        "shared": 3128,
+        "pairs": 22438,
+        "sha256": "27587263a3b70c6dec4944a8748087719fcd08ba9c880445e5b2ff89d1c77c2b"
+      },
+      {
+        "fold": 3,
+        "photos": 1093,
+        "examples": 70475,
+        "primary": 2121,
+        "positive": 5272,
+        "shared": 3093,
+        "pairs": 22393,
+        "sha256": "c38fe3e4dee85993b1a9f175a8870dd0df6767423659a68db510f2847c04bc43"
+      },
+      {
+        "fold": 4,
+        "photos": 1093,
+        "examples": 70480,
+        "primary": 2095,
+        "positive": 5219,
+        "shared": 3078,
+        "pairs": 22188,
+        "sha256": "0e649c620af03c06611289ebef4f5131a5b546e187b012c3a7b70a00918d3972"
+      },
+      {
+        "fold": "full",
+        "photos": 1366,
+        "examples": 87996,
+        "primary": 2668,
+        "positive": 6555,
+        "shared": 3858,
+        "pairs": 27822,
+        "sha256": "239daa507050a260e7f5b58d14a743735f784e5f07d72ca98249cc1457972da0"
+      }
+    ]
+  },
+  {
+    "aux": 1,
+    "mode": "matched",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 644,
+        "examples": 40763,
+        "primary": 1375,
+        "positive": 2322,
+        "shared": 1116,
+        "pairs": 0,
+        "sha256": "432d323a573e1b5606b50d0c09ef504908c503961b49a5f6cddfd942eb8bd43b"
+      },
+      {
+        "fold": 1,
+        "photos": 645,
+        "examples": 40742,
+        "primary": 1377,
+        "positive": 2283,
+        "shared": 1066,
+        "pairs": 0,
+        "sha256": "7ddec283b3011a332bf47600863febd5e3e2dad6c0f327ab8194ca00d0aea3f1"
+      },
+      {
+        "fold": 2,
+        "photos": 645,
+        "examples": 40644,
+        "primary": 1381,
+        "positive": 2301,
+        "shared": 1084,
+        "pairs": 0,
+        "sha256": "a9ee2290c0e4f18039cfd7773f6d2c9e46a0cde5a781b2fd2b165f90743eef70"
+      },
+      {
+        "fold": 3,
+        "photos": 645,
+        "examples": 40848,
+        "primary": 1358,
+        "positive": 2374,
+        "shared": 1128,
+        "pairs": 0,
+        "sha256": "5dc662054e2b6191628ff63115ef41bb5dbb651bc86bdc6b08ec96e2190dda87"
+      },
+      {
+        "fold": 4,
+        "photos": 645,
+        "examples": 40923,
+        "primary": 1325,
+        "positive": 2212,
+        "shared": 1034,
+        "pairs": 0,
+        "sha256": "334499d26c6499f6c51af0716edffa2ef60060a3b82e9adfe096ad4448471448"
+      },
+      {
+        "fold": "full",
+        "photos": 806,
+        "examples": 50980,
+        "primary": 1704,
+        "positive": 2873,
+        "shared": 1357,
+        "pairs": 0,
+        "sha256": "729449e0170e32a67e7a9fb1076e35f81ef8e7491932f6d86036d1a1d7dcc7d5"
+      }
+    ]
+  },
+  {
+    "aux": 1,
+    "mode": "shared",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 644,
+        "examples": 40763,
+        "primary": 1375,
+        "positive": 2322,
+        "shared": 1116,
+        "pairs": 8397,
+        "sha256": "7dfe100d307151f882e8c8fe59089713ea640457683f21db4d348720e404231c"
+      },
+      {
+        "fold": 1,
+        "photos": 645,
+        "examples": 40742,
+        "primary": 1377,
+        "positive": 2283,
+        "shared": 1066,
+        "pairs": 8138,
+        "sha256": "7a88e702602fe76bd50573f65cd30219755c53f64059e771a8d0256cc1a68a87"
+      },
+      {
+        "fold": 2,
+        "photos": 645,
+        "examples": 40644,
+        "primary": 1381,
+        "positive": 2301,
+        "shared": 1084,
+        "pairs": 8185,
+        "sha256": "b998ea7b0d3627915eed389e608f88f65b59234c98869019c4b4ff8df579d7f5"
+      },
+      {
+        "fold": 3,
+        "photos": 645,
+        "examples": 40848,
+        "primary": 1358,
+        "positive": 2374,
+        "shared": 1128,
+        "pairs": 8592,
+        "sha256": "622e4eaaee7bf7a33a3b86dc139359b6f7bf419ef070c95923ebcbff440c34b1"
+      },
+      {
+        "fold": 4,
+        "photos": 645,
+        "examples": 40923,
+        "primary": 1325,
+        "positive": 2212,
+        "shared": 1034,
+        "pairs": 7844,
+        "sha256": "268374b05aafc0a2b8bac055aab7e4cc3d2c39ff003ef79a05f9f865410a239f"
+      },
+      {
+        "fold": "full",
+        "photos": 806,
+        "examples": 50980,
+        "primary": 1704,
+        "positive": 2873,
+        "shared": 1357,
+        "pairs": 10289,
+        "sha256": "0e6df2369857adbc171dcb68b625fb646c835b6b4fd02a65e7ebca099da7ff6d"
+      }
+    ]
+  },
+  {
+    "aux": 1,
+    "mode": "noProbe",
+    "runs": [
+      {
+        "fold": 0,
+        "photos": 644,
+        "examples": 40763,
+        "primary": 1375,
+        "positive": 2322,
+        "shared": 1116,
+        "pairs": 8397,
+        "sha256": "a4db4de85b84ce818716cba93af700a6d2966c92642109c74b77225e5200a3d5"
+      },
+      {
+        "fold": 1,
+        "photos": 645,
+        "examples": 40742,
+        "primary": 1377,
+        "positive": 2283,
+        "shared": 1066,
+        "pairs": 8138,
+        "sha256": "511dbdac377cd05e9da46fc2b6ee338515f9b0c2bb0e1c7043c2e8d18d3ec4e3"
+      },
+      {
+        "fold": 2,
+        "photos": 645,
+        "examples": 40644,
+        "primary": 1381,
+        "positive": 2301,
+        "shared": 1084,
+        "pairs": 8185,
+        "sha256": "5b3a926cb3e9ad8fcb3574fbd4f91b61e3cbaf8f3a4128bbf9cc6cddf4ea0e7b"
+      },
+      {
+        "fold": 3,
+        "photos": 645,
+        "examples": 40848,
+        "primary": 1358,
+        "positive": 2374,
+        "shared": 1128,
+        "pairs": 8592,
+        "sha256": "ee48e743fedf80b0a70d81f554b2c310541f1e1ab5f4072e300eaa14338d0d28"
+      },
+      {
+        "fold": 4,
+        "photos": 645,
+        "examples": 40923,
+        "primary": 1325,
+        "positive": 2212,
+        "shared": 1034,
+        "pairs": 7844,
+        "sha256": "6a37705cf7d8801702f6be521b3eb11ad0e99e871a219f271a014f2ddcb4863f"
+      },
+      {
+        "fold": "full",
+        "photos": 806,
+        "examples": 50980,
+        "primary": 1704,
+        "positive": 2873,
+        "shared": 1357,
+        "pairs": 10289,
+        "sha256": "8ed2bae1392ac805e18848ddd604d20b295983796e22ceb200ccfdcf4d32e806"
+      }
+    ]
+  }
+]

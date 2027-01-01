@@ -1,0 +1,335 @@
+{
+  "name": "refine",
+  "mode": "matched",
+  "c": {
+    "hybrid": 1,
+    "veto": 20,
+    "protect": 80,
+    "scope": 2,
+    "minimum": 0,
+    "nms": 36,
+    "floor": 52,
+    "aux": 1,
+    "local": 1
+  },
+  "sha256": "39a74dde1f4ec7071e608df5554b0f154b05197b87b767323ee2b382ee1c3e56",
+  "bytes": 5000,
+  "minimumGain": 0.18251652175657052,
+  "baseline": {
+    "images": 617,
+    "people": 1819,
+    "tp": 977,
+    "fp": 361,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 73,
+    "bgWithFP": 51,
+    "small": 563,
+    "smallTP": 168,
+    "wide": 351,
+    "wideTP": 63,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 158,
+    "largeWide": 181,
+    "largeWideTP": 53,
+    "largeOther": 1075,
+    "largeOtherTP": 756,
+    "fn": 842,
+    "precision": 0.7301943198804185,
+    "recall": 0.537108301264431,
+    "f1": 0.6189420335761799,
+    "smallRecall": 0.2984014209591474,
+    "wideRecall": 0.1794871794871795,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4020356234096692,
+    "largeWideRecall": 0.292817679558011,
+    "largeOtherRecall": 0.7032558139534884
+  },
+  "candidate": {
+    "images": 617,
+    "people": 1819,
+    "tp": 984,
+    "fp": 359,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 72,
+    "bgWithFP": 50,
+    "small": 563,
+    "smallTP": 170,
+    "wide": 351,
+    "wideTP": 65,
+    "smallWide": 170,
+    "smallWideTP": 10,
+    "smallOther": 393,
+    "smallOtherTP": 160,
+    "largeWide": 181,
+    "largeWideTP": 55,
+    "largeOther": 1075,
+    "largeOtherTP": 759,
+    "fn": 835,
+    "precision": 0.7326880119136262,
+    "recall": 0.5409565695437053,
+    "f1": 0.6223908918406073,
+    "smallRecall": 0.3019538188277087,
+    "wideRecall": 0.18518518518518517,
+    "smallWideRecall": 0.058823529411764705,
+    "smallOtherRecall": 0.4071246819338422,
+    "largeWideRecall": 0.30386740331491713,
+    "largeOtherRecall": 0.706046511627907
+  },
+  "deltaF1Points": 0.34488582644273125,
+  "seed": 2601,
+  "draws": 10000,
+  "paired95Points": [
+    0.1273885350318471,
+    0.5890985731556775
+  ],
+  "perPhoto": {
+    "f1Gains": 11,
+    "f1Losses": 2,
+    "f1Ties": 604,
+    "tpUp": 7,
+    "tpDown": 0,
+    "fpUp": 3,
+    "fpDown": 5
+  },
+  "control": {
+    "images": 617,
+    "people": 1819,
+    "tp": 982,
+    "fp": 359,
+    "ignored": 4,
+    "backgrounds": 168,
+    "bgFP": 72,
+    "bgWithFP": 50,
+    "small": 563,
+    "smallTP": 169,
+    "wide": 351,
+    "wideTP": 64,
+    "smallWide": 170,
+    "smallWideTP": 9,
+    "smallOther": 393,
+    "smallOtherTP": 160,
+    "largeWide": 181,
+    "largeWideTP": 55,
+    "largeOther": 1075,
+    "largeOtherTP": 758,
+    "fn": 837,
+    "precision": 0.732289336316182,
+    "recall": 0.5398570643210555,
+    "f1": 0.6215189873417721,
+    "smallRecall": 0.30017761989342806,
+    "wideRecall": 0.18233618233618235,
+    "smallWideRecall": 0.052941176470588235,
+    "smallOtherRecall": 0.4071246819338422,
+    "largeWideRecall": 0.30386740331491713,
+    "largeOtherRecall": 0.7051162790697675
+  },
+  "controlVsBase": {
+    "deltaF1Points": 0.25769537655921937,
+    "paired95Points": [
+      0.06265664160400863,
+      0.4752155403028313
+    ]
+  },
+  "candidateVsControl": {
+    "deltaF1Points": 0.08719044988351188,
+    "paired95Points": [
+      -0.03990533140099117,
+      0.2419025195540936
+    ],
+    "boxChangedImages": 7,
+    "tpOrFpChangedImages": 6
+  },
+  "gtIdentity": {
+    "candidateVsRelease": {
+      "kept": 977,
+      "new": 7,
+      "lost": 0
+    },
+    "candidateVsControl": {
+      "kept": 982,
+      "new": 2,
+      "lost": 0
+    },
+    "controlVsRelease": {
+      "kept": 976,
+      "new": 6,
+      "lost": 1
+    }
+  },
+  "ablations": {
+    "prior": {
+      "baseline": {
+        "images": 617,
+        "people": 1819,
+        "tp": 977,
+        "fp": 356,
+        "ignored": 4,
+        "backgrounds": 168,
+        "bgFP": 72,
+        "bgWithFP": 50,
+        "small": 563,
+        "smallTP": 168,
+        "wide": 351,
+        "wideTP": 63,
+        "smallWide": 170,
+        "smallWideTP": 10,
+        "smallOther": 393,
+        "smallOtherTP": 158,
+        "largeWide": 181,
+        "largeWideTP": 53,
+        "largeOther": 1075,
+        "largeOtherTP": 756,
+        "fn": 842,
+        "precision": 0.732933233308327,
+        "recall": 0.537108301264431,
+        "f1": 0.6199238578680203,
+        "smallRecall": 0.2984014209591474,
+        "wideRecall": 0.1794871794871795,
+        "smallWideRecall": 0.058823529411764705,
+        "smallOtherRecall": 0.4020356234096692,
+        "largeWideRecall": 0.292817679558011,
+        "largeOtherRecall": 0.7032558139534884
+      },
+      "deltaF1Points": 0.24670339725869628,
+      "paired95Points": [
+        0.0442843622768474,
+        0.47395254180391255
+      ],
+      "changedImages": 9
+    },
+    "beforeLearned": {
+      "baseline": {
+        "images": 617,
+        "people": 1819,
+        "tp": 983,
+        "fp": 358,
+        "ignored": 4,
+        "backgrounds": 168,
+        "bgFP": 72,
+        "bgWithFP": 50,
+        "small": 563,
+        "smallTP": 170,
+        "wide": 351,
+        "wideTP": 65,
+        "smallWide": 170,
+        "smallWideTP": 10,
+        "smallOther": 393,
+        "smallOtherTP": 160,
+        "largeWide": 181,
+        "largeWideTP": 55,
+        "largeOther": 1075,
+        "largeOtherTP": 758,
+        "fn": 836,
+        "precision": 0.7330350484712901,
+        "recall": 0.5404068169323805,
+        "f1": 0.6221518987341772,
+        "smallRecall": 0.3019538188277087,
+        "wideRecall": 0.18518518518518517,
+        "smallWideRecall": 0.058823529411764705,
+        "smallOtherRecall": 0.4071246819338422,
+        "largeWideRecall": 0.30386740331491713,
+        "largeOtherRecall": 0.7051162790697675
+      },
+      "deltaF1Points": 0.02389931064300521,
+      "paired95Points": [
+        -0.056924580137829306,
+        0.13314020158126105
+      ],
+      "changedImages": 2
+    },
+    "noProbe": {
+      "baseline": {
+        "images": 617,
+        "people": 1819,
+        "tp": 986,
+        "fp": 380,
+        "ignored": 4,
+        "backgrounds": 168,
+        "bgFP": 77,
+        "bgWithFP": 53,
+        "small": 563,
+        "smallTP": 170,
+        "wide": 351,
+        "wideTP": 66,
+        "smallWide": 170,
+        "smallWideTP": 10,
+        "smallOther": 393,
+        "smallOtherTP": 160,
+        "largeWide": 181,
+        "largeWideTP": 56,
+        "largeOther": 1075,
+        "largeOtherTP": 760,
+        "fn": 833,
+        "precision": 0.7218155197657394,
+        "recall": 0.5420560747663551,
+        "f1": 0.6191522762951335,
+        "smallRecall": 0.3019538188277087,
+        "wideRecall": 0.18803418803418803,
+        "smallWideRecall": 0.058823529411764705,
+        "smallOtherRecall": 0.4071246819338422,
+        "largeWideRecall": 0.30939226519337015,
+        "largeOtherRecall": 0.7069767441860465
+      },
+      "deltaF1Points": 0.32386155454737775,
+      "paired95Points": [
+        0.08778403013309788,
+        0.5751102760909843
+      ],
+      "changedImages": 21
+    }
+  },
+  "ranker": {
+    "boxes": 10,
+    "tp": 7,
+    "fp": 3,
+    "ignored": 0,
+    "byCoverage": {
+      "both": 6,
+      "onlyNew": 0,
+      "onlyLegacy": 1,
+      "neither": 0
+    }
+  },
+  "learned": {
+    "boxes": 2,
+    "tp": 1,
+    "fp": 1,
+    "ignored": 0,
+    "byCoverage": {
+      "both": 1,
+      "onlyNew": 0,
+      "onlyLegacy": 0,
+      "neither": 0
+    }
+  },
+  "coverage": {
+    "both": {
+      "missed": 263,
+      "matchedPrior": 0,
+      "matchedByRanker": 6,
+      "matchedFinal": 6
+    },
+    "onlyNew": {
+      "missed": 51,
+      "matchedPrior": 0,
+      "matchedByRanker": 0,
+      "matchedFinal": 0
+    },
+    "onlyLegacy": {
+      "missed": 40,
+      "matchedPrior": 0,
+      "matchedByRanker": 1,
+      "matchedFinal": 1
+    },
+    "neither": {
+      "missed": 488,
+      "matchedPrior": 0,
+      "matchedByRanker": 0,
+      "matchedFinal": 0
+    }
+  }
+}
