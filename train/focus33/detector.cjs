@@ -38,13 +38,16 @@ function primary({base,lite,support},c){
  for(let j=base.length;j<lite.length;j++)out.push(lite[j])
  return out
 }
+// A saturated sigmoid can round to exactly 1. Keep every addition strictly
+// below -1 even then, while testing the cutoff against the original p.
+const appendedScore=p=>Math.min(p-2,-1-Number.EPSILON)
 function select(data,c){
  const out=primary(data,c)
  if(data.base.length>=c.minimum)for(const {b,p,overlap} of data.ranked){
   if(p<c.floor/100)break
   if(overlap>=c.overlap/100||out.some(a=>api.iou(a,b)>=c.nms/100))continue
   const {x,y,w,h}=b
-  out.push({x,y,w,h,score:p-2,label:'person'})
+  out.push({x,y,w,h,score:appendedScore(p),label:'person'})
  }
  return out
 }
@@ -68,4 +71,4 @@ function createDetector(bytes){
  }
  return {run:(p,w,h)=>infer(p,w,h,false),compare:(p,w,h)=>infer(p,w,h,true)}
 }
-module.exports={createDetector,decide,prepare,primary,order,select,unpack}
+module.exports={createDetector,decide,prepare,primary,order,select,unpack,appendedScore}

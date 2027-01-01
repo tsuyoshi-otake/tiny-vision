@@ -23,9 +23,11 @@ done
 node "$d/coverage.cjs" "$data/dev.json" "$t" > "$t/coverage.json"
 node "$d/extract.cjs" "$data/cal.json" "$t" 0 1 2 3
 python -B "$d/train.py" "$t" 0 1 2 3 |tee "$t/rank.log"
+python -B "$d/check_fit.py" "$t"
 node "$d/choose.cjs" "$data/dev.json" "$t" "$t/vision-single.bin" 0 > "$t/single-dev.json"
 node "$d/funnel.cjs" "$data/dev.json" "$t" "$t/vision-single.bin" > "$t/single-funnel.json"
 cmp "$t/vision-single.bin" "$d/vision-single.bin"
+node "$d/verify.cjs" "$data/dev.json" "$t" "$t/vision-single.bin" > "$t/single-verify.json"
 node "$d/choose.cjs" "$data/dev.json" "$t" "$t/vision-focus.bin" 0 1 2 3 > "$t/dev.json"
 node "$d/funnel.cjs" "$data/dev.json" "$t" "$t/vision-focus.bin" > "$t/funnel.json"
 node "$d/verify.cjs" "$data/dev.json" "$t" "$t/vision-focus.bin" > "$t/verify.json"

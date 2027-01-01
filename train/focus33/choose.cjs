@@ -6,7 +6,7 @@ const {api,digest}=require('../wide26/trace.cjs')
 const {score,summarize}=require('../wide26/eval.cjs')
 const {hits}=require('../joint29/eval.cjs')
 const {features,cached}=require('./features.cjs')
-const {order,select,decide}=require('./detector.cjs')
+const {order,select,decide,appendedScore}=require('./detector.cjs')
 const {defaults,stable}=require('./extract.cjs')
 const {pack,unpack,decode}=require('./codec.cjs')
 const {measure,summarize:report}=require('./eval.cjs')
@@ -38,7 +38,7 @@ function sweep(cache,c){
   let prev=0
   for(const b of boxes.slice(kept.length)){
    // Reuse the original probability, not a rounded output score.
-   const u=r.ranked.find(t=>t.b.x===b.x&&t.b.y===b.y&&t.b.w===b.w&&t.b.h===b.h&&t.p-2===b.score)
+   const u=r.ranked.find(t=>t.b.x===b.x&&t.b.y===b.y&&t.b.w===b.w&&t.b.h===b.h&&appendedScore(t.p)===b.score)
    assert(u)
    const index=floors.findIndex(f=>u.p>=f/100)
    assert(index>=0)

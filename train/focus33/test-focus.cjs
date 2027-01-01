@@ -68,3 +68,75 @@ test('fast cutoff sweep and full matching agree including near ties, duplicates 
   assert.equal(trial.novel,+(trial.rankTP>0))
  }
 })
+
+test('a saturated classifier remains an addition in both the sweep and the paired report',()=>{
+ const r=order(features(grid,640,480,[[],[]],0),{...neutral,bias:1000},c)
+ assert.equal(r.ranked[0].p,1)
+ const out=select(r,c)
+ assert(out.slice(1).every(b=>b.score< -1))
+ for(const trial of sweep([{row:photo,r,targets:[1]}],{...c,minimum:0,floor:4})){
+  const enabled=trial.c.minimum<=1
+  assert.equal(trial.rankTP,enabled?2:0)
+  assert.equal(trial.rankFP,enabled?1:0)
+ }
+})
+test('upper bound uses one-to-one matching even when objects overlap',()=>{
+ const {capacity}=require('./capacity.cjs')
+ const gt=[box(20),box(40)]
+ assert.equal(capacity(gt,[box(30)]),1)
+ assert.equal(capacity(gt,[box(30),box(15)]),2)
+ assert.equal(capacity(gt,[box(30),box(400)]),1)
+ assert.equal(capacity(gt,[]),0)
+})
+test('frozen files use the same regenerated CNN and their selected int4 classifier',()=>{
+ const {digest}=require('../wide26/trace.cjs')
+ const stats=require('./results/training.json')
+ for(const [model,prefix] of [['focus',''],['single','single-']]){
+  const bytes=fs.readFileSync(path.join(__dirname,'vision-'+model+'.bin'))
+  const dev=require('./results/'+prefix+'dev.json')
+  const {body,rank,c}=unpack(bytes)
+  assert.equal(digest(bytes),dev.sha256)
+  assert.deepEqual(pack(body,rank,c),bytes)
+  assert.deepEqual(c,dev.c)
+  assert.equal(digest(body),stats.stable.at(-1).sha256)
+  const k=stats.calibration.find(o=>o.view===c.view).classifiers.find(o=>o.key===dev.key)
+  assert.equal(digest(rank),k.sha256)
+ }
+})
+
+test('all photo reports match their frozen model and the pooled TP/FP/FN counts',()=>{
+ for(const prefix of ['','single-']){
+  const read=name=>require('./results/'+prefix+name+'.json')
+  const dev=read('dev')
+  for(const [name,n] of [['combined',500],['bgtest8',150],['confirm',117],['extra',370]]){
+   const r=read(name)
+   assert.equal(r.settings.sha256,dev.sha256)
+   assert.equal(r.settings.packedBytes,5000)
+   assert.equal(r.candidate.images,n)
+   if(r.settings.split!=='manifest')assert.equal(r.settings.referenceCountsMatch,true)
+   for(const item of [r,...Object.values(r.splits||{})]){
+    const {candidate:c,ranker:a,ablations:{noRanker:{baseline:b}}}=item
+    assert.equal(c.tp+c.fn,c.people)
+    assert.equal(c.f1,2*c.tp/(c.people+c.tp+c.fp||1))
+    assert.equal(a.tp+a.fp+a.ignored,a.boxes)
+    for(const k of ['tp','fp','ignored'])assert.equal(c[k]-b[k],a[k])
+   }
+   if(r.splits)for(const k of ['images','people','tp','fp','fn','ignored'])
+    assert.equal(r.candidate[k],r.splits.val8.candidate[k]+r.splits.check8.candidate[k])
+  }
+ }
+})
+test('capacity is measured against the actual detections immediately before ranking',()=>{
+ const report=require('./results/combined.json'),limit=require('./results/capacity.json')
+ assert.equal(report.settings.sha256,limit.sha256)
+ for(const [key,r] of Object.entries({combined:report,...report.splits})){
+  const m=limit[key],prior=r.ablations.noRanker.baseline
+  for(const k of ['tp','fp','fn','images','people','f1'])assert.equal(m[k],prior[k])
+  assert(m.newOnly.added<=m.gated.added&&m.gated.added<=m.overlapOnly.added)
+  assert(m.overlapOnly.added<=m.all.added&&m.all.added<=m.fn)
+  assert(r.ranker.tp<=m.gated.added)
+  const required=m.tp+m.neededAtFixedFP
+  assert(27*required>=13*(m.people+m.fp))
+  assert(27*(required-1)<13*(m.people+m.fp))
+ }
+})
