@@ -92,6 +92,9 @@ function scaleAdditions(model,p,w,h,boxes,verify=true,empty=[],detail=[],provide
    if(base.some(a=>iou(a,b)>=overlap)||protectedBoxes.some(a=>iou(a,b)>=overlap))continue
    const x=peakVector(p,w,h,b,peak,peaks,base,true)
    if(i===2){
+    // fineScore clamps the head term to [0,c[7]]. Reject only if even
+    // its better endpoint cannot pass. Keep the exact score of survivors.
+    if(fineScore(x,model.fine,c,model.fine.getInt8(45)>0?Infinity:-Infinity)<0)continue
     const z=fineScore(x,model.fine,c,headLikelihood(p,w,h,b,headWeights))
     if(z>=0)output.push({...b,score:.7+z})
     continue

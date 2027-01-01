@@ -90,6 +90,21 @@ class Kernels{
   this.epoch++
   this.top=this.base
  }
+ // A transformed photo crosses worker boundaries. Return an independent
+ // byte array and leave no raster or live view into growable WASM memory.
+ mixPixels(p,w,h,W,H,dx,dy,flip){
+  if(!(p instanceof Uint8Array||p instanceof Uint8ClampedArray))return null
+  const mark=this.top
+  try{
+   const src=this.alloc(p.byteLength),out=this.alloc(4*W*H)
+   this.bytes(src,p.byteLength).set(p)
+   this.code.warp_mix(src,w,h,out,W,H,dx,dy,+flip)
+   return this.bytes(out,4*W*H).slice()
+  }catch(e){
+   if(!(e instanceof KernelMemoryError))throw e
+   return null
+  }finally{this.top=mark}
+ }
  resample(source,W,H,name,args){
   const start=this.top,pixels=this.alloc(4*W*H)
   this.code[name](source.pixels,source.w,source.h,pixels,W,H,...args)

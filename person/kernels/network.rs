@@ -46,14 +46,15 @@ fn inverse(m: [v128; 6], four: v128) -> [v128; 4] {
     [add(add(m[0], a), c), add(b, d), add(a, mul(c, four)), add(add(b, mul(d, four)), m[5])]
 }
 
-// n products of a 16-vector with one 16x16 matrix
+// Transform-domain products. The first layer has 15 input channels;
+// its 16th lane is padding, with a zero coefficient in every filter.
 #[inline(always)]
-unsafe fn products(x: *const f32, y: *mut f32, n: usize, m: *const f32) {
+unsafe fn products(x: *const f32, y: *mut f32, n: usize, m: *const f32, channels: usize) {
     let mut i = 0;
     while i + 1 < n {
         let (a, b) = (x.add(16 * i), x.add(16 * i + 16));
         let mut s = [splat(0.); 8];
-        for t in 0..16 {
+        for t in 0..channels {
             let (p, q) = (v128_load32_splat(a.add(t) as *const u32), v128_load32_splat(b.add(t) as *const u32));
             let k = m.add(16 * t);
             for j in 0..4 {
@@ -68,7 +69,7 @@ unsafe fn products(x: *const f32, y: *mut f32, n: usize, m: *const f32) {
     if i < n {
         let a = x.add(16 * i);
         let mut s = [splat(0.); 4];
-        for t in 0..16 {
+        for t in 0..channels {
             let p = v128_load32_splat(a.add(t) as *const u32);
             for j in 0..4 { s[j] = add(s[j], mul(p, ld(m.add(16 * t + 4 * j)))) }
         }
@@ -124,6 +125,7 @@ pub unsafe fn convolve(net: *const f32, layer: usize, src: *const f32, dst: *mut
     let zero = work.add(18 * stride);
     core::ptr::write_bytes(zero, 0, 16 * w);
     let tiles = (u + 3) / 4;
+    let channels = if layer == 0 { 15 } else { 16 };
     for a in 0..6 { core::ptr::write_bytes(rows.add(a * stride + 16 * w), 0, 16 * 8) }
     let mut top = 0;
     while top < v {
@@ -139,10 +141,14 @@ pub unsafe fn convolve(net: *const f32, layer: usize, src: *const f32, dst: *mut
                 for a in 0..6 { st(rows.add(a * stride + i), t[a]) }
                 i += 4;
             }
-            for a in 0..6 {
+            let count = ((v - y + d - 1) / d).min(4);
+            // Only the fourth output of inverse() depends on coefficient 5.
+            // Drop that product for a partial tile along either axis. The
+            // corresponding padded output is never read by the next layer.
+            for a in 0..(if count == 4 { 6 } else { 5 }) {
                 let r = rows.add(a * stride);
                 if kw == 1 {
-                    products(r, wide.add(a * stride), u, m.add(a * MATRIX));
+                    products(r, wide.add(a * stride), u, m.add(a * MATRIX), 16);
                     continue;
                 }
                 let step = 16 * tiles;
@@ -152,7 +158,10 @@ pub unsafe fn convolve(net: *const f32, layer: usize, src: *const f32, dst: *mut
                     for b in 0..6 { st(prod.add(b * step + 16 * t + 4 * j), z[b]) }
                 } }
                 let out = zero.add(stride);
-                for b in 0..6 { products(prod.add(b * step), out.add(b * step), tiles, m.add((6 * a + b) * MATRIX)) }
+                for b in 0..6 {
+                    let n = tiles - ((b == 5 && u % 4 != 0) as usize);
+                    products(prod.add(b * step), out.add(b * step), n, m.add((6 * a + b) * MATRIX), channels);
+                }
                 let o = wide.add(a * stride);
                 for t in 0..tiles { for j in 0..4 {
                     let q = out.add(16 * t + 4 * j);
@@ -160,7 +169,6 @@ pub unsafe fn convolve(net: *const f32, layer: usize, src: *const f32, dst: *mut
                     for b in 0..4 { st(o.add(64 * t + 16 * b + 4 * j), z[b]) }
                 } }
             }
-            let count = (0..4).filter(|i| y + i * d < v).count();
             for i in 0..4 * u {
                 let q = wide.add(4 * i);
                 let z = inverse([ld(q), ld(q.add(stride)), ld(q.add(2 * stride)), ld(q.add(3 * stride)), ld(q.add(4 * stride)), ld(q.add(5 * stride))], four);

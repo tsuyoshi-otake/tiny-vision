@@ -1,0 +1,53 @@
+{
+  "settings": {
+    "js": [
+      "23b35fab16335b53b765bffd4cc42c3d06aad0343946e6a2a3f82c4845b33792",
+      "3cb097d894dcad32710fa58665c4623449e5f7b23a2daaef4f6aa5304619ebeb"
+    ],
+    "weights": "5ad092b354779437e79cf725d6ab9710379a028a910933ea8420e8c8d498fb27",
+    "bytes": 5000,
+    "sharp": "0.35.6",
+    "node": "v24.24.0",
+    "iou": 0.5
+  },
+  "identical": 500,
+  "tasks": {
+    "view2": 482,
+    "view3": 482,
+    "view4": 482,
+    "support0": 192,
+    "detail4": 236,
+    "support3": 189,
+    "support4": 236
+  },
+  "results": {
+    "val8": {
+      "images": 200,
+      "people": 794,
+      "tp": 390,
+      "fp": 124,
+      "ignored": 2,
+      "fn": 404,
+      "f1": 0.5963302752293578
+    },
+    "check8": {
+      "images": 300,
+      "people": 1198,
+      "tp": 555,
+      "fp": 188,
+      "ignored": 7,
+      "fn": 643,
+      "f1": 0.5718701700154559
+    },
+    "combined": {
+      "images": 500,
+      "people": 1992,
+      "tp": 945,
+      "fp": 312,
+      "ignored": 9,
+      "fn": 1047,
+      "f1": 0.5817174515235457
+    }
+  },
+  "rowsSHA256": "0ce48acf92ab03198cee8dfe9df727688a8dc662ada9322f3e0e1ffe468a0dd6"
+}

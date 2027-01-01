@@ -92,17 +92,21 @@ function coords(size,pad,n,flip){
  }
  return [offset,next,frac]
 }
-function transform(p,w,h,sx,sy,border,flip){
+function transform(p,w,h,sx,sy,border,flip,kernels){
  const reduction=Math.max(1,Math.sqrt(w*h*(sx/100)*(sy/100)*(1+border/50)**2/1190000))
  const u=Math.max(1,Math.round(w*sx/100/reduction)),v=Math.max(1,Math.round(h*sy/100/reduction))
  const dx=Math.round(u*border/100),dy=Math.round(v*border/100),W=u+dx*2,H=v+dy*2
- const [left,right,fx]=coords(w,dx,u,flip),[up,down,fy]=coords(h,dy,v,false)
- const data=new Uint8Array(4*W*H)
- for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){
-  const i=4*(up[y]*w+left[x]),j=4*(up[y]*w+right[x]),t=4*(down[y]-up[y])*w
-  const a=fx[x],b=fy[y]
-  for(let c=0;c<3;c++)data[k+c]=Math.round((1-b)*((1-a)*p[i+c]+a*p[j+c])+b*((1-a)*p[i+t+c]+a*p[j+t+c]))
-  data[k+3]=255
+ const data=kernels?.mixPixels(p,w,h,W,H,dx,dy,flip)??draw()
+ function draw(){
+  const [left,right,fx]=coords(w,dx,u,flip),[up,down,fy]=coords(h,dy,v,false)
+  const data=new Uint8Array(4*W*H)
+  for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k+=4){
+   const i=4*(up[y]*w+left[x]),j=4*(up[y]*w+right[x]),t=4*(down[y]-up[y])*w
+   const a=fx[x],b=fy[y]
+   for(let c=0;c<3;c++)data[k+c]=Math.round((1-b)*((1-a)*p[i+c]+a*p[j+c])+b*((1-a)*p[i+t+c]+a*p[j+t+c]))
+   data[k+3]=255
+  }
+  return data
  }
  function restore(box){
   const x=((flip?W-box.x-box.w:box.x)-dx)*w/u,y=(box.y-dy)*h/v
@@ -112,11 +116,19 @@ function transform(p,w,h,sx,sy,border,flip){
  return {data,W,H,restore}
 }
 // A transformed view is independent. Never update the tracker in a helper.
-function transformed(model,p,w,h,source){
+function transformed(model,p,w,h,source,assist){
  const [sx,sy,border,minHeight,flip]=model.mix.table.slice((source-1)*5,source*5)
- const {data,W,H,restore}=transform(p,w,h,sx,sy,border,flip)
- return model.run(data,W,H,{minHeight,threshold:-10,mix:false})
-  .map(restore).filter(b=>b.w>0&&b.h>0)
+ const {data,W,H,restore}=transform(p,w,h,sx,sy,border,flip,model.kernels)
+ const finish=boxes=>boxes.map(restore).filter(b=>b.w>0&&b.h>0)
+ const run=()=>model.run(data,W,H,{minHeight,threshold:-10,mix:false})
+ if(!assist)return finish(run())
+ return prepare(model,data,W,H,minHeight,assist).then(memo=>{
+  if(!memo)return finish(run())
+  const boxes=model.accelerate(data,W,H,()=>runViews(model.person,
+   model.photoViews(data,W,H,-10,minHeight,true,true,false,
+    rasterOf(data)?fine=>memo.pyramids.get(fine):null,rasterOf(data)?memo:null)))
+  return finish(boxes)
+ })
 }
 
 const clamp=(x,min,max)=>Math.max(min,Math.min(x,max))
@@ -273,11 +285,92 @@ function add(control,base,legacy,cfg){
  return out
 }
 
+// Run only scans made inevitable by the current detections. No raster or
+// mutable WASM memory is shared across workers or held across an await.
+function support(model,p,w,h,secondHeight,part){
+ return model.accelerate(p,w,h,()=>{
+  if(!rasterOf(p))return null
+  const net=model.person,cfg=model.coverage.subarray(23),detail=cfg.subarray(42+695)
+  const out={}
+  if(part!==-2){
+   // Split the two dense 32px passes without changing their vote order.
+   if(secondHeight)out.normal=net.single(p,w,h,-1.7,secondHeight,phases[1],null)
+   else out.border=borderView(net,p,w,h,cfg.subarray(14))
+   if(w*h<=cfg[6]*10000)out.zoom=zoomView(net,p,w,h,cfg)
+  }else out.wide=wideView(net,p,w,h,64,false,model.coverage)
+  if(part!==-3&&w*h<=detail[24]*10000)out.detail=detailView(net,p,w,h,detail)
+  return out
+ })
+}
+async function prepare(model,p,w,h,minH,assist,start,observe){
+ const net=model.person,cfg=model.coverage
+ const memo={pyramids:new Map(),normal:{}}
+ let task,first,second=0
+ const key='wide'+Math.max(cfg[2]/1.125,minH)
+ const ready=model.accelerate(p,w,h,()=>{
+  if(!rasterOf(p)||minH>h||w*h>model.config[3]*10000)return false
+  const views=memo.normal[minH]=runViews(net,net.normalViews(p,w,h,minH,null))
+  const base=net.combine(views,h,-Infinity).filter(b=>b.score>=.7)
+  // Coverage, voting and verification retain every protected primary.
+  // A weak, empty or ambiguous scene waits for the original full pass.
+  const certain=start&&base.some(b=>protectedBase(model,w,h,b))
+  if(certain)start()
+  // Coverage can add people but cannot remove these strong primaries.
+  // Thus the zoom, detail and fine-network gates are already settled.
+  if(!assist||!base.length||base.length<cfg[28]||!needsFine(model,base))return true
+  const table=model.mix.table
+  if(certain&&net.mix?.[0]===2&&table[0]===100&&table[1]===100&&!table[2]&&!table[4])second=table[3]
+  task=(async()=>{try{return await assist(p,w,h,second)}catch{return null}})()
+  const streams=scanPyramid(model.grids,p,w,h,model.config,net.net,observe)
+  memo.pyramids.set(true,streams)
+  if(!assist.wide)memo[key]=wideView(net,p,w,h,minH,false,cfg)
+  if(second){
+   first=net.single(p,w,h,-1.7,second,phases[0],null)
+   memo.border=borderView(net,p,w,h,cfg.subarray(23+14))
+  }
+  return true
+ })
+ if(!ready)return null
+ if(task){
+  const result=await task
+  if(result){
+   if(second)memo.normal[second]=[first,result.normal]
+   else memo.border=result.border
+   if(result.wide)memo[key]=result.wide
+   memo.zoom=result.zoom
+   memo.detail=result.detail
+  }
+ }
+ return memo
+}
+
 // Only share completed scans of this photo and this backend. A partial
 // SIMD attempt may restart in JS, with a different set of candidates.
-function run(model,p,w,h,dispatch){
+function run(model,p,w,h,dispatch,schedule){
  const c=model.mix,cache=new Map()
  let side=[],old=[]
+ const jobs=new Map()
+ function start(){
+  for(const i of [4,3,2]){
+   if(i===2&&!schedule?.third)break
+   const [sx,sy,border,,flip]=c.table.slice((i-1)*5,i*5)
+   if(sx===100&&sy===100&&!border&&!flip)continue
+   // Attach the failure handler before doing further synchronous work.
+   jobs.set(i,(async()=>{try{return await dispatch(i)}catch{return null}})())
+  }
+ }
+ if(dispatch&&schedule){
+  const extra=[]
+  const observe=(a,W,H,s)=>extra.push(...project(c.head,a,W,H,s,c.ratio,c.limit))
+  return prepare(model,p,w,h,64,schedule.assist,start,observe).then(memo=>{
+   if(memo){
+    cache.set(true,memo)
+    if(memo.pyramids.has(true)){old=memo.pyramids.get(true)[1];side=extra}
+   }
+   return collect()
+  })
+ }
+ return collect()
  function scan(minHeight){
   return model.accelerate(p,w,h,()=>{
    const simd=!!rasterOf(p)
@@ -297,32 +390,36 @@ function run(model,p,w,h,dispatch){
    return runViews(model.person,model.photoViews(p,w,h,-10,minHeight,true,true,false,pyramid,memo))
   })
  }
- const original=scan(64),base=original.filter(b=>b.score>=.7)
- if(!base.length)return []
- const views=[original,[],[],[],[]]
- function finish(){
-  const boxes=consensus(model,p,w,h,views,base)
-  return add(boxes,base,views[5],c.recovery)
+ function collect(){
+  const original=scan(64),base=original.filter(b=>b.score>=.7)
+  if(!base.length)return []
+  const views=[original,[],[],[],[]]
+  function finish(){
+   const boxes=consensus(model,p,w,h,views,base)
+   return add(boxes,base,views[5],c.recovery)
+  }
+  function evaluate(i){
+   const [sx,sy,border,minHeight,flip]=c.table.slice((i-1)*5,i*5)
+   views[i]=sx===100&&sy===100&&!border&&!flip?scan(minHeight):transformed(model,p,w,h,i)
+  }
+  if(dispatch&&!jobs.size)start()
+  for(const i of [4,2,1])if(!jobs.has(i))evaluate(i)
+  views.push(...model.accelerate(p,w,h,()=>[old,side].map(raw=>summarize(model,p,w,h,raw,base,c.cap))))
+  if(!jobs.size){
+   if(needsThird(views,base,c))evaluate(3)
+   return finish()
+  }
+  return Promise.all(jobs.values()).then(results=>{
+   let j=0
+   for(const i of jobs.keys()){
+    const boxes=results[j++]
+    if(Array.isArray(boxes))views[i]=boxes
+    else evaluate(i)
+   }
+   if(!jobs.has(3)&&needsThird(views,base,c))evaluate(3)
+   return finish()
+  })
  }
- // Launch the two large resamplings first. Keep the original pixels local
- // and always merge in table order, regardless of worker completion order.
- const jobs=[]
- async function submit(i){
-  try{views[i]=await dispatch(i)}
-  catch{views[i]=transformed(model,p,w,h,i)}
- }
- function evaluate(i){
-  const [sx,sy,border,minHeight,flip]=c.table.slice((i-1)*5,i*5)
-  if(sx===100&&sy===100&&!border&&!flip)views[i]=scan(minHeight)
-  else if(dispatch&&i>=3)jobs.push(submit(i))
-  else views[i]=transformed(model,p,w,h,i)
- }
- // In serial mode defer view 3 until its necessity can be tested.
- // With helpers, starting it early avoids waiting for the largest view.
- for(const i of dispatch?[4,3,2,1]:[4,2,1])evaluate(i)
- views.push(...model.accelerate(p,w,h,()=>[old,side].map(raw=>summarize(model,p,w,h,raw,base,c.cap))))
- if(!dispatch&&needsThird(views,base,c))evaluate(3)
- return jobs.length?Promise.all(jobs).then(finish):finish()
 }
-return {decode,run,transformed}
+return {decode,run,transformed,support}
 })()

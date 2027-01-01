@@ -7,7 +7,7 @@ const bytes=fs.readFileSync('release/vision-5k-v26.bin')
 const c=new Model(bytes).mix
 const source=file=>fs.readFileSync('person/'+file+'.js','utf8')
 const iou=Function(source('grid')+';return iou')()
-const needsThird=Function('iou',source('mix26').replace('return {decode,run,transformed}',
+const needsThird=Function('iou',source('mix26').replace('return {decode,run,transformed,support}',
  'return needsThird')+';return photoMix')(iou)
 const box=(x,w=40,score=2)=>({x,y:20,w,h:100,score})
 

@@ -45,6 +45,6 @@ assert.deepEqual(t.rows.slice(49).map(r=>[r.start,r.size]),
  [[4805,4],[4809,30],[4839,30],[4869,127],[4996,4]])
 assert.equal(t.total,5000)
 const v26=describe(next)
-assert.ok(fs.readFileSync('release/tiny-vision-5k-v26.1.html','utf8').includes(v26.html))
+assert.ok(fs.readFileSync('release/tiny-vision-5k-v26.2.html','utf8').includes(v26.html))
 assert.ok(fs.readFileSync('README.md','utf8').includes(v26.md),'refresh the README with node model-bytes.cjs')
 console.log('Verified all 49 v25 and 54 v26 byte ranges and the reconstructed model components.')

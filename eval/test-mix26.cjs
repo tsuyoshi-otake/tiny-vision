@@ -48,7 +48,7 @@ test('photo and actual demo worker match the independent T27M reference includin
  const net=new Model(model)
  assert.deepEqual(net.run(data,width,height),expected)
  const app=read('demo/app.js')
- const src=app.slice(app.indexOf('  const logic='),app.indexOf('  const path=URL.createObjectURL'))
+ const src=app.slice(app.indexOf('  const logic='),app.indexOf('  const script=new Blob'))
  const worker=Function('model','frameDetector',src+';return logic')(model,still)
  let response
  const self={postMessage:r=>{response=r}}
@@ -94,7 +94,7 @@ test('scalar observations and a partial SIMD retry do not duplicate proposals',a
  const net=new Model(model)
  if(!net.kernels)return
  // Use a model from the same scope as the simulated error.
- const [Retry,Failure]=Function('module',read('release/tiny-vision-5k-v26.1.js')+';return [TinyVision,KernelMemoryError]')()
+ const [Retry,Failure]=Function('module',read('release/tiny-vision-5k-v26.2.js')+';return [TinyVision,KernelMemoryError]')()
  const retry=new Retry(model)
  const scan=retry.kernels.scan
  let observed=0

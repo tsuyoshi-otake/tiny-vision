@@ -31,10 +31,14 @@ function baseEvidence(model,p,w,h,b,base,pyramids){
  for(let j=0;j<24;j++)x.push(Math.abs(a[j]-c[j]))
  return x
 }
+function protectedBase(model,w,h,b){
+ const [large,,edge,score]=model.guard
+ return b.score>=score/100||b.h>=large/100*h||
+    Math.min(b.x,w-b.x-b.w)<edge/100*b.w||Math.min(b.y,h-b.y-b.h)<edge/100*b.h
+}
 function keepBase(model,p,w,h,b,base,pyramids,support=false){
- const [large,standard,edge,score,small,margin,protectedCutoff]=model.guard
- if((support&&b.h<small)||b.score>=score/100||b.h>=large/100*h||
-    Math.min(b.x,w-b.x-b.w)<edge/100*b.w||Math.min(b.y,h-b.y-b.h)<edge/100*b.h)return true
+ const [,standard,,,small,margin,protectedCutoff]=model.guard
+ if((support&&b.h<small)||protectedBase(model,w,h,b))return true
  const x=baseEvidence(model,p,w,h,b,base,pyramids)
  // Preserve detections supported by the head or by B and local A.
  const supported=x[0]>=model.config[6]/100||(x[64]+x[72])/2>=-margin/100
