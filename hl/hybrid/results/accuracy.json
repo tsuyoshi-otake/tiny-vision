@@ -1,0 +1,531 @@
+{
+  "seed": 20270105,
+  "bootstrapDraws": 10000,
+  "results": {
+    "fixed": {
+      "images": 500,
+      "people": 1992,
+      "v262": {
+        "tp": 945,
+        "fp": 312,
+        "fn": 1047,
+        "ignored": 9,
+        "distant_fp": 139,
+        "precision": 0.7517899761336515,
+        "recall": 0.4743975903614458,
+        "f1": 0.5817174515235457
+      },
+      "hybrid": {
+        "tp": 980,
+        "fp": 711,
+        "fn": 1012,
+        "ignored": 9,
+        "distant_fp": 268,
+        "precision": 0.5795387344766411,
+        "recall": 0.4919678714859438,
+        "f1": 0.5321748574531632
+      },
+      "vsV262": {
+        "deltaPoints": -4.954259407038252,
+        "pairedImageBootstrap95": [
+          -6.6626,
+          -3.349
+        ],
+        "gained": 133,
+        "lost": 98
+      },
+      "groups": {
+        "small": {
+          "people": 739,
+          "v262": 196,
+          "hybrid": 188
+        },
+        "near": {
+          "people": 300,
+          "v262": 242,
+          "hybrid": 259
+        },
+        "seated": {
+          "people": 123,
+          "v262": 60,
+          "hybrid": 73
+        },
+        "upright": {
+          "people": 756,
+          "v262": 594,
+          "hybrid": 597
+        }
+      },
+      "timing": {
+        "images": 500,
+        "v262": {
+          "totalMs": 215375.112977,
+          "meanMs": 430.75022595400003,
+          "medianMs": 418.686959,
+          "p95Ms": 676.324847
+        },
+        "hybrid": {
+          "totalMs": 21283.16795,
+          "meanMs": 42.5663359,
+          "medianMs": 39.440832,
+          "p95Ms": 64.594384
+        },
+        "speedup": 10.119504459250392,
+        "fasterPhotos": 500,
+        "livePhotos": 0,
+        "archivedPhotos": 500
+      },
+      "stats": {
+        "totals": {
+          "proposed": 12914,
+          "checked": 7989,
+          "hlNs": 8016542650,
+          "scans": 35031,
+          "cells": 3787412,
+          "inputCells": 13190984,
+          "localScans": 31956,
+          "candidates": 29973
+        },
+        "means": {
+          "proposed": 25.828,
+          "checked": 15.978,
+          "hlNs": 16033085.3,
+          "scans": 70.062,
+          "cells": 7574.824,
+          "inputCells": 26381.968,
+          "localScans": 63.912,
+          "candidates": 59.946
+        },
+        "hlCalls": 500,
+        "cnnCalls": 35031,
+        "localCalls": 31956,
+        "fullFrameCalls": 3075,
+        "noProposals": 0,
+        "noSelected": 0,
+        "meanSelected": 15.978,
+        "hlTotalNs": 8016542650,
+        "hlMeanMs": 16.0330853
+      }
+    },
+    "fresh": {
+      "images": 200,
+      "people": 929,
+      "v262": {
+        "tp": 433,
+        "fp": 174,
+        "fn": 496,
+        "ignored": 1,
+        "distant_fp": 76,
+        "precision": 0.71334431630972,
+        "recall": 0.46609257265877285,
+        "f1": 0.5638020833333334
+      },
+      "hybrid": {
+        "tp": 442,
+        "fp": 290,
+        "fn": 487,
+        "ignored": 1,
+        "distant_fp": 113,
+        "precision": 0.6038251366120219,
+        "recall": 0.4757804090419806,
+        "f1": 0.5322095123419627
+      },
+      "vsV262": {
+        "deltaPoints": -3.1592570991370694,
+        "pairedImageBootstrap95": [
+          -5.3511,
+          -0.9022
+        ],
+        "gained": 54,
+        "lost": 45
+      },
+      "groups": {
+        "small": {
+          "people": 293,
+          "v262": 77,
+          "hybrid": 72
+        },
+        "near": {
+          "people": 127,
+          "v262": 109,
+          "hybrid": 118
+        },
+        "seated": {
+          "people": 64,
+          "v262": 31,
+          "hybrid": 34
+        },
+        "upright": {
+          "people": 388,
+          "v262": 296,
+          "hybrid": 296
+        }
+      },
+      "timing": {
+        "images": 200,
+        "v262": {
+          "totalMs": 88375.536648,
+          "meanMs": 441.87768323999995,
+          "medianMs": 391.772761,
+          "p95Ms": 813.030724
+        },
+        "hybrid": {
+          "totalMs": 8633.47177,
+          "meanMs": 43.16735885,
+          "medianMs": 39.9833125,
+          "p95Ms": 65.547079
+        },
+        "speedup": 10.236384504677657,
+        "fasterPhotos": 200,
+        "livePhotos": 0,
+        "archivedPhotos": 200
+      },
+      "stats": {
+        "totals": {
+          "proposed": 5178,
+          "checked": 3289,
+          "hlNs": 3212972653,
+          "scans": 14376,
+          "cells": 1509035,
+          "inputCells": 5348723,
+          "localScans": 13156,
+          "candidates": 12100
+        },
+        "means": {
+          "proposed": 25.89,
+          "checked": 16.445,
+          "hlNs": 16064863.265,
+          "scans": 71.88,
+          "cells": 7545.175,
+          "inputCells": 26743.615,
+          "localScans": 65.78,
+          "candidates": 60.5
+        },
+        "hlCalls": 200,
+        "cnnCalls": 14376,
+        "localCalls": 13156,
+        "fullFrameCalls": 1220,
+        "noProposals": 1,
+        "noSelected": 1,
+        "meanSelected": 16.445,
+        "hlTotalNs": 3212972653,
+        "hlMeanMs": 16.064863265
+      }
+    },
+    "first700": {
+      "images": 700,
+      "people": 2921,
+      "v262": {
+        "tp": 1378,
+        "fp": 486,
+        "fn": 1543,
+        "ignored": 10,
+        "distant_fp": 215,
+        "precision": 0.7392703862660944,
+        "recall": 0.47175624786032183,
+        "f1": 0.5759665621734588
+      },
+      "hybrid": {
+        "tp": 1422,
+        "fp": 1001,
+        "fn": 1499,
+        "ignored": 10,
+        "distant_fp": 381,
+        "precision": 0.58687577383409,
+        "recall": 0.48681958233481687,
+        "f1": 0.532185628742515
+      },
+      "vsV262": {
+        "deltaPoints": -4.37809334309438,
+        "pairedImageBootstrap95": [
+          -5.7351,
+          -3.0656
+        ],
+        "gained": 187,
+        "lost": 143
+      },
+      "groups": {
+        "small": {
+          "people": 1032,
+          "v262": 273,
+          "hybrid": 260
+        },
+        "near": {
+          "people": 427,
+          "v262": 351,
+          "hybrid": 377
+        },
+        "seated": {
+          "people": 187,
+          "v262": 91,
+          "hybrid": 107
+        },
+        "upright": {
+          "people": 1144,
+          "v262": 890,
+          "hybrid": 893
+        }
+      },
+      "timing": {
+        "images": 700,
+        "v262": {
+          "totalMs": 303750.649625,
+          "meanMs": 433.92949946428575,
+          "medianMs": 412.733669,
+          "p95Ms": 711.729862
+        },
+        "hybrid": {
+          "totalMs": 29916.63972,
+          "meanMs": 42.73805674285714,
+          "medianMs": 39.628446,
+          "p95Ms": 64.645554
+        },
+        "speedup": 10.153234202367164,
+        "fasterPhotos": 700,
+        "livePhotos": 0,
+        "archivedPhotos": 700
+      },
+      "stats": {
+        "totals": {
+          "proposed": 18092,
+          "checked": 11278,
+          "hlNs": 11229515303,
+          "scans": 49407,
+          "cells": 5296447,
+          "inputCells": 18539707,
+          "localScans": 45112,
+          "candidates": 42073
+        },
+        "means": {
+          "proposed": 25.845714285714287,
+          "checked": 16.111428571428572,
+          "hlNs": 16042164.718571428,
+          "scans": 70.58142857142857,
+          "cells": 7566.352857142857,
+          "inputCells": 26485.295714285716,
+          "localScans": 64.44571428571429,
+          "candidates": 60.104285714285716
+        },
+        "hlCalls": 700,
+        "cnnCalls": 49407,
+        "localCalls": 45112,
+        "fullFrameCalls": 4295,
+        "noProposals": 1,
+        "noSelected": 1,
+        "meanSelected": 16.111428571428572,
+        "hlTotalNs": 11229515303,
+        "hlMeanMs": 16.042164718571428
+      }
+    },
+    "unseen": {
+      "images": 115,
+      "people": 523,
+      "v262": {
+        "tp": 231,
+        "fp": 80,
+        "fn": 292,
+        "ignored": 1,
+        "distant_fp": 39,
+        "precision": 0.7427652733118971,
+        "recall": 0.4416826003824092,
+        "f1": 0.5539568345323741
+      },
+      "hybrid": {
+        "tp": 240,
+        "fp": 169,
+        "fn": 283,
+        "ignored": 3,
+        "distant_fp": 60,
+        "precision": 0.58679706601467,
+        "recall": 0.4588910133843212,
+        "f1": 0.5150214592274678
+      },
+      "vsV262": {
+        "deltaPoints": -3.8935375304906317,
+        "pairedImageBootstrap95": [
+          -7.0508,
+          -0.8793
+        ],
+        "gained": 33,
+        "lost": 24
+      },
+      "groups": {
+        "small": {
+          "people": 159,
+          "v262": 26,
+          "hybrid": 29
+        },
+        "near": {
+          "people": 67,
+          "v262": 49,
+          "hybrid": 52
+        },
+        "seated": {
+          "people": 38,
+          "v262": 20,
+          "hybrid": 20
+        },
+        "upright": {
+          "people": 220,
+          "v262": 164,
+          "hybrid": 159
+        }
+      },
+      "timing": {
+        "images": 115,
+        "v262": {
+          "totalMs": 46545.337988,
+          "meanMs": 404.7420694608696,
+          "medianMs": 394.586978,
+          "p95Ms": 622.253965
+        },
+        "hybrid": {
+          "totalMs": 5082.036974,
+          "meanMs": 44.191625860869564,
+          "medianMs": 41.847028,
+          "p95Ms": 62.497422
+        },
+        "speedup": 9.158795621938346,
+        "fasterPhotos": 115,
+        "livePhotos": 115,
+        "archivedPhotos": 0
+      },
+      "stats": {
+        "totals": {
+          "proposed": 2813,
+          "checked": 1848,
+          "hlNs": 1933868652,
+          "scans": 8092,
+          "cells": 841447,
+          "inputCells": 2999973,
+          "localScans": 7392,
+          "candidates": 6923
+        },
+        "means": {
+          "proposed": 24.46086956521739,
+          "checked": 16.069565217391304,
+          "hlNs": 16816249.147826087,
+          "scans": 70.36521739130434,
+          "cells": 7316.930434782608,
+          "inputCells": 26086.721739130433,
+          "localScans": 64.27826086956522,
+          "candidates": 60.2
+        },
+        "hlCalls": 115,
+        "cnnCalls": 8092,
+        "localCalls": 7392,
+        "fullFrameCalls": 700,
+        "noProposals": 0,
+        "noSelected": 0,
+        "meanSelected": 16.069565217391304,
+        "hlTotalNs": 1933868652,
+        "hlMeanMs": 16.81624914782609
+      }
+    },
+    "combined": {
+      "images": 815,
+      "people": 3444,
+      "v262": {
+        "tp": 1609,
+        "fp": 566,
+        "fn": 1835,
+        "ignored": 11,
+        "distant_fp": 254,
+        "precision": 0.7397701149425288,
+        "recall": 0.46718931475029035,
+        "f1": 0.5726997686421071
+      },
+      "hybrid": {
+        "tp": 1662,
+        "fp": 1170,
+        "fn": 1782,
+        "ignored": 13,
+        "distant_fp": 441,
+        "precision": 0.586864406779661,
+        "recall": 0.48257839721254353,
+        "f1": 0.5296367112810707
+      },
+      "vsV262": {
+        "deltaPoints": -4.306305736103644,
+        "pairedImageBootstrap95": [
+          -5.529,
+          -3.1193
+        ],
+        "gained": 220,
+        "lost": 167
+      },
+      "groups": {
+        "small": {
+          "people": 1191,
+          "v262": 299,
+          "hybrid": 289
+        },
+        "near": {
+          "people": 494,
+          "v262": 400,
+          "hybrid": 429
+        },
+        "seated": {
+          "people": 225,
+          "v262": 111,
+          "hybrid": 127
+        },
+        "upright": {
+          "people": 1364,
+          "v262": 1054,
+          "hybrid": 1052
+        }
+      },
+      "timing": {
+        "images": 815,
+        "v262": {
+          "totalMs": 350295.987613,
+          "meanMs": 429.81102774601226,
+          "medianMs": 406.887337,
+          "p95Ms": 700.786451
+        },
+        "hybrid": {
+          "totalMs": 34998.676694,
+          "meanMs": 42.94316158773006,
+          "medianMs": 39.922543,
+          "p95Ms": 64.645554
+        },
+        "speedup": 10.008835210419626,
+        "fasterPhotos": 815,
+        "livePhotos": 115,
+        "archivedPhotos": 700
+      },
+      "stats": {
+        "totals": {
+          "proposed": 20905,
+          "checked": 13126,
+          "hlNs": 13163383955,
+          "scans": 57499,
+          "cells": 6137894,
+          "inputCells": 21539680,
+          "localScans": 52504,
+          "candidates": 48996
+        },
+        "means": {
+          "proposed": 25.650306748466257,
+          "checked": 16.10552147239264,
+          "hlNs": 16151391.35582822,
+          "scans": 70.55092024539877,
+          "cells": 7531.158282208589,
+          "inputCells": 26429.055214723925,
+          "localScans": 64.42208588957055,
+          "candidates": 60.117791411042944
+        },
+        "hlCalls": 815,
+        "cnnCalls": 57499,
+        "localCalls": 52504,
+        "fullFrameCalls": 4995,
+        "noProposals": 1,
+        "noSelected": 1,
+        "meanSelected": 16.10552147239264,
+        "hlTotalNs": 13163383955,
+        "hlMeanMs": 16.15139135582822
+      }
+    }
+  }
+}

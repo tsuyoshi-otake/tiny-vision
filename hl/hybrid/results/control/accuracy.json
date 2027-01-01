@@ -1,0 +1,68 @@
+{
+  "settings": {
+    "executable": "hl/large/person",
+    "bytes": 333376,
+    "sha256": "e45748a6a5612b751e7dbf668f315d24637fa93dd01c22b46ecd65917362c682",
+    "node": "v24.24.0",
+    "sharp": "0.35.6",
+    "iou": 0.5,
+    "script": "164bbb6935f3fc7bfd8237469d9327a9c4e09de7469a98e00ffc24d0a3267304",
+    "pipe": "f3421f82257913d5cd025dc87730b882ce4b64499c9b2d712dda8f24a01e5abe",
+    "labels": {
+      "fixed": "16cb2577d840f860434a45f3f38c0eda44d76b69036657cad50918785a990328",
+      "fresh": "46f69df350587632badf49c4b41248149612b157d13836fd68c55908b1afc983",
+      "unseen": "c1db5c60d743e612e08abd9f76f26734ab4c6a1b2d7b85108a156dd32ab7e9c9"
+    },
+    "detections": {
+      "fixed": "2819dff7aaf9f234c3846226186cd42cb119772cad8cd45ba1d30be3aecff2d4",
+      "fresh": "59258612aad6c63926e8193e7c944a7f84d7e1bffbd3af483c9031875abc2e65",
+      "unseen": "94244eb85aba2d9e6ad4d95bff58dabbba5540d9ea474e36bb6bfe29a01f0461"
+    }
+  },
+  "results": {
+    "fixed": {
+      "images": 500,
+      "people": 1992,
+      "tp": 784,
+      "fp": 580,
+      "fn": 1208,
+      "ignored": 0,
+      "precision": 0.5747800586510264,
+      "recall": 0.39357429718875503,
+      "f1": 0.46722288438617404
+    },
+    "fresh": {
+      "images": 200,
+      "people": 929,
+      "tp": 338,
+      "fp": 272,
+      "fn": 591,
+      "ignored": 2,
+      "precision": 0.5540983606557377,
+      "recall": 0.3638320775026911,
+      "f1": 0.4392462638076673
+    },
+    "unseen": {
+      "images": 115,
+      "people": 523,
+      "tp": 186,
+      "fp": 154,
+      "fn": 337,
+      "ignored": 0,
+      "precision": 0.5470588235294118,
+      "recall": 0.35564053537284895,
+      "f1": 0.43105446118192353
+    },
+    "combined": {
+      "images": 815,
+      "people": 3444,
+      "tp": 1308,
+      "fp": 1006,
+      "fn": 2136,
+      "ignored": 2,
+      "precision": 0.5652549697493517,
+      "recall": 0.3797909407665505,
+      "f1": 0.45432441820076414
+    }
+  }
+}

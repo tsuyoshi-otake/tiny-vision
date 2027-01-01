@@ -1,0 +1,19 @@
+{
+  "holdout": 115,
+  "historical_csv_count": 40,
+  "historical_distinct_values": {
+    "image_ids": 17940,
+    "photos": 17923,
+    "jpeg": 17936,
+    "rgb": 2198
+  },
+  "local_images_decoded": {
+    "first_holdout": 200,
+    "second_holdout": 200,
+    "third_holdout": 200,
+    "fourth_holdout": 200,
+    "fixed": 500,
+    "training_and_development": 1800
+  },
+  "matches_to_holdout": 0
+}

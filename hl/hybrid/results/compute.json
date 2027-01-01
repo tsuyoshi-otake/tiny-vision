@@ -1,0 +1,131 @@
+{
+  "images": 20,
+  "ids": [
+    313762,
+    387597,
+    455427,
+    324527,
+    565424,
+    293315,
+    394532,
+    22427,
+    297299,
+    329756,
+    292554,
+    231222,
+    480437,
+    559194,
+    17962,
+    273086,
+    365217,
+    321030,
+    68609,
+    484434
+  ],
+  "labelsSHA256": "ecd0dadda9a6a22f314706c2ca32345c0b29b3569e0be600bc62a08177231076",
+  "sha256": {
+    "../../release/tiny-vision-5k-v26.2.js": "3cb097d894dcad32710fa58665c4623449e5f7b23a2daaef4f6aa5304619ebeb",
+    "../../release/vision-5k-v26.bin": "5ad092b354779437e79cf725d6ab9710379a028a910933ea8420e8c8d498fb27",
+    "hybrid.cjs": "19fcded1c0bfc0a2f415d26aea5c7a4af12832808ac9431ae19c3b4fd0d38504",
+    "rank.json": "0f7f3f5a95f3a8ed9646fbf1faee6ae89be0a907dff1622330fa49e4b6d912af",
+    "propose": "28949d5f12cfe0c77b42a08683d0a621e1b235905994ffc6f44ccabe6d50ab7d",
+    "../pipe.cjs": "f3421f82257913d5cd025dc87730b882ce4b64499c9b2d712dda8f24a01e5abe",
+    "count.cjs": "e1fe00409c5b671199868825bd4af5a19bce8446a5b812ae47d6e529efb9bbce"
+  },
+  "mode": "rescue",
+  "scope": "Synchronous v26.2 photo and frozen hybrid, first 20 development images. Grid cells counted once per scan, headOutputCells once per active head. Dense-equivalent shared convolution MACs only. Excludes HL, preprocessing, projections, activations, verification and postprocessing.",
+  "v262": {
+    "scans": 5419,
+    "inputCells": 26973503,
+    "outputCells": 20620053,
+    "activeHeads": 6373,
+    "headOutputCells": 28328230,
+    "convMACs": 270346991952,
+    "layerMACs": [
+      55612506960,
+      56592946944,
+      67809528576,
+      68575928832,
+      21756080640
+    ],
+    "byHeads": {
+      "base": {
+        "scans": 4593,
+        "inputCells": 20280195,
+        "outputCells": 15164053,
+        "convMACs": 172708203216
+      },
+      "A+B": {
+        "scans": 698,
+        "inputCells": 4056127,
+        "outputCells": 3203823,
+        "convMACs": 53880027984
+      },
+      "A+B+base": {
+        "scans": 128,
+        "inputCells": 2637181,
+        "outputCells": 2252177,
+        "convMACs": 43758760752
+      }
+    },
+    "byNetwork": {
+      "base": {
+        "scans": 4721,
+        "outputCells": 17416230
+      },
+      "A": {
+        "scans": 826,
+        "outputCells": 5456000
+      },
+      "B": {
+        "scans": 826,
+        "outputCells": 5456000
+      }
+    }
+  },
+  "hybrid": {
+    "scans": 1309,
+    "inputCells": 493635,
+    "outputCells": 139847,
+    "activeHeads": 3927,
+    "headOutputCells": 419541,
+    "convMACs": 4380676848,
+    "layerMACs": [
+      873903600,
+      751120128,
+      1188407808,
+      1245037824,
+      322207488
+    ],
+    "byHeads": {
+      "A+B+base": {
+        "scans": 1309,
+        "inputCells": 493635,
+        "outputCells": 139847,
+        "convMACs": 4380676848
+      }
+    },
+    "byNetwork": {
+      "A": {
+        "scans": 1309,
+        "outputCells": 139847
+      },
+      "B": {
+        "scans": 1309,
+        "outputCells": 139847
+      },
+      "base": {
+        "scans": 1309,
+        "outputCells": 139847
+      }
+    }
+  },
+  "ratiosV262OverHybrid": {
+    "scans": 4.139801375095493,
+    "inputCells": 54.64260637920731,
+    "outputCells": 147.44723161741047,
+    "activeHeads": 1.6228673287496818,
+    "headOutputCells": 67.52195852133642,
+    "convMACs": 61.713520839919305
+  }
+}
