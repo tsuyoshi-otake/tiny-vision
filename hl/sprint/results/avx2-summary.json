@@ -1,0 +1,147 @@
+{
+  "settings": {
+    "archive": "939480fad53e900ce5cb4acfab9d2649e4e20a188d58843f7c51f9fa43679a97",
+    "mode": "check",
+    "threads": 1,
+    "batch": 15,
+    "backend": "native",
+    "addon": "8309268f0eb1b68981c1871d8d7c5ceb64d0aaa5749c0a5ce922f7046d03e0c9",
+    "script": "9408a7482caf03bd8248563eef2e5d593f5451f4af5e8e67ad59208ae7f1036f",
+    "node": "v24.24.0",
+    "sharp": "0.35.6",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "weights": "5ad092b354779437e79cf725d6ab9710379a028a910933ea8420e8c8d498fb27",
+    "hashes": {
+      "v262": [
+        "3cb097d894dcad32710fa58665c4623449e5f7b23a2daaef4f6aa5304619ebeb",
+        "82f599f4f9bbe1c5c710b5e92b95df58a0248f6fac2cbd08384b060aa7e4757f"
+      ],
+      "v263": [
+        "4010a7edf4354b48d9a6ee93cdfacdcdd4c83394b6ca146bc303509e89324713",
+        "682115180ea9b7600b89279d043d703d0b9333ffb7a23fa601aa915598313edb"
+      ],
+      "v264": [
+        "0b850a96486f531597e4bd1b587f0e3148f3352ec81e5084126b64f000cda37c",
+        "8454a5976d80f00ad2f1bd6532f6d4c00ce9f1fce4630d5ac32801edf480699b"
+      ]
+    },
+    "warmup": null,
+    "affinity": null
+  },
+  "identical": 540,
+  "results": {
+    "val8": {
+      "images": 200,
+      "people": 794,
+      "tp": 390,
+      "fp": 124,
+      "fn": 404,
+      "ignored": 2,
+      "distant_fp": 55,
+      "partial_fp": 67,
+      "duplicate_fp": 2,
+      "precision": 0.7587548638132295,
+      "recall": 0.491183879093199,
+      "f1": 0.5963302752293578,
+      "fpPerImage": 0.62,
+      "imagesWithFP": 68
+    },
+    "check8": {
+      "images": 300,
+      "people": 1198,
+      "tp": 555,
+      "fp": 188,
+      "fn": 643,
+      "ignored": 7,
+      "distant_fp": 84,
+      "partial_fp": 104,
+      "duplicate_fp": 0,
+      "precision": 0.746971736204576,
+      "recall": 0.46327212020033387,
+      "f1": 0.5718701700154559,
+      "fpPerImage": 0.6266666666666667,
+      "imagesWithFP": 103
+    },
+    "fixed": {
+      "images": 500,
+      "people": 1992,
+      "tp": 945,
+      "fp": 312,
+      "fn": 1047,
+      "ignored": 9,
+      "distant_fp": 139,
+      "partial_fp": 171,
+      "duplicate_fp": 2,
+      "precision": 0.7517899761336515,
+      "recall": 0.4743975903614458,
+      "f1": 0.5817174515235457,
+      "fpPerImage": 0.624,
+      "imagesWithFP": 171
+    },
+    "fresh": {
+      "images": 40,
+      "people": 86,
+      "tp": 14,
+      "fp": 20,
+      "fn": 72,
+      "ignored": 0,
+      "distant_fp": 12,
+      "partial_fp": 8,
+      "duplicate_fp": 0,
+      "precision": 0.4117647058823529,
+      "recall": 0.16279069767441862,
+      "f1": 0.23333333333333334,
+      "fpPerImage": 0.5,
+      "imagesWithFP": 16
+    },
+    "people": {
+      "images": 30,
+      "people": 86,
+      "tp": 14,
+      "fp": 13,
+      "fn": 72,
+      "ignored": 0,
+      "distant_fp": 5,
+      "partial_fp": 8,
+      "duplicate_fp": 0,
+      "precision": 0.5185185185185185,
+      "recall": 0.16279069767441862,
+      "f1": 0.24778761061946902,
+      "fpPerImage": 0.43333333333333335,
+      "imagesWithFP": 11
+    },
+    "background": {
+      "images": 10,
+      "people": 0,
+      "tp": 0,
+      "fp": 7,
+      "fn": 0,
+      "ignored": 0,
+      "distant_fp": 7,
+      "partial_fp": 0,
+      "duplicate_fp": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null,
+      "fpPerImage": 0.7,
+      "imagesWithFP": 5
+    },
+    "combined": {
+      "images": 540,
+      "people": 2078,
+      "tp": 959,
+      "fp": 332,
+      "fn": 1119,
+      "ignored": 9,
+      "distant_fp": 151,
+      "partial_fp": 179,
+      "duplicate_fp": 2,
+      "precision": 0.7428350116189001,
+      "recall": 0.4615014436958614,
+      "f1": 0.5693084001187296,
+      "fpPerImage": 0.6148148148148148,
+      "imagesWithFP": 187
+    }
+  },
+  "timing": {}
+}

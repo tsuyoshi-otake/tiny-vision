@@ -1,0 +1,162 @@
+{
+  "grid": "sum of U*V per actual grid, including padding, counting a shared scan once",
+  "data": "51150da2826d440ae2b7fd7605c0bd31e5b2ec8ed62bf9a1e521720b82ae84dc",
+  "orders": [
+    [
+      3,
+      4,
+      1,
+      2
+    ],
+    [
+      2,
+      4,
+      1,
+      3
+    ],
+    [
+      2,
+      3,
+      1,
+      4
+    ],
+    [
+      3,
+      4,
+      2,
+      1
+    ],
+    [
+      1,
+      4,
+      2,
+      3
+    ],
+    [
+      1,
+      3,
+      2,
+      4
+    ],
+    [
+      2,
+      4,
+      3,
+      1
+    ],
+    [
+      1,
+      4,
+      3,
+      2
+    ],
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      2,
+      3,
+      4,
+      1
+    ],
+    [
+      1,
+      3,
+      4,
+      2
+    ],
+    [
+      1,
+      2,
+      4,
+      3
+    ]
+  ],
+  "fields": [
+    "count",
+    "weak",
+    "tall",
+    "width",
+    "height",
+    "area",
+    "landscape",
+    "edges",
+    "luma",
+    "contrast",
+    "vertical",
+    "horizontal",
+    "balance"
+  ],
+  "development": 180,
+  "crossCheck": {
+    "train": 144,
+    "test": 36,
+    "chosen": {
+      "field": 11,
+      "cut": 28,
+      "left": 7,
+      "right": 11,
+      "cost": 165341200
+    },
+    "result": {
+      "base": 48405977,
+      "cells": 40791379,
+      "skip": [
+        12,
+        7,
+        17
+      ]
+    }
+  },
+  "base": 241900029,
+  "costs": [
+    234849482,
+    223553393,
+    223696776,
+    241148277,
+    212139772,
+    222202912,
+    236792663,
+    214846350,
+    217056014,
+    230549901,
+    220460981,
+    207748376
+  ],
+  "count": 62652,
+  "choice": {
+    "field": 11,
+    "cut": 26,
+    "left": 4,
+    "right": 11,
+    "cost": 205774386
+  },
+  "policy": {
+    "feature": "horizontal",
+    "cut": 26,
+    "left": [
+      1,
+      4,
+      2,
+      3
+    ],
+    "right": [
+      1,
+      2,
+      4,
+      3
+    ]
+  },
+  "fitted": {
+    "base": 241900029,
+    "cells": 205774386,
+    "skip": [
+      54,
+      59,
+      67
+    ]
+  }
+}
