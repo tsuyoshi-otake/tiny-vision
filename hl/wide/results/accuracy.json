@@ -1,0 +1,336 @@
+{
+  "seed": 20270103,
+  "bootstrapDraws": 10000,
+  "results": {
+    "fixed": {
+      "images": 500,
+      "people": 1992,
+      "v262": {
+        "tp": 945,
+        "fp": 312,
+        "fn": 1047,
+        "ignored": 9,
+        "precision": 0.7517899761336515,
+        "recall": 0.4743975903614458,
+        "f1": 0.5817174515235457
+      },
+      "small": {
+        "tp": 537,
+        "fp": 604,
+        "fn": 1455,
+        "ignored": 2,
+        "precision": 0.4706397896581946,
+        "recall": 0.26957831325301207,
+        "f1": 0.34280242578997766
+      },
+      "wide": {
+        "tp": 799,
+        "fp": 823,
+        "fn": 1193,
+        "ignored": 2,
+        "precision": 0.4926017262638718,
+        "recall": 0.4011044176706827,
+        "f1": 0.442169341449917
+      },
+      "changeVsSmall": {
+        "deltaPoints": 9.936691565993932,
+        "pairedImageBootstrap95": [
+          7.9935,
+          11.8869
+        ],
+        "gained": 296,
+        "lost": 34
+      },
+      "groups": {
+        "small": {
+          "people": 739,
+          "v262": 196,
+          "small": 71,
+          "wide": 131
+        },
+        "near": {
+          "people": 300,
+          "v262": 242,
+          "small": 205,
+          "wide": 240
+        },
+        "seated": {
+          "people": 123,
+          "v262": 60,
+          "small": 38,
+          "wide": 54
+        },
+        "upright": {
+          "people": 756,
+          "v262": 594,
+          "small": 380,
+          "wide": 514
+        }
+      }
+    },
+    "fresh2": {
+      "images": 200,
+      "people": 973,
+      "v262": {
+        "tp": 440,
+        "fp": 204,
+        "fn": 533,
+        "ignored": 3,
+        "precision": 0.6832298136645962,
+        "recall": 0.4522096608427544,
+        "f1": 0.54421768707483
+      },
+      "small": {
+        "tp": 237,
+        "fp": 281,
+        "fn": 736,
+        "ignored": 0,
+        "precision": 0.4575289575289575,
+        "recall": 0.24357656731757452,
+        "f1": 0.317907444668008
+      },
+      "wide": {
+        "tp": 377,
+        "fp": 386,
+        "fn": 596,
+        "ignored": 1,
+        "precision": 0.4941022280471822,
+        "recall": 0.3874614594039055,
+        "f1": 0.434331797235023
+      },
+      "changeVsSmall": {
+        "deltaPoints": 11.6424352567015,
+        "pairedImageBootstrap95": [
+          8.4735,
+          14.8398
+        ],
+        "gained": 165,
+        "lost": 25
+      },
+      "groups": {
+        "small": {
+          "people": 309,
+          "v262": 66,
+          "small": 22,
+          "wide": 42
+        },
+        "near": {
+          "people": 140,
+          "v262": 101,
+          "small": 77,
+          "wide": 95
+        },
+        "seated": {
+          "people": 77,
+          "v262": 48,
+          "small": 31,
+          "wide": 44
+        },
+        "upright": {
+          "people": 405,
+          "v262": 301,
+          "small": 181,
+          "wide": 261
+        }
+      }
+    },
+    "fresh3": {
+      "images": 200,
+      "people": 858,
+      "v262": {
+        "tp": 442,
+        "fp": 237,
+        "fn": 416,
+        "ignored": 0,
+        "precision": 0.6509572901325479,
+        "recall": 0.5151515151515151,
+        "f1": 0.5751463890696161
+      },
+      "small": {
+        "tp": 226,
+        "fp": 301,
+        "fn": 632,
+        "ignored": 2,
+        "precision": 0.428842504743833,
+        "recall": 0.2634032634032634,
+        "f1": 0.3263537906137184
+      },
+      "wide": {
+        "tp": 349,
+        "fp": 390,
+        "fn": 509,
+        "ignored": 2,
+        "precision": 0.4722598105548038,
+        "recall": 0.40675990675990675,
+        "f1": 0.4370695053224796
+      },
+      "changeVsSmall": {
+        "deltaPoints": 11.071571470876124,
+        "pairedImageBootstrap95": [
+          7.7868,
+          14.21
+        ],
+        "gained": 142,
+        "lost": 19
+      },
+      "groups": {
+        "small": {
+          "people": 279,
+          "v262": 87,
+          "small": 29,
+          "wide": 51
+        },
+        "near": {
+          "people": 115,
+          "v262": 86,
+          "small": 69,
+          "wide": 82
+        },
+        "seated": {
+          "people": 51,
+          "v262": 24,
+          "small": 16,
+          "wide": 22
+        },
+        "upright": {
+          "people": 373,
+          "v262": 291,
+          "small": 177,
+          "wide": 245
+        }
+      }
+    },
+    "fixedPlusNew": {
+      "images": 700,
+      "people": 2850,
+      "v262": {
+        "tp": 1387,
+        "fp": 549,
+        "fn": 1463,
+        "ignored": 9,
+        "precision": 0.7164256198347108,
+        "recall": 0.4866666666666667,
+        "f1": 0.5796071876305893
+      },
+      "small": {
+        "tp": 763,
+        "fp": 905,
+        "fn": 2087,
+        "ignored": 4,
+        "precision": 0.45743405275779375,
+        "recall": 0.267719298245614,
+        "f1": 0.3377600708277999
+      },
+      "wide": {
+        "tp": 1148,
+        "fp": 1213,
+        "fn": 1702,
+        "ignored": 4,
+        "precision": 0.4862346463362982,
+        "recall": 0.40280701754385967,
+        "f1": 0.44060640951832664
+      },
+      "changeVsSmall": {
+        "deltaPoints": 10.284633869052673,
+        "pairedImageBootstrap95": [
+          8.625,
+          11.9462
+        ],
+        "gained": 438,
+        "lost": 53
+      },
+      "groups": {
+        "small": {
+          "people": 1018,
+          "v262": 283,
+          "small": 100,
+          "wide": 182
+        },
+        "near": {
+          "people": 415,
+          "v262": 328,
+          "small": 274,
+          "wide": 322
+        },
+        "seated": {
+          "people": 174,
+          "v262": 84,
+          "small": 54,
+          "wide": 76
+        },
+        "upright": {
+          "people": 1129,
+          "v262": 885,
+          "small": 557,
+          "wide": 759
+        }
+      }
+    },
+    "all": {
+      "images": 900,
+      "people": 3823,
+      "v262": {
+        "tp": 1827,
+        "fp": 753,
+        "fn": 1996,
+        "ignored": 12,
+        "precision": 0.708139534883721,
+        "recall": 0.477896939576249,
+        "f1": 0.5706699984382321
+      },
+      "small": {
+        "tp": 1000,
+        "fp": 1186,
+        "fn": 2823,
+        "ignored": 4,
+        "precision": 0.45745654162854527,
+        "recall": 0.26157467957101754,
+        "f1": 0.3328340822100183
+      },
+      "wide": {
+        "tp": 1525,
+        "fp": 1599,
+        "fn": 2298,
+        "ignored": 5,
+        "precision": 0.4881562099871959,
+        "recall": 0.39890138634580175,
+        "f1": 0.4390384338563409
+      },
+      "changeVsSmall": {
+        "deltaPoints": 10.620435164632259,
+        "pairedImageBootstrap95": [
+          9.1129,
+          12.0906
+        ],
+        "gained": 603,
+        "lost": 78
+      },
+      "groups": {
+        "small": {
+          "people": 1327,
+          "v262": 349,
+          "small": 122,
+          "wide": 224
+        },
+        "near": {
+          "people": 555,
+          "v262": 429,
+          "small": 351,
+          "wide": 417
+        },
+        "seated": {
+          "people": 251,
+          "v262": 132,
+          "small": 85,
+          "wide": 120
+        },
+        "upright": {
+          "people": 1534,
+          "v262": 1186,
+          "small": 738,
+          "wide": 1020
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "images": 180,
+  "people": 694,
+  "tp": 273,
+  "fp": 263,
+  "ignored": 0,
+  "fn": 421,
+  "f1": 0.44390243902439025,
+  "small_tp": 31,
+  "small_gt": 205,
+  "executable": "3c7302217fc226e119f754d265e75101ceff6a882a9d53140893f4f5f3068c4b"
+}
