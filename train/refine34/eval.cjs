@@ -34,7 +34,9 @@ function measure(row,{base,boxes,control,prior,beforeLearned=prior,noProbe,legac
  for(const [i,gt] of row.gt.entries()){
   const added=after.has(i)&&!before.has(i)
   if(!added&&baseline.has(i))continue
-  const match=b=>api.iou(b,gt)>=.5
+  // The fixed ledgers store [x,y,w,h,...]. Manifests use named fields.
+  const rect=Array.isArray(gt)?{x:gt[0],y:gt[1],w:gt[2],h:gt[3]}:gt
+  const match=b=>api.iou(b,rect)>=.5
   const key=categories[(side.some(match)?0:2)+(legacy.some(match)?0:1)]
   if(added)r.byCoverage[key]++
   if(after.has(i)&&!previous.has(i))r.learnedCoverage[key]++

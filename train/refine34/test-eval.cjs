@@ -36,3 +36,10 @@ test('reject a changed prefix or scores outside the ranker range',()=>{
  assert.throws(()=>measure(row,{...out,prior:[box(30)]}),/displaced/)
  assert.throws(()=>measure(row,{...out,boxes:[...out.prior,box(120,-1)]}))
 })
+test('fixed ledger tuples and manifest rectangles produce identical coverage attribution',()=>{
+ const {row,out}=sample()
+ const fixed={...row,gt:row.gt.map(b=>[b.x,b.y,b.w,b.h,10]),ignore:row.ignore.map(b=>[b.x,b.y,b.w,b.h])}
+ const expected=measure(row,out)
+ assert.equal(expected.coverage.both.missed,1)
+ assert.deepEqual(measure(fixed,out),expected)
+})

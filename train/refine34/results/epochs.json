@@ -1,0 +1,53 @@
+{
+  "epochs": [
+    {
+      "key": "stable",
+      "epoch": 1,
+      "cost": 1.7981336037483497,
+      "sha256": "08c36142e206212de9dd264a48fdc193b352f223fafca358ae27d656025c1161"
+    },
+    {
+      "key": "stable",
+      "epoch": 2,
+      "cost": 1.7865253544634674,
+      "sha256": "d7eb97bedad7e896487bcf294008bb0774b3fa842879518ab706b751d5f8ad53"
+    },
+    {
+      "key": "stable",
+      "epoch": 3,
+      "cost": 1.7823191046508091,
+      "sha256": "0870c21723897d3f7b95f35460cd61a4f13a44efccf360af83562c4103d6a7b4"
+    },
+    {
+      "key": "stable",
+      "epoch": 4,
+      "cost": 1.7788168156198936,
+      "sha256": "4cfc127049a22af1b90d824c1fd3e37b7de7ebe05ff7c9153024455e04bcc738"
+    },
+    {
+      "key": "stable",
+      "epoch": 5,
+      "cost": 1.7767959807404148,
+      "sha256": "6ff855c4688c2dea5c9c491bdce4bed7f682ce619f2006c59f1d03d613b06637"
+    },
+    {
+      "key": "stable",
+      "epoch": 6,
+      "cost": 1.7740953491129177,
+      "sha256": "d0c3f5c7d9bceb8524b37c3832798132309483cbbf39e17362a8d78094df877d"
+    },
+    {
+      "key": "stable",
+      "epoch": 7,
+      "cost": 1.773720754694807,
+      "sha256": "0022a1b56d97cf5be9e80ca81bf887ec82cd1442fcf890f941fb97943efc9a41"
+    },
+    {
+      "key": "stable",
+      "epoch": 8,
+      "cost": 1.7736421197675831,
+      "sha256": "d1c9509b69e16f709fa6017318a9171b92ea6481cd9b6243717d0544a10ea52e"
+    }
+  ],
+  "lossesMatch": true
+}
