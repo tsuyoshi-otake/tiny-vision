@@ -1,0 +1,162 @@
+{
+  "grid": "sum of U*V per actual grid, including padding, counting a shared scan once",
+  "data": "6ba98c31115b71d82cba270fd500571bb53425bc656240e680721acfe9459f53",
+  "orders": [
+    [
+      3,
+      4,
+      1,
+      2
+    ],
+    [
+      2,
+      4,
+      1,
+      3
+    ],
+    [
+      2,
+      3,
+      1,
+      4
+    ],
+    [
+      3,
+      4,
+      2,
+      1
+    ],
+    [
+      1,
+      4,
+      2,
+      3
+    ],
+    [
+      1,
+      3,
+      2,
+      4
+    ],
+    [
+      2,
+      4,
+      3,
+      1
+    ],
+    [
+      1,
+      4,
+      3,
+      2
+    ],
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      2,
+      3,
+      4,
+      1
+    ],
+    [
+      1,
+      3,
+      4,
+      2
+    ],
+    [
+      1,
+      2,
+      4,
+      3
+    ]
+  ],
+  "fields": [
+    "count",
+    "weak",
+    "tall",
+    "width",
+    "height",
+    "area",
+    "landscape",
+    "edges",
+    "luma",
+    "contrast",
+    "vertical",
+    "horizontal",
+    "balance"
+  ],
+  "development": 180,
+  "crossCheck": {
+    "train": 144,
+    "test": 36,
+    "chosen": {
+      "field": 8,
+      "cut": 387,
+      "left": 11,
+      "right": 4,
+      "cost": 172535901
+    },
+    "result": {
+      "base": 48405977,
+      "cells": 42694277,
+      "skip": [
+        12,
+        7,
+        17
+      ]
+    }
+  },
+  "base": 241900029,
+  "costs": [
+    245488376,
+    233129468,
+    246144875,
+    260224886,
+    218186909,
+    245733845,
+    257626463,
+    222403186,
+    242100663,
+    255103991,
+    238608840,
+    224395593
+  ],
+  "count": 62652,
+  "choice": {
+    "field": 8,
+    "cut": 387,
+    "left": 11,
+    "right": 4,
+    "cost": 215230178
+  },
+  "policy": {
+    "feature": "luma",
+    "cut": 387,
+    "left": [
+      1,
+      2,
+      4,
+      3
+    ],
+    "right": [
+      1,
+      4,
+      2,
+      3
+    ]
+  },
+  "fitted": {
+    "base": 241900029,
+    "cells": 215230178,
+    "skip": [
+      59,
+      41,
+      80
+    ]
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "settings": {
+    "hashes": {
+      "photo-pool.cjs": "82f599f4f9bbe1c5c710b5e92b95df58a0248f6fac2cbd08384b060aa7e4757f",
+      "release/tiny-vision-5k-v26.2.js": "3cb097d894dcad32710fa58665c4623449e5f7b23a2daaef4f6aa5304619ebeb",
+      "release/vision-5k-v26.bin": "5ad092b354779437e79cf725d6ab9710379a028a910933ea8420e8c8d498fb27",
+      "hl/parity/photo-pool.cjs": "682115180ea9b7600b89279d043d703d0b9333ffb7a23fa601aa915598313edb",
+      "hl/parity/tiny-vision-5k-v26.3.js": "4010a7edf4354b48d9a6ee93cdfacdcdd4c83394b6ca146bc303509e89324713",
+      "hl/parity/compare.cjs": "c865d5b5a5b783e1a4e07461e6fa21d5c338c38d32e81a21679e944f1f07387d",
+      "results/pose11-boxes.json": "16cb2577d840f860434a45f3f38c0eda44d76b69036657cad50918785a990328",
+      "corpus/val8.csv": "ab5fcff137cbe0c63b2d2ee264c9a466505f2506af7511a37c89128a674355eb",
+      "corpus/check8.csv": "fb94dd348ae7310397cc9517282d7e4ae206dcafc1591e7d03434b17e024f601",
+      "hl/holdout263/labels.json": "ff82f2aa7ba51258f28a335db30b02d3943da02c534ba01d6b17e99fbdd1b294",
+      "hl/holdout263/fresh.csv": "f852fb2f9bcab84f36abb9b1ca72089f0720f7e4b7697623bfcdbc29d497ddbd"
+    },
+    "threads": 1,
+    "batch": 90,
+    "node": "v24.24.0",
+    "sharp": "0.35.6",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "platform": "linux",
+    "arch": "x64",
+    "affinity": "0-1,3-7",
+    "stride": 10,
+    "baseline": "f671987c3de30104b64eaea0c6bb1697d56a104d8fe78f76200d8a7d4a2cd6ac"
+  },
+  "identical": 540,
+  "pairedImages": 90,
+  "reference": "v26.2 cached 500 plus live checks at fixed indices 0,10,...,490 and all 40 fresh",
+  "results": {
+    "fixed": {
+      "images": 500,
+      "people": 1992,
+      "tp": 945,
+      "fp": 312,
+      "fn": 1047,
+      "ignored": 9,
+      "distant_fp": 139,
+      "partial_fp": 171,
+      "duplicate_fp": 2,
+      "precision": 0.7517899761336515,
+      "recall": 0.4743975903614458,
+      "f1": 0.5817174515235457,
+      "fpPerImage": 0.624,
+      "imagesWithFP": 171,
+      "candidateAll": {
+        "totalMs": 460796.623155,
+        "meanMs": 921.5932463099999,
+        "medianMs": 885.0024095,
+        "p95Ms": 1514.107935,
+        "cpuTotalMs": 470103.111,
+        "cpuMeanMs": 940.2062219999999
+      },
+      "paired": {
+        "images": 50,
+        "v262": {
+          "totalMs": 49678.801649,
+          "meanMs": 993.57603298,
+          "medianMs": 1017.5323325,
+          "p95Ms": 1369.624511,
+          "cpuTotalMs": 52884.129,
+          "cpuMeanMs": 1057.68258
+        },
+        "candidate": {
+          "totalMs": 45478.535252,
+          "meanMs": 909.57070504,
+          "medianMs": 862.425903,
+          "p95Ms": 1482.346372,
+          "cpuTotalMs": 46504.435,
+          "cpuMeanMs": 930.0886999999999
+        },
+        "speedup": 1.0923571169063824,
+        "wallReduction": 0.08454846448745912,
+        "cpuReduction": 0.12063532331221727,
+        "fasterPhotos": 39,
+        "candidateFirst": 25
+      }
+    },
+    "val8": {
+      "images": 200,
+      "people": 794,
+      "tp": 390,
+      "fp": 124,
+      "fn": 404,
+      "ignored": 2,
+      "distant_fp": 55,
+      "partial_fp": 67,
+      "duplicate_fp": 2,
+      "precision": 0.7587548638132295,
+      "recall": 0.491183879093199,
+      "f1": 0.5963302752293578,
+      "fpPerImage": 0.62,
+      "imagesWithFP": 68,
+      "candidateAll": {
+        "totalMs": 185868.563582,
+        "meanMs": 929.34281791,
+        "medianMs": 905.219381,
+        "p95Ms": 1514.107935,
+        "cpuTotalMs": 187887.501,
+        "cpuMeanMs": 939.437505
+      },
+      "paired": {
+        "images": 20,
+        "v262": {
+          "totalMs": 19535.82935,
+          "meanMs": 976.7914675,
+          "medianMs": 1044.7824905,
+          "p95Ms": 1369.624511,
+          "cpuTotalMs": 20397.658,
+          "cpuMeanMs": 1019.8829
+        },
+        "candidate": {
+          "totalMs": 18284.588996,
+          "meanMs": 914.2294497999999,
+          "medianMs": 858.9897445,
+          "p95Ms": 1491.240849,
+          "cpuTotalMs": 18450.11,
+          "cpuMeanMs": 922.5055
+        },
+        "speedup": 1.0684314180796586,
+        "wallReduction": 0.06404848914182404,
+        "cpuReduction": 0.09547900057938019,
+        "fasterPhotos": 14,
+        "candidateFirst": 10
+      }
+    },
+    "check8": {
+      "images": 300,
+      "people": 1198,
+      "tp": 555,
+      "fp": 188,
+      "fn": 643,
+      "ignored": 7,
+      "distant_fp": 84,
+      "partial_fp": 104,
+      "duplicate_fp": 0,
+      "precision": 0.746971736204576,
+      "recall": 0.46327212020033387,
+      "f1": 0.5718701700154559,
+      "fpPerImage": 0.6266666666666667,
+      "imagesWithFP": 103,
+      "candidateAll": {
+        "totalMs": 274928.059573,
+        "meanMs": 916.4268652433334,
+        "medianMs": 871.320664,
+        "p95Ms": 1512.175605,
+        "cpuTotalMs": 282215.61,
+        "cpuMeanMs": 940.7186999999999
+      },
+      "paired": {
+        "images": 30,
+        "v262": {
+          "totalMs": 30142.972299,
+          "meanMs": 1004.7657433,
+          "medianMs": 998.291159,
+          "p95Ms": 1369.495305,
+          "cpuTotalMs": 32486.471,
+          "cpuMeanMs": 1082.8823666666667
+        },
+        "candidate": {
+          "totalMs": 27193.946256,
+          "meanMs": 906.4648751999999,
+          "medianMs": 862.425903,
+          "p95Ms": 1430.14161,
+          "cpuTotalMs": 28054.325,
+          "cpuMeanMs": 935.1441666666667
+        },
+        "speedup": 1.1084442109004071,
+        "wallReduction": 0.0978346134464595,
+        "cpuReduction": 0.13643051595231748,
+        "fasterPhotos": 25,
+        "candidateFirst": 15
+      }
+    },
+    "fresh": {
+      "images": 40,
+      "people": 86,
+      "tp": 14,
+      "fp": 20,
+      "fn": 72,
+      "ignored": 0,
+      "distant_fp": 12,
+      "partial_fp": 8,
+      "duplicate_fp": 0,
+      "precision": 0.4117647058823529,
+      "recall": 0.16279069767441862,
+      "f1": 0.23333333333333334,
+      "fpPerImage": 0.5,
+      "imagesWithFP": 16,
+      "candidateAll": {
+        "totalMs": 21224.73476,
+        "meanMs": 530.618369,
+        "medianMs": 507.2404355,
+        "p95Ms": 1224.201971,
+        "cpuTotalMs": 22115.849,
+        "cpuMeanMs": 552.896225
+      },
+      "paired": {
+        "images": 40,
+        "v262": {
+          "totalMs": 24649.748444,
+          "meanMs": 616.2437111,
+          "medianMs": 699.466772,
+          "p95Ms": 1349.199511,
+          "cpuTotalMs": 26045.237,
+          "cpuMeanMs": 651.130925
+        },
+        "candidate": {
+          "totalMs": 21224.73476,
+          "meanMs": 530.618369,
+          "medianMs": 507.2404355,
+          "p95Ms": 1224.201971,
+          "cpuTotalMs": 22115.849,
+          "cpuMeanMs": 552.896225
+        },
+        "speedup": 1.1613689745821822,
+        "wallReduction": 0.13894720636930813,
+        "cpuReduction": 0.15086781510185543,
+        "fasterPhotos": 25,
+        "candidateFirst": 20
+      }
+    },
+    "people": {
+      "images": 30,
+      "people": 86,
+      "tp": 14,
+      "fp": 13,
+      "fn": 72,
+      "ignored": 0,
+      "distant_fp": 5,
+      "partial_fp": 8,
+      "duplicate_fp": 0,
+      "precision": 0.5185185185185185,
+      "recall": 0.16279069767441862,
+      "f1": 0.24778761061946902,
+      "fpPerImage": 0.43333333333333335,
+      "imagesWithFP": 11,
+      "candidateAll": {
+        "totalMs": 15958.380834,
+        "meanMs": 531.9460278,
+        "medianMs": 532.53162,
+        "p95Ms": 1026.066369,
+        "cpuTotalMs": 16628.636,
+        "cpuMeanMs": 554.2878666666667
+      },
+      "paired": {
+        "images": 30,
+        "v262": {
+          "totalMs": 18206.009607,
+          "meanMs": 606.8669869,
+          "medianMs": 704.386642,
+          "p95Ms": 1319.104352,
+          "cpuTotalMs": 19159.8,
+          "cpuMeanMs": 638.66
+        },
+        "candidate": {
+          "totalMs": 15958.380834,
+          "meanMs": 531.9460278,
+          "medianMs": 532.53162,
+          "p95Ms": 1026.066369,
+          "cpuTotalMs": 16628.636,
+          "cpuMeanMs": 554.2878666666667
+        },
+        "speedup": 1.140843159239021,
+        "wallReduction": 0.12345532170519191,
+        "cpuReduction": 0.13210805958308547,
+        "fasterPhotos": 21,
+        "candidateFirst": 15
+      }
+    },
+    "background": {
+      "images": 10,
+      "people": 0,
+      "tp": 0,
+      "fp": 7,
+      "fn": 0,
+      "ignored": 0,
+      "distant_fp": 7,
+      "partial_fp": 0,
+      "duplicate_fp": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": null,
+      "fpPerImage": 0.7,
+      "imagesWithFP": 5,
+      "candidateAll": {
+        "totalMs": 5266.353926,
+        "meanMs": 526.6353925999999,
+        "medianMs": 268.8774055,
+        "p95Ms": 1671.180897,
+        "cpuTotalMs": 5487.213,
+        "cpuMeanMs": 548.7212999999999
+      },
+      "paired": {
+        "images": 10,
+        "v262": {
+          "totalMs": 6443.738837,
+          "meanMs": 644.3738837,
+          "medianMs": 407.215025,
+          "p95Ms": 1664.733495,
+          "cpuTotalMs": 6885.437,
+          "cpuMeanMs": 688.5437
+        },
+        "candidate": {
+          "totalMs": 5266.353926,
+          "meanMs": 526.6353925999999,
+          "medianMs": 268.8774055,
+          "p95Ms": 1671.180897,
+          "cpuTotalMs": 5487.213,
+          "cpuMeanMs": 548.7212999999999
+        },
+        "speedup": 1.2235673727106051,
+        "wallReduction": 0.1827176645085996,
+        "cpuReduction": 0.20306975432350916,
+        "fasterPhotos": 4,
+        "candidateFirst": 5
+      }
+    },
+    "combined": {
+      "images": 540,
+      "people": 2078,
+      "tp": 959,
+      "fp": 332,
+      "fn": 1119,
+      "ignored": 9,
+      "distant_fp": 151,
+      "partial_fp": 179,
+      "duplicate_fp": 2,
+      "precision": 0.7428350116189001,
+      "recall": 0.4615014436958614,
+      "f1": 0.5693084001187296,
+      "fpPerImage": 0.6148148148148148,
+      "imagesWithFP": 187,
+      "candidateAll": {
+        "totalMs": 482021.357915,
+        "meanMs": 892.632144287037,
+        "medianMs": 859.6003575,
+        "p95Ms": 1512.175605,
+        "cpuTotalMs": 492218.96,
+        "cpuMeanMs": 911.5165925925926
+      },
+      "paired": {
+        "images": 90,
+        "v262": {
+          "totalMs": 74328.550093,
+          "meanMs": 825.8727788111111,
+          "medianMs": 920.7585065,
+          "p95Ms": 1369.624511,
+          "cpuTotalMs": 78929.366,
+          "cpuMeanMs": 876.9929555555555
+        },
+        "candidate": {
+          "totalMs": 66703.270012,
+          "meanMs": 741.1474445777777,
+          "medianMs": 739.3073355,
+          "p95Ms": 1430.14161,
+          "cpuTotalMs": 68620.284,
+          "cpuMeanMs": 762.4476
+        },
+        "speedup": 1.1143164357553716,
+        "wallReduction": 0.10258884468295482,
+        "cpuReduction": 0.13061148875818918,
+        "fasterPhotos": 64,
+        "candidateFirst": 45
+      }
+    }
+  }
+}
