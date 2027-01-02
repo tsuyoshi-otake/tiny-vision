@@ -1,5 +1,7 @@
 # tiny-vision 5K v26.4 HL
 
+**Languages:** 日本語 · [English](README.en.md)
+
 写真や動画の中の人物を検出し、人数と枠を表示します。動画では一人ずつに一時IDを付けて追跡します。**モデルは5,000バイト**。ブラウザー内で処理するため、選んだ画像や映像をサーバーに送信しません。
 
 [公開デモ](https://tsuyoshi-otake.github.io/tiny-vision/) ・ [単体HTML](release/tiny-vision-5k-v26.4.html) ・ [JavaScript](release/tiny-vision-5k-v26.4.js) ・ [重み](release/vision-5k-v26.bin) ・ [検証手順](https://github.com/tsuyoshi-otake/tiny-vision/blob/eae6d71e52154443fa31891908fda3e0d09aefc6/hl/sprint/REPLAY.md) ・ [利用条件と出典](#利用条件と出典)
